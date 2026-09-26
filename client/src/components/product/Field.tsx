@@ -1,0 +1,3 @@
+import type { ReactNode } from "react";
+type Props = { id: string; label: string; hint?: string; error?: string; required?: boolean; children: ReactNode };
+export default function Field({ id, label, hint, error, required, children }: Props) { return <div><label htmlFor={id} className="block text-sm font-semibold">{label}{required && <span className="ml-1 text-[var(--ui-danger)]">*</span>}</label>{hint && <p id={`${id}-hint`} className="ui-meta mt-1">{hint}</p>}<div className="mt-2">{children}</div>{error && <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-[var(--ui-danger)]">{error}</p>}</div>; }

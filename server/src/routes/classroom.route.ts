@@ -1,0 +1,20 @@
+import { Router } from "express";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { cancelJoinRequest, createClassroom, getClassroom, listClassrooms, listJoinRequests, listMembers, previewJoin, removeMember, requestJoin, reviewJoinRequest, rotateJoinCode, updateClassroom } from "../controllers/classroom.controller.js";
+import { JoinRequestStatus } from "../generated/prisma/enums.js";
+
+export const classroomRouter = Router();
+classroomRouter.use(authMiddleware);
+classroomRouter.post("/join-requests", requestJoin);
+classroomRouter.get("/join-preview/:code", previewJoin);
+classroomRouter.post("/join-requests/:requestId/cancel", cancelJoinRequest);
+classroomRouter.post("/join-requests/:requestId/approve", (req, res) => reviewJoinRequest(req, res, JoinRequestStatus.APPROVED));
+classroomRouter.post("/join-requests/:requestId/reject", (req, res) => reviewJoinRequest(req, res, JoinRequestStatus.REJECTED));
+classroomRouter.post("/", createClassroom);
+classroomRouter.get("/", listClassrooms);
+classroomRouter.get("/:classroomId", getClassroom);
+classroomRouter.patch("/:classroomId", updateClassroom);
+classroomRouter.post("/:classroomId/join-code/rotate", rotateJoinCode);
+classroomRouter.get("/:classroomId/join-requests", listJoinRequests);
+classroomRouter.get("/:classroomId/members", listMembers);
+classroomRouter.delete("/:classroomId/members/:membershipId", removeMember);

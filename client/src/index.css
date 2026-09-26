@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/workspace.css" layer(components);
+
+@font-face { font-family: 'Source Sans 3 Variable'; src: url('@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Source Serif 4 Variable'; src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+@theme inline {
+  --font-sans: var(--ui-font-sans);
+  --font-serif: var(--ui-font-serif);
+  --color-canvas: var(--ui-canvas);
+  --color-paper: var(--ui-paper);
+  --color-ink: var(--ui-ink);
+  --color-secondary: var(--ui-secondary);
+  --color-accent: var(--ui-accent);
+  --color-rule: var(--ui-rule);
+}
+
+html { font-family: var(--ui-font-sans); background: var(--ui-canvas); color: var(--ui-ink); }
+body { min-width: 320px; margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+::selection { background: var(--ui-accent-soft); color: var(--ui-ink); }

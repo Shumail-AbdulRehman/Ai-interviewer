@@ -1,0 +1,2 @@
+type Props = { kind?: "list" | "document" | "review" };
+export default function PageSkeleton({ kind = "document" }: Props) { return <main className="ui-page" role="status" aria-label="Loading page"><div className="ui-skeleton h-9 w-56" /><div className="ui-skeleton mt-4 h-5 w-80 max-w-full" /><div className="mt-9 space-y-4">{Array.from({ length: kind === "review" ? 6 : kind === "list" ? 5 : 3 }, (_, i) => <div key={i} className="ui-skeleton h-16 w-full" />)}</div></main>; }
