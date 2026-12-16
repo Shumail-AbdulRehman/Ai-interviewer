@@ -165,6 +165,8 @@ test("retryable errors reconnect, terminal errors survive a socket close, and th
   assert.equal(failed.phase, "error");
   assert.equal(failed.error?.code, error.code);
   assert.equal(vivaSessionReducer(failed, { type: "ended", reason: "failed" }).endReason, "failed");
+  assert.equal(vivaSessionReducer(failed, { type: "ended", reason: "failed" }).error?.code, error.code);
+  assert.equal(vivaSessionReducer(failed, { type: "ended", reason: "time" }).error, null);
   assert.equal(reduce(ready, { type: "leave" }).phase, "closing");
   assert.equal(reduce(ready, { type: "state", value: "ended" }, ended).endReason, "time");
 });

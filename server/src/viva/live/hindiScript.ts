@@ -1,7 +1,8 @@
 import { englishWords } from "./hindiEnglishWords.js";
+import { urduWords } from "./urduWords.js";
 
-/** The transcription service sometimes writes spoken Urdu in Devanagari. These helpers make it readable and matchable. */
-const devanagari = /[ऀ-ॿ]+/gu;
+/** Transcription services write spoken Urdu in Devanagari or in Urdu script. These helpers turn both into readable Roman Urdu. */
+const foreignWord = /[ऀ-ॿ]+|[\u0600-\u06FF]+/gu;
 const VIRAMA = "्";
 const NUKTA = "़";
 
@@ -24,6 +25,7 @@ const words: Readonly<Record<string, string>> = {
   हमें: "humein", हमारा: "hamara", हमारे: "hamare", हमारी: "hamari", उनको: "unko", उसको: "us ko", इसको: "is ko", उससे: "us se", इससे: "is se", उसके: "us ke", इसके: "is ke", उसकी: "us ki", इसकी: "is ki",
   करो: "karo", करके: "kar ke", किया: "kiya", किसी: "kisi", जिस: "jis", जिसमें: "jis mein", जो: "jo", सब: "sab", सारे: "saare", बहुत: "bohat", बार: "baar", तक: "tak", साथ: "saath", काम: "kaam", चीज़: "cheez", चीज: "cheez", तरह: "tarah", तरीका: "tareeqa", तरीक़ा: "tareeqa",
   खाली: "khali", ख़ाली: "khali", जगह: "jagah", ज़रूरत: "zaroorat", जरूरत: "zaroorat", वक़्त: "waqt", वक्त: "waqt", दो: "do", तीन: "teen", चार: "chaar", पाँच: "paanch", पांच: "paanch",
+  जरूरी: "zaroori", ज़रूरी: "zaroori", ताका: "taake", आपने: "aap ne", हुआ: "hua", हुई: "hui", हुए: "hue", होना: "hona", नई: "nayi", नए: "naye", इनको: "in ko", उनका: "un ka", उनकी: "un ki", उनके: "un ke",
   // English words the service respells, needed to recognise requests.
   स्किप: "skip", नेक्स्ट: "next", रिपीट: "repeat", प्लीज: "please", प्लीज़: "please", क्वेश्चन: "question", आंसर: "answer", डोंट: "don't",
   उम: "umm", उम्म: "umm", हम्म: "hmm", आह: "ah",
@@ -79,9 +81,67 @@ function spellOut(word: string): string {
 // Urdu words win over English ones that are spelled the same.
 const normalizedWords = new Map([...englishWords, ...Object.entries(words)].map(([word, roman]) => [word.normalize("NFD"), roman]));
 
-/** Write Devanagari words as readable Roman Urdu. Latin and Arabic text is returned unchanged. */
+const urduConsonants: Readonly<Record<string, string>> = {
+  ب: "b", پ: "p", ت: "t", ٹ: "t", ث: "s", ج: "j", چ: "ch", ح: "h", خ: "kh", د: "d", ڈ: "d", ذ: "z", ر: "r", ڑ: "r", ز: "z", ژ: "zh",
+  س: "s", ش: "sh", ص: "s", ض: "z", ط: "t", ظ: "z", غ: "gh", ف: "f", ق: "q", ک: "k", گ: "g", ل: "l", م: "m", ن: "n", ں: "n", ہ: "h", ھ: "h",
+};
+const urduMarks = /[\u064B-\u065F\u0670\u0640]/gu;
+const urduLetters: Readonly<Record<string, string>> = { ي: "ی", ى: "ی", ك: "ک", ه: "ہ", ۂ: "ہ", ۀ: "ہ", ة: "ہ", أ: "ا", إ: "ا" };
+const urduPunctuation: Readonly<Record<string, string>> = { "۔": ".", "،": ",", "؟": "?", "؛": ";", "٪": "%", "٫": ".", "٬": "," };
+
+/** A word that is not in the list. Urdu leaves out short vowels, so put an "a" where two consonants would meet. */
+function spellOutUrdu(word: string): string {
+  const letters = [...word];
+  let roman = "";
+  // Whether the last sound was a consonant without a written vowel after it.
+  let open = false;
+  letters.forEach((letter, index) => {
+    const first = index === 0;
+    const last = index === letters.length - 1;
+    const beforeVowel = /[اآوےی]/u.test(letters[index + 1] ?? "");
+    const add = (text: string, consonant = false) => { roman += text; open = consonant; };
+    if (letter === "ھ") add("h", true);
+    else if (letter === "ہ" && last && !first) add(open ? "a" : "h");
+    else if (letter === "و") {
+      if (first || (!open && !last) || /[اآےی]/u.test(letters[index + 1] ?? "")) add("w", true);
+      else add("o");
+    } else if (letter === "ی") {
+      if (first || /[اآو]/u.test(letters[index + 1] ?? "")) add(first || !open ? "y" : "iy", first);
+      else add(last ? "i" : "ee");
+    } else if (letter === "ے") add("e");
+    else if (letter === "ا" || letter === "آ") add(letter === "آ" ? "aa" : "a");
+    else if (letter === "ع") { if (first && !beforeVowel || open && !last) add("a"); }
+    else if (letter === "ئ") { if (last) add("i"); }
+    else if (letter === "ؤ") add("o");
+    else if (urduConsonants[letter]) {
+      const aspirated = letters[index + 1] === "ھ";
+      // Two consonants close a syllable when a vowel came before them or comes after them.
+      const joins = !last && beforeVowel && /[aeiou][a-z]{1,2}$/u.test(roman);
+      add((open && !joins && !(aspirated && first) ? "a" : "") + urduConsonants[letter], true);
+    }
+  });
+  return roman;
+}
+
+function urduWord(written: string): string {
+  const word = [...written.normalize("NFC").replace(urduMarks, "")].map(letter => urduLetters[letter] ?? letter).join("");
+  return urduWords.get(written.normalize("NFC")) ?? urduWords.get(word) ?? spellOutUrdu(word);
+}
+
+function romanUrdu(text: string): string {
+  return text.replace(/[۔،؟؛٪٫٬]|[٠-٩۰-۹]|[^۔،؟؛٪٫٬٠-٩۰-۹]+/gu, part =>
+    urduPunctuation[part] ?? (/^[٠-٩۰-۹]$/u.test(part) ? String(part.charCodeAt(0) & 0xf) : urduWord(part)));
+}
+
+// "کیا" is both "kya" (what) and "kiya" (did). It is "kiya" after another word when the sentence goes on like this or ends.
+const did = /(?<=[\p{L}\p{M}]\s+)کیا(?=\s*(?:[۔،.,]|$)|\s+(?:جا|گیا|گئے|ہے|ہو|تھا|کہ|اور|یا|تو|کرتے|کرتا)(?![\p{L}\p{M}]{3}))/gu;
+// Nothing but the English "key" comes right before these words: "ki ko" and "ki mein" do not exist in Urdu.
+const key = /(?<![\p{L}\p{M}])(?:की|کی)(?=\s+(?:को|में|से|पर|का|کو|میں|سے|پر|کا)(?![\p{L}\p{M}]))/gu;
+
+/** Write Devanagari and Urdu script as readable Roman Urdu. Latin text is returned unchanged. */
 export function toReadableText(text: string): string {
-  return text.replace(devanagari, word => {
+  return text.replace(/(?<=[\u0600-\u06FF])\u200C(?=[\u0600-\u06FF])/gu, " ").replace(did, "kiya").replace(key, "key").replace(foreignWord, word => {
+    if (/^[\u0600-\u06FF]/u.test(word)) return romanUrdu(word);
     if (/^[।॥]+$/u.test(word)) return ".";
     const stop = /[।॥]+$/u.test(word) ? "." : "";
     const bare = word.replace(/[।॥]/gu, "");
@@ -93,14 +153,14 @@ export function toReadableText(text: string): string {
 export function toReadableAnswer<Span extends { start: number; end: number }>(text: string, spans: readonly Span[]): { text: string; spans: Span[] } {
   const readable = toReadableText(text);
   if (readable === text) return { text, spans: [...spans] };
-  const letters = [...text.matchAll(devanagari)].map(({ index, 0: word }) => ({ start: index, end: index + word.length }));
+  const letters = [...text.matchAll(foreignWord)].map(({ index, 0: word }) => ({ start: index, end: index + word.length }));
   // Words change as a whole, so a boundary inside one moves to its edge before the text up to there is converted.
   const at = (offset: number, edge: "start" | "end") =>
     Math.min(readable.length, toReadableText(text.slice(0, letters.find(({ start, end }) => start < offset && offset < end)?.[edge] ?? offset)).length);
   return { text: readable, spans: spans.map(span => ({ ...span, start: at(span.start, "start"), end: at(span.end, "end") })) };
 }
 
-/** Words that show a speaker has more to say when an answer ends with one. Devanagari is converted before matching. */
+/** Words that show a speaker has more to say when an answer ends with one. Every script is converted before matching. */
 const unfinishedEndings = new Set([
   "um", "umm", "uh", "uhh", "er", "erm", "hmm", "hm", "ah", "like",
   "and", "or", "but", "because", "so", "then", "if", "when", "which", "that", "the", "a", "an", "of", "to", "for", "with", "is", "are", "means", "basically", "actually",

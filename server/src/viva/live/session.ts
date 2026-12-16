@@ -24,7 +24,6 @@ import { canReuse } from "./speculativeJudge.js";
 import { createTranscriptSession, type OpenContinuousTranscript } from "./transcriptSession.js";
 import { matchTurnIntent } from "./turnIntent.js";
 
-const BATCH_TIMEOUT_MS = 10_000;
 // A long answer with many pauses should not pay for a new reply at each one.
 const MAX_EARLY_STARTS = 2;
 
@@ -53,7 +52,6 @@ export type AnswerTiming = AnswerDetails & {
   responsePlayback?: PlaybackOnset;
   speculative: boolean;
   fallbackUsed: boolean;
-  batchSttFallback: boolean;
   intent?: Exclude<TurnIntent, "answer">;
   oneMinuteNotice?: true;
 };
@@ -89,7 +87,6 @@ export type SessionDeps = {
   close(): void;
   voice: ReturnType<typeof createSessionVoiceOutput>;
   openTranscript: OpenContinuousTranscript;
-  transcribeFallback(pcm: Buffer, rate: number, signal: AbortSignal): Promise<string>;
   examine: ExaminerTurn;
   policy: typeof interviewPolicy;
   waits?: EndpointWaits;
@@ -146,7 +143,7 @@ type Turn = {
   early?: { text: string; run: ExaminerRun; ahead: SpeechAhead };
   reply?: Reply;
   /** The final transcript. Set once the student's turn is over for good. */
-  heard?: Promise<{ text: string; pcm: Buffer }>;
+  heard?: Promise<{ text: string; lost: boolean }>;
   prefaceIds: string[];
   /** Whether the question was a follow-up. */
   followUp: boolean;
@@ -225,7 +222,11 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       turn.endpoint.partial(text, probability);
       showCaption(turn);
     },
-    onDegraded() { openTurn()?.endpoint.listenBySound(); },
+    onUnavailable(reason) {
+      if (closingAudio) return; // Every answer is in already.
+      if (reason === "provider_quota_exceeded") fail("LISTENING_OUT_OF_CREDITS", "The speech service has run out of credits.");
+      else fail("LISTENING_UNAVAILABLE", "The speech service is not working right now.");
+    },
   }, { sampleRate, open: deps.openTranscript, now, schedule, logger: deps.logger });
   let announcedTopicIndex = 1;
   let nextSequence = 1;
@@ -235,7 +236,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
   let current: Turn | undefined;
   /** Point updates from the previous answer that are still on their way. */
   let pending: { turn: Turn; updates: Promise<unknown> } | undefined;
-  let failedTranscriptions = 0;
+  let lostAnswers = 0;
   let phase: State | undefined;
   let phaseAction: LiveExaminerAction | undefined;
   let cancelHardClose: (() => void) | undefined;
@@ -356,7 +357,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     const turn = {
       question, text: "", caption: "", ended: false, earlyStarts: 0, prefaceIds: [], saved: false,
       followUp: policy.answeringFollowUp(interview, question.topic.id),
-      timing: { speechEndAt: 0, committedAt: 0, speculative: false, fallbackUsed: false, batchSttFallback: false },
+      timing: { speechEndAt: 0, committedAt: 0, speculative: false, fallbackUsed: false },
     } as Omit<Turn, "endpoint"> as Turn;
     turn.endpoint = listenFor(turn, { extraMs });
     current = turn;
@@ -400,39 +401,17 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     Object.assign(turn.timing, { endedBy, waitMs, committedAt: at, speechEndAt: at - waitMs });
     setState("thinking");
     const saidNothing = endedBy === "silence" && waitMs === 0;
-    // "Manual" can come before the last words are transcribed, and without a transcript the recording is all there is.
+    // "Manual" can come before the last words are transcribed, and sound without words may still be on its way.
     if (endedBy === "manual" || turn.endpoint.bySound()) {
-      const bySound = turn.endpoint.bySound();
-      const { text, pcm } = await closeAnswer(turn);
+      const { text, lost } = await closeAnswer(turn);
       if (!alive() || closingAudio || current !== turn) return;
       turn.text = toReadableText(text);
-      if (pcm.length && (bySound || !turn.text)) {
-        const recovered = await transcribe(turn, pcm);
-        if (!alive() || closingAudio || current !== turn) return;
-        if (recovered === undefined && !turn.text && ++failedTranscriptions > 1) return fail("TRANSCRIPTION_FAILED");
-        if (recovered) turn.heard = Promise.resolve({ text: recovered, pcm });
-        turn.text = toReadableText(recovered || text);
-      }
+      // Ask for a lost answer again once. Going on after that would mark the student down for answers nobody heard.
+      if (lost && !turn.text && ++lostAnswers > 1) return fail("LISTENING_UNAVAILABLE", "The speech service is not working right now.");
     } else turn.text = toReadableText(turn.endpoint.text());
-    if (turn.text) failedTranscriptions = 0;
+    if (turn.text) lostAnswers = 0;
     showCaption(turn, true);
     reply(turn, saidNothing && !turn.text ? "dont_know" : undefined);
-  }
-
-  async function transcribe(turn: Turn, pcm: Buffer): Promise<string | undefined> {
-    turn.timing.batchSttFallback = true;
-    const controller = new AbortController();
-    const onEnd = () => controller.abort();
-    stopped.signal.addEventListener("abort", onEnd);
-    const cancel = schedule(onEnd, BATCH_TIMEOUT_MS);
-    try {
-      return (await deps.transcribeFallback(pcm, sampleRate, controller.signal)).trim();
-    } catch {
-      deps.logger.error("Viva batch transcription failed", { attemptId });
-    } finally {
-      cancel();
-      stopped.signal.removeEventListener("abort", onEnd);
-    }
   }
 
   // --- Replying ---
@@ -861,7 +840,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     turn.endpoint.close();
     interview = decision.state;
     setState("examiner", decision.action);
-    const request: Turn = { ...turn, text: "", prefaceIds: [], heard: Promise.resolve({ text: "", pcm: Buffer.alloc(0) }), timing: { ...turn.timing, intent } };
+    const request: Turn = { ...turn, text: "", prefaceIds: [], heard: Promise.resolve({ text: "", lost: false }), timing: { ...turn.timing, intent } };
     if (decision.one_minute_notice) {
       request.timing.oneMinuteNotice = true;
       preface(request, "one_minute", decision.language);
@@ -946,10 +925,10 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     })();
   }
 
-  function fail(code: string) {
+  function fail(code: string, message = "The interview could not continue.") {
     if (!alive()) return;
     deps.logger.error("Viva live session failed", { attemptId, code });
-    send({ type: "error", code, message: "The interview could not continue.", retryable: false });
+    send({ type: "error", code, message, retryable: false });
     end("technical_failure");
   }
 

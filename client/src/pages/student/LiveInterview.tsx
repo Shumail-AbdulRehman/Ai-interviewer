@@ -8,7 +8,7 @@ import { Brand, BrandMark, Button, ConfirmDialog, Opening } from "@/components/v
 import { useInterviewClock } from "@/hooks/useInterviewClock";
 import { useVivaVoice } from "@/hooks/useVivaVoice";
 import { liveEntry } from "@/lib/liveEntry";
-import { interviewEnding, liveGuidance, topicProgressLabel } from "@/lib/liveViewModel";
+import { interviewEnding, listeningFault, liveGuidance, topicProgressLabel } from "@/lib/liveViewModel";
 import { vivaRoutes } from "@/lib/vivaRoutes";
 
 function Talking() {
@@ -30,10 +30,11 @@ export function LiveInterviewScreen({ title, voice, onRetry }: {
   const progress = topicProgressLabel(topicIndex, topicCount);
   const reconnecting = phase === "reconnecting" && topicCount > 0;
   const onStage = inConversation || phase === "closing" || reconnecting;
+  const fault = listeningFault(voice.error?.code);
   const back = <Button variant={phase === "ended" ? "primary" : "secondary"} size="lg" to={vivaRoutes.student()}>Back to your interviews</Button>;
 
   if (phase === "ended") {
-    const ending = interviewEnding(endReason, elapsedSec, topicCount);
+    const ending = interviewEnding(endReason, elapsedSec, topicCount, voice.error?.code);
     return (
       <main className="end min-h-dvh!">
         <div role="status">
@@ -90,8 +91,8 @@ export function LiveInterviewScreen({ title, voice, onRetry }: {
           {phase === "error" ? (
             <div>
               <h2 className="text-[32px]">{status}</h2>
-              <p className="mt-3">{voice.error?.code === "MICROPHONE_FAILED" ? "Check your microphone, then try again." : "Nothing you said is lost. Try again, or go back and rejoin."}</p>
-              <div className="acts"><Button variant="primary" size="lg" onClick={onRetry}>Try again</Button>{back}</div>
+              <p className="mt-3">{fault ?? (voice.error?.code === "MICROPHONE_FAILED" ? "Check your microphone, then try again." : "Nothing you said is lost. Try again, or go back and rejoin.")}</p>
+              <div className="acts">{!fault && <Button variant="primary" size="lg" onClick={onRetry}>Try again</Button>}{back}</div>
             </div>
           ) : (
             <div className="text-center"><span className="joining" aria-hidden="true"><BrandMark /></span><p>{status}</p></div>

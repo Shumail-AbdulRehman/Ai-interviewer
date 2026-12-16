@@ -13,10 +13,10 @@ function setup({ refuse = 0 } = {}) {
   const timers = new Set<{ at: number; callback(): void }>();
   const connections: { callbacks: ContinuousTranscriptCallbacks; sent: Buffer[]; commits: number; closed: boolean }[] = [];
   const partials: string[] = [];
-  let degraded = 0;
+  const faults: string[] = [];
   const session = createTranscriptSession({
     onPartial: text => partials.push(text),
-    onDegraded() { degraded++; },
+    onUnavailable: reason => faults.push(reason),
   }, {
     sampleRate: 16_000, now: () => new Date(time), logger: { error() {} },
     schedule(callback, delayMs) {
@@ -43,7 +43,7 @@ function setup({ refuse = 0 } = {}) {
     }
     time = end;
   }
-  return { session, connections, partials, tick, degraded: () => degraded, last: () => connections.at(-1)! };
+  return { session, connections, partials, tick, faults, last: () => connections.at(-1)! };
 }
 
 test("three answers use one connection and each gets only its own words", async () => {
@@ -58,7 +58,7 @@ test("three answers use one connection and each gets only its own words", async 
     // Text that is still on its way belongs to the finished answer, not to the next one.
     last().callbacks.onPartial(`${words} late`, 0.2);
     last().callbacks.onCommitted(`${words}.`);
-    assert.deepEqual(await finished, { text: `${words}.`, pcm: frame() });
+    assert.deepEqual(await finished, { text: `${words}.`, lost: false });
     last().callbacks.onPartial("between answers", 0.2);
   }
   assert.equal(connections.length, 1);
@@ -98,27 +98,56 @@ test("audio spoken before the connection opens is not lost", async () => {
   assert.deepEqual(last().sent, [frame(1), frame(2)]);
 });
 
-test("a dropped connection reopens with the answer so far, and a second drop reports degraded", async () => {
-  const { session, connections, degraded, last } = setup();
+test("a dropped connection reopens with the answer so far, and reports a fault only after several tries", async () => {
+  const { session, connections, faults, tick, last } = setup();
+  const drop = async () => { last().callbacks.onError(Object.assign(new Error("gone"), { reason: "socket_close_1006" })); await setImmediate(); };
   session.startAnswer();
   await setImmediate();
   session.audio(frame(1));
-  last().callbacks.onError(new Error("gone"));
-  await setImmediate();
+  await drop();
   assert.equal(connections.length, 2);
   assert.deepEqual(last().sent, [frame(1)]);
-  assert.equal(degraded(), 0);
   connections[0].callbacks.onPartial("from the old connection", 0.5);
-  session.audio(frame(2));
-  last().callbacks.onError(new Error("gone"));
-  await setImmediate();
-  assert.deepEqual([connections.length, degraded()], [2, 1]);
-  assert.deepEqual(await session.finishAnswer("best"), { text: "best", pcm: Buffer.concat([frame(1), frame(2)]) });
+  for (const [count, wait] of [[3, 500], [4, 1_500], [5, 3_000]]) {
+    await drop();
+    await tick(wait - 1);
+    assert.equal(connections.length, count - 1);
+    session.audio(frame(count));
+    await tick(1);
+    assert.equal(connections.length, count);
+  }
+  assert.deepEqual(last().sent, [frame(1), frame(3), frame(4), frame(5)]);
+  assert.deepEqual(faults, []);
+  await drop();
+  assert.deepEqual(faults, ["socket_close_1006"]);
+  assert.deepEqual(await session.finishAnswer("best"), { text: "best", lost: true });
 
   // The next answer gets a fresh start.
   session.startAnswer();
   await setImmediate();
-  assert.equal(connections.length, 3);
+  assert.equal(connections.length, 6);
+});
+
+test("an answer that ends while the connection reopens is sent whole", async () => {
+  const { session, last, tick } = setup();
+  session.startAnswer();
+  await setImmediate();
+  session.audio(frame(1));
+  for (let drops = 0; drops < 2; drops++) { last().callbacks.onError(new Error("gone")); await setImmediate(); }
+  const finished = session.finishAnswer("part");
+  await tick(500);
+  assert.deepEqual([last().sent, last().commits], [[frame(1)], 1]);
+  last().callbacks.onCommitted("The whole answer.");
+  assert.deepEqual(await finished, { text: "The whole answer.", lost: false });
+});
+
+test("running out of credits is reported at once, even between answers", async () => {
+  const { session, connections, faults, last } = setup();
+  session.connect();
+  await setImmediate();
+  last().callbacks.onError(Object.assign(new Error("no credits"), { reason: "provider_quota_exceeded" }));
+  await setImmediate();
+  assert.deepEqual([connections.length, faults], [1, ["provider_quota_exceeded"]]);
 });
 
 test("a commit without a reply uses the best partial text and protects the next answer", async () => {
@@ -128,7 +157,7 @@ test("a commit without a reply uses the best partial text and protects the next 
   session.audio(frame());
   const finished = session.finishAnswer("heard so far");
   await tick(2_500);
-  assert.equal((await finished).text, "heard so far");
+  assert.deepEqual(await finished, { text: "heard so far", lost: true });
   session.startAnswer();
   await setImmediate();
   assert.equal(connections.length, 2);
@@ -148,16 +177,16 @@ test("an old connection is replaced between answers", async () => {
   assert.equal(connections[0].closed, true);
 });
 
-test("closing stops everything, and a failed start reports degraded only during an answer", async () => {
-  const { session, connections, degraded } = setup({ refuse: 2 });
+test("closing stops everything, also a retry that is waiting", async () => {
+  const { session, connections, faults, tick } = setup({ refuse: 2 });
   session.startAnswer();
   await setImmediate();
   await setImmediate();
-  assert.deepEqual([connections.length, degraded()], [0, 1]);
   session.close();
+  await tick(10_000);
   session.startAnswer();
   await setImmediate();
-  assert.equal(connections.length, 0);
+  assert.deepEqual([connections.length, faults], [0, []]);
 });
 
 test("the service opens in manual mode, batches audio and keeps the socket across commits", async t => {

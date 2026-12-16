@@ -115,7 +115,8 @@ export function vivaSessionReducer(state: VivaSessionState, event: VivaSessionEv
     case "ended":
       return {
         ...state, phase: "ended", action: null, endReason: event.reason, micLevel: 0,
-        audioPending: false, isPlaying: false, error: null,
+        // The last screen says why a failed interview stopped.
+        audioPending: false, isPlaying: false, error: event.reason === "failed" ? state.error : null,
       };
     case "error":
       return {

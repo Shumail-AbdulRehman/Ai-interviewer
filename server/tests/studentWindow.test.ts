@@ -105,7 +105,6 @@ function activationFixture(participant: StudentInterviewRow, attemptGrant: Grant
     async loadAudio() { assert.fail("Activation cannot load audio"); },
     makeVoice() { assert.fail("Activation cannot create a voice output"); },
     async openTranscript() { assert.fail("Activation cannot open STT"); },
-    async transcribeFallback() { assert.fail("Activation cannot transcribe"); },
     judge() { assert.fail("Activation cannot judge"); },
   });
   return {

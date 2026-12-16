@@ -19,10 +19,31 @@ test("stored phrases become readable Roman Urdu", () => {
   }
 });
 
-test("English terms, Roman Urdu and Urdu script are unchanged, including in a mixed sentence", () => {
+test("English terms and Roman Urdu are unchanged, including in a mixed sentence", () => {
   assert.equal(toReadableText("Hash table में collision होता है"), "Hash table mein collision hota hai");
-  for (const text of ["A tombstone keeps the probe chain.", "Slot ko empty kar do", "مجھے نہیں پتا۔", ""]) {
+  for (const text of ["A tombstone keeps the probe chain.", "Slot ko empty kar do", ""]) {
     assert.equal(toReadableText(text), text);
+  }
+});
+
+test("Urdu script becomes Roman Urdu, with English words in English", () => {
+  for (const [urdu, roman] of [
+    ["مجھے نہیں پتا۔", "mujhe nahi pata."],
+    ["جب load factor زیادہ ہو جائے تو ہمیں table کو resize کرنا پڑتا ہے", "jab load factor zyada ho jaye to humein table ko resize karna parta hai"],
+    ["ہیش ٹیبل میں کولیژن ہوتا ہے، کیونکہ دو کیز ایک سلاٹ پر آتی ہیں", "hash table mein collision hota hai, kyunke do keys ek slot par aati hain"],
+    ["کیا آپ نے یہ سوال سمجھا؟", "kya aap ne yeh sawal samjha?"],
+    ["ہم نے اس کو delete کیا ہے", "hum ne is ko delete kiya hai"],
+    ["جب ہم کی کو delete کریں", "jab hum key ko delete karein"],
+    ["۱۴ سلاٹس", "14 slots"],
+  ]) assert.equal(toReadableText(urdu), roman);
+  // Words that are in no list are spelled by their letters.
+  assert.match(toReadableText("ٹمٹو گلوکاروں"), /^[a-z]+ [a-z]+$/u);
+});
+
+test("nothing a student says is shown in Hindi or Urdu letters", () => {
+  const letters = [[0x0900, 0x097F], [0x0600, 0x06FF]].map(([from, to]) => Array.from({ length: to - from + 1 }, (_, index) => String.fromCodePoint(from + index)));
+  for (const alphabet of letters) {
+    for (const letter of alphabet) assert.doesNotMatch(toReadableText(`a ${letter} ${alphabet[0x28]}${letter}${alphabet[0x2A]} b`), /[\u0900-\u097F\u0600-\u06FF]/u);
   }
 });
 

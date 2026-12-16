@@ -22,8 +22,8 @@ ticket for `/ws/interview`. The session freezes the topic guide on activation an
 to control which connection can write to the attempt. The server saves the transcript as turns finish.
 
 The examiner plays prepared openers and acknowledgements. For each answer that needs judging,
-ElevenLabs realtime speech recognition supplies the transcript, with OpenAI batch transcription as a
-fallback. The streamed judge compares the answer against the guide and proposes a follow-up in the
+ElevenLabs or AssemblyAI (`VIVA_SPEECH_PROVIDER`) supplies the live transcript and the examiner's voice. There is no
+paid fallback: after several failed reconnects, or when its credits run out, the interview stops with an error. The streamed judge compares the answer against the guide and proposes a follow-up in the
 student's context. Interview policy controls which topics to cover and when to close, with a five-minute
 minimum for normal completion and a ten-minute limit. Follow-up text streams into ElevenLabs TTS.
 The examiner probes the student's reasoning without revealing verdicts or teaching the answer.

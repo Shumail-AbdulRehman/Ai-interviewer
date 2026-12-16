@@ -42,15 +42,16 @@ const phrases = {
 
 const intentByPhrase = new Map<string, TurnIntent>();
 for (const intent of Object.keys(phrases) as (keyof typeof phrases)[]) {
-  for (const phrase of phrases[intent]) intentByPhrase.set(phrase, intent);
+  // Transcripts are matched after they were made readable, so Urdu phrases have to be too.
+  for (const phrase of phrases[intent]) intentByPhrase.set(toReadableText(phrase).toLowerCase(), intent);
 }
 
 const questionIntents = new Map<string, TurnIntent>([
-  ["matlab", "clarify_request"], ["مطلب", "clarify_request"],
-  ["sahi hai", "asks_examiner"], ["صحیح ہے", "asks_examiner"],
+  ["matlab", "clarify_request"],
+  ["sahi hai", "asks_examiner"], ["sahih hai", "asks_examiner"],
 ]);
 
-const fillers = new Set(["um", "umm", "uh", "uhh", "erm", "hmm", "hm", "hmmm", "ah", "mm", "mhm", "huh", "آہ", "ہمم"]);
+const fillers = new Set(["um", "umm", "uh", "uhh", "erm", "hmm", "hm", "hmmm", "ah", "mm", "mhm", "huh"]);
 const MAX_TRANSCRIPT_CHARS = 160;
 
 /** Whether the text is only hesitation. The transcription service also invents "Mm-hmm." for a breath or a click. */

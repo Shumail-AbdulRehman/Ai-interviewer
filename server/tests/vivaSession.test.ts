@@ -53,7 +53,7 @@ test("the reply's measurements, row order and frames", async t => {
     firstAudioSentAt: base + 640, audioPlayedAt: base + 690,
     firstPlayback: { kind: "stream", receivedAt: base + 640, speechToOnsetMs: 101 },
     responsePlayback: { kind: "stream", receivedAt: base + 640, speechToOnsetMs: 101 },
-    speculative: true, fallbackUsed: false, batchSttFallback: false, endedBy: "finished", waitMs: 600,
+    speculative: true, fallbackUsed: false, endedBy: "finished", waitMs: 600,
   };
   const [row] = h.answers();
   assert.deepEqual(row.timing, { ...timing, gap: "probe chain", pointUpdates: [{ id: pointId(0, 0), status: "contradicted", note: "slot empty" }] });
@@ -677,7 +677,6 @@ test("the Viva activation adapter consumes a ticket once, freezes the guide, and
       logger: { error() {}, warn() {} },
     }),
     async openTranscript() { assert.fail("The session should not open STT during activation"); },
-    async transcribeFallback() { assert.fail("The session should not transcribe during activation"); },
     examine() { assert.fail("The session should not judge during activation"); },
   });
 

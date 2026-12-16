@@ -371,7 +371,6 @@ export async function runSpeech(
         };
       },
       async complete() {}, async release() {},
-      async transcribeFallback() { throw new Error("The batch transcription is not part of this run."); },
       logger: { info() {}, error(...details: unknown[]) { trial.problem ??= details.map(String).join(" ").slice(0, 160); } },
     });
     try {

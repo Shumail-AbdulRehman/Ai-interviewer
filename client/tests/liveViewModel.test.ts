@@ -131,6 +131,17 @@ test("each end reason has student-facing text", () => {
   assert.equal(interviewEnding("left", 20, 5).detail, sent);
 });
 
+test("an interview that stopped because nobody could hear the student says so", () => {
+  for (const [code, cause] of [["LISTENING_OUT_OF_CREDITS", /run out of credits/], ["LISTENING_UNAVAILABLE", /stopped working/]] as const) {
+    const { title, detail, done } = interviewEnding("failed", 60, 5, code);
+    assert.deepEqual([title, done], ["The interview had to stop", false]);
+    assert.match(detail, cause);
+    assert.match(detail, /answers so far are saved.*Tell your teacher/);
+  }
+  assert.deepEqual(interviewEnding("failed", 60, 5, "OTHER"), interviewEnding("failed"));
+  assert.deepEqual(interviewEnding("time", 60, 5, "LISTENING_UNAVAILABLE"), interviewEnding("time", 60, 5));
+});
+
 test("student status, topic, and completion copy omit correctness and grading language", () => {
   const copy = [
     ...phases.flatMap(phase => [false, true].flatMap(isPlaying =>

@@ -306,6 +306,8 @@ Read through each module's `deps`/defaults; spec 23 adds every one to `config/en
 | `VIVA_WAIT_FINISHED_MS`, `_UNSURE_MS`, `_UNFINISHED_MS`, `_MAX_MS` | `600`, `1200`, `2500`, `4000` | 88 |
 | `VIVA_REPLY_SLOW_MS`, `VIVA_REPLY_TIMEOUT_MS` | `1500`, `4000` | 94 |
 | `ELEVENLABS_STT_MODEL` | `scribe_v3_live` | 89 |
+| `VIVA_SPEECH_PROVIDER` | `elevenlabs` (or `assemblyai`, with `ASSEMBLYAI_API_KEY`) | – |
+| `VIVA_WORKER_PREPARES` | `true`; `false` on a second worker that shares the database | – |
 | `ELEVENLABS_STT_LANGUAGE` | `ur` (with English), or `en`, `auto` | 89 |
 | `ELEVENLABS_TTS_MODEL` | `eleven_flash_v2_5` for `VIVA_EXAMINER_LANGUAGE=english`, `eleven_v3_conversational` for `urdu_mix` | 06 |
 | `ELEVENLABS_VOICE_ID` | none (required for TTS) | 06 |
@@ -333,7 +335,7 @@ teacher can retry them.
 
 - Preparation failure never loses the upload: status `FAILED` with a retry button; steps resume.
 - Live path: model timeout or bad output → prepared follow-up (spec 96); lost transcription → reconnect with the current
-  answer, then loudness and batch transcription; TTS failure → the prepared question. The interview never stalls on a provider.
+  answer, then stop with an error (no paid fallback, by the owner's choice); TTS failure → the prepared question.
 - Disconnect: the attempt stays resumable for 2 minutes; after that it ends and is marked on what was said.
 - Marking failure: 3 tries with backoff, then `FAILED` visible to the teacher with retry; transcript always available.
 

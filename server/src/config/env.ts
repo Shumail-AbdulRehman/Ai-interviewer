@@ -35,6 +35,14 @@ const schema = z.object({
   VIVA_WAIT_MAX_MS: waitMs.default(4_000),
   VIVA_REPLY_SLOW_MS: waitMs.default(1_500),
   VIVA_REPLY_TIMEOUT_MS: waitMs.default(4_000),
+  /** Who listens to the student and speaks for the examiner. */
+  VIVA_SPEECH_PROVIDER: z.enum(["elevenlabs", "assemblyai"]).default("elevenlabs"),
+  /**
+   * Set to false on a second worker that shares the database with the main one, such as a laptop trying another
+   * speech service. It then leaves new assignments to the main worker and only adds the recordings of its own voice.
+   */
+  VIVA_WORKER_PREPARES: z.enum(["true", "false"]).default("true").transform(value => value === "true"),
+  ASSEMBLYAI_VOICE_ID: z.string().trim().transform(value => value || "aai-peter").default("aai-peter"),
   ELEVENLABS_STT_LANGUAGE: z.enum(["ur", "en", "auto"]).default("ur"),
   ELEVENLABS_STT_MODEL: model.default("scribe_v3_live"),
   ELEVENLABS_TTS_MODEL: model,

@@ -62,11 +62,11 @@ export type TtsProvider = {
   openStream(options?: TtsOptions): TtsStream;
 };
 
-function ttsError(code: TtsErrorCode, message: string): TtsError {
+export function ttsError(code: TtsErrorCode, message: string): TtsError {
   return Object.assign(new Error(message), { code });
 }
 
-function normalizeText(text: string): string {
+export function normalizeText(text: string): string {
   return text
     .replace(/^[ \t]*(?:#{1,6}[ \t]+|>+[ \t]*|[-+*][ \t]+)/gm, "")
     .replace(/!?\[([^\]\n]+)\]\([^\s)]+\)/g, "$1")

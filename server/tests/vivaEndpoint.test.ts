@@ -151,11 +151,10 @@ test("words that arrive after a stuck transcript put the normal rules back", () 
 
 test("without transcription, constant sound cannot hold the answer open for ever and silence still prompts", () => {
   const noisy = setup();
-  noisy.endpoint.listenBySound();
   for (let at = 20; at <= 60_000; at += 20) { noisy.advance(at); noisy.endpoint.sound(); }
-  assert.deepEqual(noisy.of("ended").map(event => event.slice(1, 3)), [[45_000, "maximum"]]);
+  // Six seconds of sound without words, then at most 45 more.
+  assert.deepEqual(noisy.of("ended").map(event => event.slice(1, 3)), [[51_020, "maximum"]]);
   const silent = setup();
-  silent.endpoint.listenBySound();
   silent.advance(60_000);
   assert.deepEqual(silent.events, [["prompt", 10_000], ["no answer", 25_000]]);
 });

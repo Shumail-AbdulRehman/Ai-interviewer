@@ -5,6 +5,10 @@ const COMMIT_TIMEOUT_MS = 2_500;
 // Providers limit how long one connection may last, so replace it between answers well before that.
 const RENEW_AFTER_MS = 8 * 60_000;
 const MAX_ANSWER_BYTES = 20 * 1024 * 1024;
+// How long to wait before each new try after a lost connection. The answer is kept and sent again, so a short fault costs nothing.
+const RETRY_DELAYS_MS = [0, 500, 1_500, 3_000];
+// Trying again cannot help with these.
+const LASTING_FAULTS = new Set(["provider_quota_exceeded", "provider_auth_error", "provider_unaccepted_terms", "STT_NOT_CONFIGURED"]);
 
 export type OpenContinuousTranscript = (
   sampleRate: number, callbacks: ContinuousTranscriptCallbacks, signal: AbortSignal,
@@ -13,8 +17,8 @@ export type OpenContinuousTranscript = (
 export type TranscriptEvents = {
   /** The whole answer so far. */
   onPartial(text: string, turnProbability: number | null): void;
-  /** Realtime transcription has failed twice during this answer. Use the recorded audio instead. */
-  onDegraded(): void;
+  /** The student cannot be heard, and trying again did not help. There is no other service to switch to. */
+  onUnavailable(reason: string): void;
 };
 
 type Deps = {
@@ -27,6 +31,11 @@ type Deps = {
 
 type Answer = { frames: Buffer[]; bytes: number; committed: string; failures: number };
 
+const faultReason = (cause: unknown) => {
+  const { reason, code } = (cause ?? {}) as { reason?: unknown; code?: unknown };
+  return typeof reason === "string" ? reason : typeof code === "string" ? code : "unknown";
+};
+
 const join = (...parts: string[]) => parts.map(part => part.trim()).filter(Boolean).join(" ");
 
 /** Keeps one transcription connection open for the whole interview and splits it into answers. */
@@ -37,11 +46,14 @@ export function createTranscriptSession(events: TranscriptEvents, { sampleRate, 
   // Events from a replaced connection carry an old number and are ignored.
   let generation = 0;
   let answer: Answer | undefined;
-  let finishing: { answer: Answer; settle(text: string): void } | undefined;
+  let finishing: { answer: Answer; settle(text?: string): void } | undefined;
   let cancelKeepAlive: (() => void) | undefined;
+  let cancelRetry: (() => void) | undefined;
 
   function connect() {
     if (opening || connection || closing.signal.aborted) return;
+    cancelRetry?.();
+    cancelRetry = undefined;
     const current = ++generation;
     const isCurrent = () => current === generation && !closing.signal.aborted;
     opening = open(sampleRate, {
@@ -58,8 +70,8 @@ export function createTranscriptSession(events: TranscriptEvents, { sampleRate, 
       },
       onError(error) {
         if (!isCurrent()) return;
-        logger.error("Viva transcription connection lost", { reason: error.reason ?? "unknown" });
-        failed();
+        logger.error("Viva transcription connection lost", { reason: faultReason(error) });
+        failed(faultReason(error));
       },
     }, closing.signal).then(stream => {
       if (!isCurrent()) return stream.close();
@@ -75,8 +87,8 @@ export function createTranscriptSession(events: TranscriptEvents, { sampleRate, 
       keepAlive();
     }).catch((cause: unknown) => {
       if (!isCurrent()) return;
-      logger.error("Viva transcription connection failed", { reason: cause instanceof Error && "reason" in cause ? cause.reason : "unknown" });
-      failed();
+      logger.error("Viva transcription connection failed", { reason: faultReason(cause) });
+      failed(faultReason(cause));
     });
   }
 
@@ -86,15 +98,19 @@ export function createTranscriptSession(events: TranscriptEvents, { sampleRate, 
     connection?.stream.close();
     connection = undefined;
     cancelKeepAlive?.();
+    cancelRetry?.();
+    cancelRetry = undefined;
   }
 
-  function failed() {
+  function failed(reason: string) {
     drop();
-    if (finishing) return finishing.settle("");
+    finishing?.settle();
+    if (LASTING_FAULTS.has(reason)) return events.onUnavailable(reason);
     if (!answer) return; // The next answer opens a new connection.
-    answer.failures++;
-    if (answer.failures < 2) connect();
-    else if (answer.failures === 2) events.onDegraded();
+    const delay = RETRY_DELAYS_MS[answer.failures++];
+    if (delay === undefined) events.onUnavailable(reason);
+    else if (delay === 0) connect();
+    else cancelRetry = schedule(connect, delay);
   }
 
   function keepAlive() {
@@ -110,7 +126,7 @@ export function createTranscriptSession(events: TranscriptEvents, { sampleRate, 
     /** Open the connection early, while the examiner is still speaking. */
     connect,
     startAnswer() {
-      if (finishing) finishing.settle("");
+      finishing?.settle();
       answer = { frames: [], bytes: 0, committed: "", failures: 0 };
       if (connection && now().getTime() - connection.openedAt >= RENEW_AFTER_MS) drop();
       connect();
@@ -127,34 +143,33 @@ export function createTranscriptSession(events: TranscriptEvents, { sampleRate, 
       }
       return true;
     },
-    /** Finish the answer and get its final text, or `best` when the service does not reply in time. */
-    finishAnswer(best: string): Promise<{ text: string; pcm: Buffer }> {
+    /** Finish the answer and get its final text. `lost` means the service did not reply, so the text is only `best`. */
+    finishAnswer(best: string): Promise<{ text: string; lost: boolean }> {
       const ended = answer;
       answer = undefined;
-      if (!ended) return Promise.resolve({ text: "", pcm: Buffer.alloc(0) });
-      const pcm = Buffer.concat(ended.frames, ended.bytes);
-      if (!connection || !ended.bytes) return Promise.resolve({ text: best, pcm });
+      if (!ended) return Promise.resolve({ text: "", lost: false });
+      if (!ended.bytes) return Promise.resolve({ text: best, lost: false });
+      // A connection that is still opening gets the whole answer, so it is worth the same short wait.
+      if (!connection && !opening && !cancelRetry) return Promise.resolve({ text: best, lost: true });
       return new Promise(resolve => {
         const cancel = schedule(() => {
           // A late reply would be mistaken for the next answer, so start that one on a new connection.
           drop();
-          settle("");
+          settle();
         }, COMMIT_TIMEOUT_MS);
-        function settle(text: string) {
+        function settle(text?: string) {
           if (finishing?.answer !== ended) return;
           finishing = undefined;
           cancel();
-          resolve({ text: text ? join(ended!.committed, text) : best, pcm });
+          resolve({ text: text ? join(ended!.committed, text) : best, lost: text === undefined });
         }
         finishing = { answer: ended, settle };
-        connection!.stream.commit();
+        connection?.stream.commit();
       });
     },
-    /** Audio of the answer in progress. */
-    recording: () => answer ? Buffer.concat(answer.frames, answer.bytes) : Buffer.alloc(0),
     close() {
       closing.abort();
-      finishing?.settle("");
+      finishing?.settle();
       drop();
       answer = undefined;
     },

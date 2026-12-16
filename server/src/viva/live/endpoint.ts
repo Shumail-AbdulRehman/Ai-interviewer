@@ -66,7 +66,7 @@ export function createEndpoint(events: EndpointEvents, { now, schedule, waits = 
   let soundSince: number | undefined;
   let lastPartialAt = startedAt;
   let phase: "waiting" | "speaking" | "ended" | "closed" = "waiting";
-  let bySound: { since: number; untilWords: boolean } | undefined;
+  let bySound: { since: number } | undefined;
   let cancelTimer: (() => void) | undefined;
   let cancelPause: (() => void) | undefined;
 
@@ -155,7 +155,7 @@ export function createEndpoint(events: EndpointEvents, { now, schedule, waits = 
         || (found.length === words && found.at(-1) !== lastWord && found.at(-1)!.startsWith(lastWord));
       // While it rereads the audio, the service sends short versions of the same answer. They say nothing about the ending.
       if (!grew && found.length < words) return;
-      if (bySound?.untilWords) bySound = undefined;
+      bySound = undefined;
       text = next.replaceAll("\uFFFD", "").trim();
       lastWord = found.at(-1)!;
       words = Math.max(words, found.length);
@@ -181,21 +181,13 @@ export function createEndpoint(events: EndpointEvents, { now, schedule, waits = 
       if (lastSoundAt === undefined || at - lastSoundAt > 1_000) soundSince = at;
       lastSoundAt = at;
       if (!bySound && at - Math.max(soundSince!, lastPartialAt) >= STUCK_AFTER_MS) {
-        bySound = { since: at, untilWords: true };
+        bySound = { since: at };
         events.onStuck();
       }
       if (bySound && phase === "waiting") {
         phase = "speaking";
         arm();
       }
-    },
-    /** Transcription has failed for this answer, so listen for quiet instead. */
-    listenBySound() {
-      if (phase === "ended" || phase === "closed") return;
-      bySound = { since: ms(), untilWords: false };
-      cancelPause?.();
-      if (lastSoundAt !== undefined) phase = "speaking";
-      arm();
     },
     /** True while the transcript cannot be trusted to hold the whole answer. */
     bySound: () => bySound !== undefined,

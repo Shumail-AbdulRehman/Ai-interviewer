@@ -1,9 +1,10 @@
 import { PgBoss } from "pg-boss";
-import { databaseTimeouts, queueDatabaseUrl } from "../config/env.js";
+import { config, databaseTimeouts, queueDatabaseUrl } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { EVALUATION_QUEUE, dispatchEvaluationOutbox } from "./outboxDispatcher.js";
 import { reconcileAssetDeletions } from "../services/assetOperations.service.js";
 import { prepareAssignment } from "../viva/jobs/prepareAssignment.default.js";
+import { prepareOtherVoice } from "../viva/jobs/prepareOtherVoice.default.js";
 import { prepareAssignmentRetryOptions } from "../viva/jobs/prepareAssignment.js";
 import { markAttemptJob, markAttemptRetryOptions } from "../viva/jobs/markAttemptJob.js";
 import { sweepAbandoned } from "../viva/jobs/sweepAbandoned.js";
@@ -16,7 +17,9 @@ const boss = new PgBoss({ connectionString: queueDatabaseUrl(), ...databaseTimeo
 const mark = markAttemptJob({ db: prisma, mark: markAttempt });
 const sweep = sweepAbandoned({ db: prisma, boss });
 const sweepPreparation = sweepStalledPreparation({ db: prisma, boss, now: () => new Date() });
+let preparingVoice = false;
 let timer: ReturnType<typeof setInterval> | undefined;
+let voiceTimer: ReturnType<typeof setInterval> | undefined;
 let running: Promise<void> | undefined;
 let stopping = false;
 
@@ -43,10 +46,18 @@ function tick() {
   return running;
 }
 
+/** It can take minutes, so it must not hold up the other sweeps. */
+function prepareVoice() {
+  if (preparingVoice || stopping) return;
+  preparingVoice = true;
+  void reconcile("voice", prepareOtherVoice, count => count > 0).finally(() => { preparingVoice = false; });
+}
+
 async function shutdown() {
   if (stopping) return;
   stopping = true;
   if (timer) clearInterval(timer);
+  if (voiceTimer) clearInterval(voiceTimer);
   await running;
   await boss.stop({ graceful: true });
   await prisma.$disconnect();
@@ -60,7 +71,7 @@ async function main() {
   await boss.createQueue(VIVA_MARK_QUEUE, markAttemptRetryOptions);
   // The shared dispatcher still routes historical outbox events here. They age out without running the old engine.
   await boss.createQueue(EVALUATION_QUEUE, { retryLimit: 0, expireInSeconds: 330, retentionSeconds: 86_400 });
-  await boss.work(VIVA_PREPARE_QUEUE, { batchSize: 1, includeMetadata: true }, async jobs => {
+  if (config.VIVA_WORKER_PREPARES) await boss.work(VIVA_PREPARE_QUEUE, { batchSize: 1, includeMetadata: true }, async jobs => {
     for (const job of jobs) await prepareAssignment(job.data, {
       signal: job.signal,
       retryCount: job.retryCount,
@@ -73,6 +84,10 @@ async function main() {
   await tick();
   if (stopping) return;
   timer = setInterval(() => { void tick(); }, 30_000);
+  if (config.VIVA_SPEECH_PROVIDER === "assemblyai") {
+    voiceTimer = setInterval(prepareVoice, 10_000);
+    prepareVoice();
+  }
   console.info("Viva worker ready");
 }
 

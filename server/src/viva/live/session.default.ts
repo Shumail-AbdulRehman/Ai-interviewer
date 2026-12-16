@@ -2,12 +2,13 @@ import { createHash } from "node:crypto";
 import { config } from "../../config/env.js";
 import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 import { RESUME_WINDOW_MS } from "../../services/interviewPolicy.service.js";
-import { pcm16ToWav } from "../../utils/wav.js";
 import { VivaSocketError, type VivaSocketServices } from "../../websocket/viva.socket.js";
 import { topicGuideSchema } from "../contracts/topicGuide.js";
 import { completeAttempt } from "../jobs/completeAttempt.js";
 import { studentInterviewAccess, studentInterviewSelect } from "../student/studentInterviews.js";
 import * as policy from "./policy.js";
+import { speechHints } from "./speechHints.js";
+import type { SpeechHints } from "../../services/assemblyRealtimeStt.service.js";
 import { createSession, createSessionVoiceOutput, type SessionMessage, type SessionDeps } from "./session.js";
 
 const LEASE_MS = 30_000;
@@ -154,8 +155,7 @@ type DefaultDeps = {
   enabled: boolean;
   loadAudio(input: { assignmentId: string }): Promise<ReadonlyMap<string, Buffer>>;
   makeVoice: (send: SessionDeps["send"], clips: ReadonlyMap<string, Buffer>) => SessionDeps["voice"];
-  openTranscript: SessionDeps["openTranscript"];
-  transcribeFallback: SessionDeps["transcribeFallback"];
+  openTranscript(...input: [...Parameters<SessionDeps["openTranscript"]>, hints: SpeechHints]): ReturnType<SessionDeps["openTranscript"]>;
   examine: SessionDeps["examine"];
   logger: SessionDeps["logger"];
 } & Pick<SessionDeps, "waits" | "examinerLanguage" | "examinerGender" | "speechScript">;
@@ -167,6 +167,7 @@ export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices
     logger: deps.logger,
     async activate(input) {
       const active = await activate(db, input, now, deps.enabled);
+      const hints = speechHints(active.guide);
       const owner = { id: active.id, socketEpoch: active.epoch, activeSocketId: input.socketId, status: "IN_PROGRESS" } as const;
       const liveOwner = (at: Date) => ({ ...owner, socketLeaseExpiresAt: { gt: at } });
 
@@ -235,7 +236,7 @@ export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices
             resumed: active.resumed, sampleRate: input.sampleRate, messages, studentFirstName: active.studentFirstName,
           }, {
             send, close, voice: deps.makeVoice(send, clips), append, complete: finish, release,
-            openTranscript: deps.openTranscript, transcribeFallback: deps.transcribeFallback,
+            openTranscript: (sampleRate, callbacks, signal) => deps.openTranscript(sampleRate, callbacks, signal, hints),
             examine: deps.examine, policy, now, logger: deps.logger,
             waits: deps.waits, examinerLanguage: deps.examinerLanguage, examinerGender: deps.examinerGender, speechScript: deps.speechScript,
             schedule(callback, delayMs) {
@@ -254,23 +255,22 @@ export const vivaSocketServices: VivaSocketServices = {
   now,
   logger: console,
   async activate(input) {
-    const [{ prisma }, { openContinuousStt }, { examinerTurn, warmUp }, { loadAssignmentAudio }, { ttsProvider }] =
+    const [{ prisma }, { openContinuousStt }, { openAssemblyStt }, { examinerTurn, warmUp }, { loadAssignmentAudio }, { ttsProvider }] =
       await Promise.all([
         import("../../lib/prisma.js"), import("../../services/elevenLabsRealtimeStt.service.js"),
+        import("../../services/assemblyRealtimeStt.service.js"),
         import("./examinerTurn.default.js"), import("../audio/preparedAudio.default.js"), import("../audio/ttsProvider.default.js"),
       ]);
     void warmUp();
     return createVivaSessionServices({
       db: prisma, now, enabled: config.ASSIGNMENT_INTERVIEWS_ENABLED, logger: console,
-      loadAudio: loadAssignmentAudio, openTranscript: openContinuousStt, examine: examinerTurn,
+      loadAudio: loadAssignmentAudio, examine: examinerTurn,
+      openTranscript: (sampleRate, callbacks, signal, hints) => config.VIVA_SPEECH_PROVIDER === "assemblyai"
+        ? openAssemblyStt(sampleRate, callbacks, signal, hints) : openContinuousStt(sampleRate, callbacks, signal),
       makeVoice: (send, clips) => createSessionVoiceOutput({
         send, clips, tts: ttsProvider, now, logger: console,
         examinerLanguage: config.VIVA_EXAMINER_LANGUAGE, gender: config.VIVA_EXAMINER_GENDER, script: config.VIVA_SPEECH_SCRIPT,
       }),
-      async transcribeFallback(pcm, rate, signal) {
-        const { transcribeAudio } = await import("../../services/stt.service.js");
-        return transcribeAudio(pcm16ToWav(pcm, rate), signal);
-      },
       waits: {
         finishedMs: config.VIVA_WAIT_FINISHED_MS, unsureMs: config.VIVA_WAIT_UNSURE_MS,
         unfinishedMs: config.VIVA_WAIT_UNFINISHED_MS, maxMs: config.VIVA_WAIT_MAX_MS,

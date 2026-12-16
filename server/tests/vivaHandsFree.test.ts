@@ -100,59 +100,48 @@ test("a click or a breath is not an answer", async t => {
   assert.equal(h.answers().length, 0);
 });
 
-test("a lost connection reopens once, then the recording is transcribed instead", async t => {
-  const recordings: number[] = [];
-  const h = setup({ overrides: { async transcribeFallback(pcm) { recordings.push(pcm.length); return "The search stops early."; } } });
+const drop = async (h: ReturnType<typeof setup>, reason = "socket_close_1006") => {
+  h.stt.at(-1)!.callbacks.onError(Object.assign(new Error("gone"), { reason }));
+  await setImmediate();
+};
+
+test("a short connection fault does not end the interview", async t => {
+  const h = setup();
   t.after(() => h.session.disconnect());
   await h.startAndListen();
   h.session.binary(frame(0.2));
-  h.stt[0].callbacks.onError(new Error("gone"));
-  await setImmediate();
-  assert.equal(h.stt.length, 2);
-  h.session.binary(frame(0.2));
-  h.stt[1].callbacks.onError(new Error("gone"));
-  await h.clock.tick(1_000);
-  h.session.binary(frame(0.2));
-  await h.clock.tick(1_499);
-  assert.deepEqual(recordings, []);
-  await h.clock.tick(1);
-  assert.deepEqual(recordings, [3 * 640]);
-  assert.equal(h.runs[0].input.latestAnswer, "The search stops early.");
-  h.runs[0].moveOn();
-  await setImmediate();
-  const [row] = h.answers();
-  assert.deepEqual([row.content, row.timing.batchSttFallback, row.timing.endedBy], ["The search stops early.", true, "silence"]);
-
-  // The next answer tries live transcription again.
+  await drop(h);
+  await drop(h);
+  await h.clock.tick(500);
   assert.equal(h.stt.length, 3);
+  assert.equal(h.stt[2].frames.length, 1);
+  assert(h.isListening());
+  assert.deepEqual(h.completions, []);
 });
 
-test("sound without any transcript is also recovered from the recording", async t => {
-  const h = setup({ overrides: { async transcribeFallback() { return "The search stops early."; } } });
-  t.after(() => h.session.disconnect());
-  await h.startAndListen();
-  for (let at = 0; at < 7_000; at += 100) { h.session.binary(frame(0.2)); h.session.binary(frame(0.001)); await h.clock.tick(100); }
-  await h.clock.tick(1_500);
-  assert.equal(h.runs[0]?.input.latestAnswer, "The search stops early.");
+test("the interview stops with an error when listening stays down or has no credits", async () => {
+  for (const [reason, drops, code] of [["socket_close_1006", 5, "LISTENING_UNAVAILABLE"], ["provider_quota_exceeded", 1, "LISTENING_OUT_OF_CREDITS"]] as const) {
+    const h = setup();
+    await h.startAndListen();
+    h.session.binary(frame(0.2));
+    for (let count = 0; count < drops; count++) { await drop(h, reason); await h.clock.tick(3_000); }
+    await setImmediate();
+    const error = h.frames.find(entry => entry.type === "error");
+    assert.deepEqual([error?.type === "error" && error.code, h.completions], [code, ["technical_failure"]], reason);
+  }
 });
 
-test("one failed recording asks for the answer again, and a second one ends as a technical failure", async () => {
-  const h = setup({ overrides: { async transcribeFallback() { throw new Error("down"); } } });
+test("one lost answer is asked again, and a second one stops the interview", async () => {
+  const h = setup();
+  // The service stays connected but never replies.
   await h.startAndListen();
   for (const count of [1, 2]) {
-    for (let drops = 0; drops < 2; drops++) {
-      h.session.binary(frame(0.2));
-      h.stt.at(-1)!.callbacks.onError(new Error("gone"));
-      await setImmediate();
-    }
-    await h.clock.tick(1_500);
+    h.stt.at(-1)!.callbacks.onCommitted = () => {};
+    for (let at = 0; at < 7_000; at += 100) { h.session.binary(frame(0.2)); h.session.binary(frame(0.001)); await h.clock.tick(100); }
+    await h.clock.tick(4_000);
     await setImmediate();
-    if (count === 1) {
-      assert.equal(h.audio.at(-1), "ask_again_1");
-      assert.equal(h.answers()[0].timing.intent, "unclear");
-    }
+    if (count === 1) assert.deepEqual([h.audio.at(-1), h.answers()[0].timing.intent, h.completions], ["ask_again_1", "unclear", []]);
   }
-  await setImmediate();
   assert.deepEqual(h.completions, ["technical_failure"]);
 });
 

@@ -243,7 +243,6 @@ export function setup({ offset = 0, messages = [], automaticPlayback = true, mis
         close() {},
       };
     },
-    async transcribeFallback() { throw new Error("Unexpected batch transcription"); },
     examine(input) {
       const run = fakeRun(clock.now, input);
       runs.push(run);

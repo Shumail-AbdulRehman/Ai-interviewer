@@ -57,7 +57,20 @@ export function topicProgressLabel(index: number, count: number) {
 }
 
 /** The last screen. It never shows a mark. */
-export function interviewEnding(reason: VivaEndReason | null, elapsedSec = 0, topicCount = 0) {
+/** The server stopped the interview because it could not hear the student. */
+const listeningFaults: Record<string, string> = {
+  LISTENING_OUT_OF_CREDITS: "The speech service has run out of credits, so the examiner can’t hear you.",
+  LISTENING_UNAVAILABLE: "The speech service stopped working, so the examiner can’t hear you.",
+};
+
+export function listeningFault(code: string | undefined) {
+  const cause = code === undefined ? undefined : listeningFaults[code];
+  return cause && `${cause} This is not your fault, and your answers so far are saved. Tell your teacher, who can let you take it again.`;
+}
+
+export function interviewEnding(reason: VivaEndReason | null, elapsedSec = 0, topicCount = 0, errorCode?: string) {
+  const fault = reason === "failed" ? listeningFault(errorCode) : undefined;
+  if (fault) return { title: "The interview had to stop", detail: fault, done: false };
   if (reason === "failed") return { title: "The interview was interrupted", detail: "Go back to your interviews to see if you can rejoin.", done: false };
   const minutes = Math.round(elapsedSec / 60);
   const talked = minutes > 0 && topicCount > 0 ? `You talked for ${plural(minutes, "minute")}. ` : "";

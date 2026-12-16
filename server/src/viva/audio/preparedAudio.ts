@@ -209,6 +209,7 @@ export function createPreparedAudioStore(deps: PreparedAudioDeps) {
     const assignmentClipFilter = guide == null
       ? { key: { startsWith: "topic_opener:" }, textHash: { startsWith: profilePrefix } }
       : { OR: assignmentClips(topicGuideSchema.parse(guide)).map(({ key, textHash }) => ({ key, textHash })) };
+    const expected = guide == null ? [] : [...globalClips, ...assignmentClips(topicGuideSchema.parse(guide))];
     const rows = await db.preparedAudio.findMany({
       where: {
         voiceId,
@@ -228,7 +229,7 @@ export function createPreparedAudioStore(deps: PreparedAudioDeps) {
     const entries = await Promise.all(Array.from(selected, async ([key, publicId]) =>
       [key, await storage.download(publicId)] as const
     ));
-    return new Map(entries);
+    return { audio: new Map(entries), complete: expected.every(({ key }) => selected.has(key)) };
   }
 
   async function loadAssignmentAudio({ assignmentId }: { assignmentId: string }): Promise<Map<string, Buffer>> {
@@ -242,8 +243,9 @@ export function createPreparedAudioStore(deps: PreparedAudioDeps) {
     let pending = loading.get(assignmentId);
     if (!pending) {
       const task = downloadClips(assignmentId)
-        .then(audio => {
-          if (loading.get(assignmentId) !== task) return audio;
+        .then(({ audio, complete }) => {
+          // Recordings that are still being made have to be found the next time.
+          if (!complete || loading.get(assignmentId) !== task) return audio;
           cache.set(assignmentId, audio);
           if (cache.size > CACHE_SIZE) {
             const oldest = cache.keys().next();
