@@ -6,7 +6,7 @@ import { clientOrigins, config } from "./config/env.js";
 import { registerInterviewSocket } from "./websocket/interview.socket.js";
 import { createVivaSocketHandler } from "./websocket/viva.socket.js";
 import { vivaSocketServices } from "./viva/live/session.default.js";
-import { createWebSocketAdmission } from "./middlewares/operational.middleware.js";
+import { clientIp, createWebSocketAdmission } from "./middlewares/operational.middleware.js";
 
 const server = createServer(createApp());
 const vivaWss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
@@ -35,8 +35,7 @@ server.on("upgrade", (req, socket, head) => {
     refuse(socket, 403);
     return;
   }
-  const ip = req.socket.remoteAddress ?? "unknown";
-  const admission = wsAdmission.admit(ip);
+  const admission = wsAdmission.admit(clientIp(req));
   if (!admission.allowed) { refuse(socket, 429, admission.retryAfterSeconds); return; }
   socket.once("close", admission.release);
   try {

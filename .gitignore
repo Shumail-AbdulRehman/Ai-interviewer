@@ -6,3 +6,4 @@ dist/
 server/src/generated/prisma/
 *.log
 *.tsbuildinfo
+server/bundle/

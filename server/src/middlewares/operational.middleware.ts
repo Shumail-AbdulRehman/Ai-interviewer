@@ -47,6 +47,14 @@ export function requestContext(req: Request, res: Response, next: NextFunction) 
   next();
 }
 
+/** The visitor's address. Behind nginx on the same machine every socket comes from this computer, so use the address nginx passes on. */
+export function clientIp({ socket, headers }: Pick<Request, "headers"> & { socket: { remoteAddress?: string } }) {
+  const direct = socket.remoteAddress ?? "unknown";
+  const forwarded = headers["x-real-ip"];
+  const fromThisMachine = direct === "::1" || direct.replace(/^::ffff:/u, "").startsWith("127.");
+  return fromThisMachine && typeof forwarded === "string" && forwarded.trim() ? forwarded.trim() : direct;
+}
+
 export function createWebSocketAdmission(input: { maxConnectionsPerIp?: number; maxConnectionsTotal?: number; startsPerMinute?: number; clock?: () => number } = {}) {
   const maxPerIp = input.maxConnectionsPerIp ?? 4;
   const maxTotal = input.maxConnectionsTotal ?? 200;
