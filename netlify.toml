@@ -1,0 +1,16 @@
+# The website. The backend runs on its own server, and its address is below.
+[build]
+  base = "client"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  VITE_API_URL = "https://viva-api.13-62-50-51.sslip.io/api"
+  VITE_INTERVIEW_WS_URL = "wss://viva-api.13-62-50-51.sslip.io/ws/interview"
+
+# Every page address is handled by the app itself.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
