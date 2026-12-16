@@ -15,7 +15,7 @@ export function PrepareChecklist({ status, pdfPages }: { status: PrepareStatus; 
   return (
     <ol aria-label="Preparation steps" className="chk mt-7">
       {prepareRows(status, pdfPages).map(({ key, state, label, detail }) => (
-        <li key={key} aria-current={state === "active" ? "step" : undefined} className={`prep ${state}`}>
+        <li key={key} aria-current={state === "active" ? "step" : undefined} className={`prep ${state === "todo" ? "later" : state}`}>
           {state === "active" ? <Spinner /> : state === "failed" ? <span className="tick bad"><LuX aria-hidden="true" className="i" /></span>
             : <span className="tick"><LuCheck aria-hidden="true" className="i" /></span>}
           <h2 className="text-[15px]">{detail}</h2>

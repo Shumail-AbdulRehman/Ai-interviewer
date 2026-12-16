@@ -54,6 +54,9 @@ export type ExaminerTurnDeps = {
   now(): Date;
 };
 
+/** The model often adds these fillers although the prompt forbids them. Beside a student's claim they sound like a correction. */
+const withoutFillers = (text: string) => text.replace(/(?<=\S) (?:actually|exactly)\b(?=[\s?.,!])/giu, "");
+
 function parseJson(text: string): unknown {
   try { return JSON.parse(text); } catch { return undefined; }
 }
@@ -125,14 +128,14 @@ export function createExaminerTurn({ ai, model, slowMs, timeoutMs, now }: Examin
     function readLead() {
       if (!speaks || released || replied) return;
       const lead = buffer.match(/^\s*([^?؟\r\n]*?[.!۔])[ \t]+\S/u)?.[1]?.replace(/^["“](?=[^"”]*$)/u, "");
-      if (lead && !mirrorProblem(lead, input)) release(lead.trim());
+      if (lead && !mirrorProblem(lead, input)) release(withoutFillers(lead.trim()));
     }
 
     function readLine(line: string) {
       if (!speaks || replied) return;
       // Sometimes the model puts the whole line in quotation marks, as a script would.
       const text = /^["“].*[?؟]["”]$/u.test(line) ? line.slice(1, -1) : line.replace(/^“(?=[^”]*$)/u, "").replace(/(?<=^[^“]*)”$/u, "");
-      const { mirror, question, problem } = checkSpokenLine(text, input);
+      const { mirror, question, problem } = checkSpokenLine(withoutFillers(text), input);
       if (!released && mirror) release(mirror);
       if (!question) return reply({ problem: problem === "hint" ? "hint" : "question", ...(released && { line: released }) });
       release(question);

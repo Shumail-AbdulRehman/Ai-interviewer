@@ -78,7 +78,7 @@ function createReplies(student: Student) {
 }
 
 /** Run one whole interview through the real session, on a simulated clock. */
-export async function converse({ guide }: Fixture, student: Student, examine: ExaminerTurn, stopped = () => false): Promise<Conversation> {
+export async function converse({ guide }: Fixture, student: Student, examine: ExaminerTurn, stopped = () => false, pace: () => Promise<void> = async () => {}): Promise<Conversation> {
   const lines: Line[] = [];
   const reply = createReplies(student);
   let asked: Extract<Line, { speaker: "examiner" }> | undefined;
@@ -134,6 +134,7 @@ export async function converse({ guide }: Fixture, student: Student, examine: Ex
       // The question is stored a moment after it is spoken, once the model has finished with the last answer.
       if (!await waitFor(() => asked?.text === shown) || !asked) return finish("The question was not stored.");
       const answer = reply(asked);
+      await pace();
       const words = (text: string) => text.split(/\s+/u).length;
       // The question, a moment to think and the answer, at an ordinary speaking speed.
       run.clock.skip(words(asked.text) * 380 + 1_500 + words(answer) * 400);
@@ -241,8 +242,11 @@ const silent: ExaminerRun = {
 export type StudentResult = { student: Student; conversation?: Conversation; checks: CheckResult[]; skipped?: string };
 export type ConversationResult = { students: StudentResult[]; calls: number; maxCalls: number; lineMs: number[] };
 
-export async function runConversations(fixture: Fixture, examine: ExaminerTurn, maxCalls: number): Promise<ConversationResult> {
+export async function runConversations(fixture: Fixture, examine: ExaminerTurn, maxCalls: number, gapMs = 0): Promise<ConversationResult> {
   const result: ConversationResult = { students: [], calls: 0, maxCalls, lineMs: [] };
+  // Some accounts allow only a few requests a minute, so leave a gap between answers. It does not count as reply time.
+  let lastCallAt = -Infinity;
+  const pace = () => sleep(Math.max(0, lastCallAt + gapMs - performance.now()));
   for (const student of fixture.students) {
     let capped = false;
     if (result.calls >= maxCalls) {
@@ -255,11 +259,12 @@ export async function runConversations(fixture: Fixture, examine: ExaminerTurn, 
         return silent;
       }
       result.calls++;
+      lastCallAt = performance.now();
       const startedAt = performance.now();
       const run = examine(input);
       run.onReply(({ line }) => { if (line) result.lineMs.push(performance.now() - startedAt); });
       return run;
-    }, () => capped);
+    }, () => capped, pace);
     if (capped) result.students.push({ student, conversation, checks: [], skipped: "The limit on model calls was reached during this interview." });
     else result.students.push({ student, conversation, checks: checkConversation(fixture, student, conversation) });
   }
@@ -459,11 +464,12 @@ export function renderReport(fixture: Fixture, talk: ConversationResult, speech:
   return lines.join("\n");
 }
 
-const USAGE = "Usage: node --import tsx scripts/conversationEval.ts [--samples <folder>] [--max-judge-calls 120] [--max-audio-minutes 20]";
+const USAGE = "Usage: node --import tsx scripts/conversationEval.ts [--samples <folder>] [--max-judge-calls 120] [--max-audio-minutes 20] [--students strong,vague] [--gap-ms 4500] [--out <file>]";
 
 async function main() {
   const { values } = parseArgs({ options: {
-    samples: { type: "string" }, "max-judge-calls": { type: "string" }, "max-audio-minutes": { type: "string" }, help: { type: "boolean", short: "h" },
+    samples: { type: "string" }, "max-judge-calls": { type: "string" }, "max-audio-minutes": { type: "string" },
+    students: { type: "string" }, "gap-ms": { type: "string" }, out: { type: "string" }, help: { type: "boolean", short: "h" },
   } });
   if (values.help) return console.log(USAGE);
   const maxCalls = parseLimit(values["max-judge-calls"], 120);
@@ -474,8 +480,10 @@ async function main() {
     if (!process.env[name]?.trim()) throw new Error(`Set ${name} before running the conversation test.`);
   }
   const [{ examinerTurn }, { config }] = await Promise.all([import("../src/viva/live/examinerTurn.default.js"), import("../src/config/env.js")]);
-  const fixture = await loadFixture();
-  const talk = await runConversations(fixture, examinerTurn, maxCalls);
+  const all = await loadFixture();
+  const chosen = values.students?.split(",");
+  const fixture = chosen ? { ...all, students: all.students.filter(student => chosen.includes(student.id)) } : all;
+  const talk = await runConversations(fixture, examinerTurn, maxCalls, parseLimit(values["gap-ms"], 0));
   let speech: SpeechResult | undefined;
   if (values.samples) {
     const folder = resolve(values.samples);
@@ -483,7 +491,7 @@ async function main() {
     const samples = await Promise.all(manifest.samples.map(async sample => ({ ...sample, pcm: readPcm(await readFile(resolve(folder, sample.file))) })));
     speech = await runSpeech(fixture, manifest.source, samples, examinerTurn, maxMinutes);
   }
-  await writeFile(reportFile, renderReport(fixture, talk, speech, { date: new Date().toISOString().slice(0, 10), model: config.VIVA_LIVE_MODEL }));
+  await writeFile(values.out ? resolve(values.out) : reportFile, renderReport(fixture, talk, speech, { date: new Date().toISOString().slice(0, 10), model: config.VIVA_LIVE_MODEL }));
   const result = score(talk);
   console.log(`${result.passed} of ${result.total} checks passed, ${result.skipped} students skipped, ${talk.calls} model calls.`);
   if (speech) {

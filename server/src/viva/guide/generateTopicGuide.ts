@@ -210,7 +210,8 @@ export function generateTopicGuide({ ai, model, speechScript = config.VIVA_SPEEC
     for (let attempt = 0; attempt < 2; attempt++) {
       const response = await ai.responses.create({
         model,
-        reasoning: { effort: "medium" },
+        // More thinking took several minutes and did not give better guides.
+        reasoning: { effort: "low" },
         instructions,
         input: JSON.stringify({ reference: input, repairErrors: validationIssues.at(-1) }),
         text: { format: outputFormat },

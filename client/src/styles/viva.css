@@ -416,7 +416,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);display:blo
 .rep .hist{height:84px;gap:3px;border-color:var(--line-strong)}.rep .hist i span{display:none}.rep .ax{gap:3px}
 @media(max-width:900px){.script{padding:0 14px 16px;max-height:none;overflow:visible}.sdiv{margin:0 -14px;padding:10px 14px;position:static}.script li>div{max-width:94%}}
 .dash{margin-top:8px;color:var(--ink-2)}.dash li{position:relative;padding-left:18px}.dash li+li{margin-top:6px}.dash li:before{content:"";position:absolute;left:0;top:.7em;width:8px;height:2px;background:var(--line-strong)}
-.prep .spin{width:26px;height:26px;border-width:3px}.prep.todo h2{color:var(--ink-3);font-weight:450}.prep h2{letter-spacing:0}.prep.done .tick .i{opacity:1}.tick.bad{background:var(--red);border-color:var(--red)}.tick.bad .i{opacity:1;transform:none}
+.prep .spin{width:26px;height:26px;border-width:3px}.prep.later h2{color:var(--ink-3);font-weight:450}.prep h2{letter-spacing:0}.prep.done .tick .i{opacity:1}.tick.bad{background:var(--red);border-color:var(--red)}.tick.bad .i{opacity:1;transform:none}
 .live-level i{animation:none;transition:transform 100ms linear}.who .lvl{height:20px}.who .lvl i{width:3px;background:currentColor}
 .joining{display:inline-block;margin-bottom:24px}.joining .mark{zoom:1.7}.joining .mark i{animation:dot 1.2s ease-in-out infinite}.joining .mark i+i{animation-delay:.3s}.end .acts{margin-top:30px}.end .acts .btn{margin-top:0}
 @media(prefers-reduced-motion:reduce){.joining .mark i,.live-level i{animation:none;transition:none}}

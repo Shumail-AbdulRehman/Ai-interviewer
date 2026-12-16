@@ -9,6 +9,10 @@ export const openai = new OpenAI({
   timeout: 60_000,
   maxRetries: 1,
   apiKey: process.env.OPENAI_API_KEY!,
-  fetch: ((url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
-    fetch(url, { ...init, dispatcher })) as unknown as typeof globalThis.fetch,
+  fetch: async (url, init) => {
+    // This package's fetch cannot send Node's own FormData, so audio uploads need the built-in one.
+    // The OpenAI library checks for that first, with a "data:" address.
+    if (init?.body instanceof FormData || String(url).startsWith("data:")) return globalThis.fetch(url, init);
+    return await fetch(url as string, { ...init, dispatcher } as Parameters<typeof fetch>[1]) as unknown as Response;
+  },
 });
