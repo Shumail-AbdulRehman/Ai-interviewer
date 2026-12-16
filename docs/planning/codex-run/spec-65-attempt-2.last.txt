@@ -1,0 +1,7 @@
+Spec 65 is marked Done. The Assignments heading renders at 26px and passes the original browser regression. The round-4 title token provides 46px on desktop and 34px on mobile.
+
+All 119 client unit tests passed. Typecheck, lint, build, and spec validation passed. Playwright passed 37 checks with one existing skip. Snapshot updates were confined to a temporary copy.
+
+The color scan found five matches, all in the two protected legacy CV pages. The exception is recorded in the [spec log](/home/shumail/Ai-Interviewer/specs/65-tokens-fonts-and-motion.md:77).
+
+RESULT: DONE

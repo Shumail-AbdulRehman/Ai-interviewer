@@ -1,0 +1,7 @@
+Implemented [spec 74](/home/shumail/Ai-Interviewer/specs/74-live-interview-round4.md). The live interview now shows who is speaking, topic progress, the current question, and bilingual captions. On mobile, the assignment title stays visible on a second row and Done answering is the first control. The final-minute cue uses the existing session timing.
+
+All 171 client unit tests passed, including 18 focused tests. Typecheck and build passed. Lint reported zero errors and 17 existing warnings. Playwright passed 38 checks with one existing skip. The runner refreshed the two Live snapshots in a temporary copy and verified both on a repeat run.
+
+Updated the spec checklist, progress log, and inventory.
+
+RESULT: DONE

@@ -18,11 +18,6 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return response.data;
 }
 
-export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
-  const response = await axios.patch<T>(`${url}${path}`, body, { headers: await headers() });
-  return response.data;
-}
-
 export async function apiDelete<T>(path: string, body?: unknown): Promise<T> {
   const response = await axios.delete<T>(`${url}${path}`, { headers: await headers(), data: body });
   return response.data;

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3 · Hash tables · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="mark">V</span>Viva</a>
+    <button class="course" type="button"><span><small>Course</small>CS-212 Data Structures</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z"/></svg>Assignments<span class="badge red">3</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.7-3.2 3.1-5 6-5s5.3 1.8 6 5M16 5a3.5 3.5 0 0 1 0 7M18.5 14.6c1.4.8 2.2 2.4 2.5 4.9"/></svg>Students</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-label">Assignments</div>
+      <a href="results.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A3 · Hash tables</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A4 · Heaps</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A2 · Linked lists</a>
+    </nav>
+    <div class="me"><span class="avatar">AS</span><span>Dr. Ayesha Siddiqui<small>Professor</small></span></div>
+  </aside>
+  <main class="main">
+
+<div class="page">
+  <div class="crumbs"><a href="home.html">Assignments</a><span>/</span><span>A3</span></div>
+  <div class="head">
+    <div><h1>Hash tables and collision resolution</h1>
+      <div class="sub"><span>Interviews 15 to 17 Dec</span><span>42 students</span><a href="plan.html">5 topics from A3_hash_tables.pdf</a></div></div>
+    <div class="actions"><button class="btn btn-secondary" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Export marks</button></div>
+  </div>
+
+  <div class="overview">
+    <section class="card" aria-labelledby="tu">
+      <div class="card-pad" style="padding-bottom: var(--s3)"><div class="section-head" style="margin:0"><h2 id="tu">How the class understood each topic</h2><div class="legend"><span><i class="v ok"></i>Understood</span><span><i class="v part"></i>Partly</span><span><i class="v miss"></i>Not understood</span></div></div>
+      <p class="small faint" style="margin-top:4px">31 students marked. Weakest first, with the mistake made most often.</p></div>
+      <div class="topics divided" style="border-top:1px solid var(--line)">
+      <div class="topic-row">
+        <div class="name">Deletion with tombstones<small>Core topic</small></div>
+        <div><div class="stack" role="img" aria-label="9 understood, 4 partly, 18 not understood"><i class="ok" style="flex:9"></i><i class="part" style="flex:4"></i><i class="miss" style="flex:18"></i></div>
+          <div class="stack-nums"><span><b>9</b> understood</span><span><b>4</b> partly</span><span class="miss"><b>18</b> not</span></div></div>
+        <div class="mistake"><b>18 students</b> think deleting means setting the slot to empty, and miss that later searches then stop early.</div>
+      </div>
+      <div class="topic-row">
+        <div class="name">Primary clustering<small>Extra topic</small></div>
+        <div><div class="stack" role="img" aria-label="11 understood, 7 partly, 13 not understood"><i class="ok" style="flex:11"></i><i class="part" style="flex:7"></i><i class="miss" style="flex:13"></i></div>
+          <div class="stack-nums"><span><b>11</b> understood</span><span><b>7</b> partly</span><span class="miss"><b>13</b> not</span></div></div>
+        <div class="mistake"><b>13 students</b> say clusters only form when the table is nearly full.</div>
+      </div>
+      <div class="topic-row">
+        <div class="name">Load factor and resizing<small>Core topic</small></div>
+        <div><div class="stack" role="img" aria-label="15 understood, 9 partly, 7 not understood"><i class="ok" style="flex:15"></i><i class="part" style="flex:9"></i><i class="miss" style="flex:7"></i></div>
+          <div class="stack-nums"><span><b>15</b> understood</span><span><b>9</b> partly</span><span class="miss"><b>7</b> not</span></div></div>
+        <div class="mistake"><b>9 students</b> think keys keep their old index after resizing.</div>
+      </div>
+      <div class="topic-row">
+        <div class="name">Chaining vs open addressing<small>Core topic</small></div>
+        <div><div class="stack" role="img" aria-label="22 understood, 5 partly, 4 not understood"><i class="ok" style="flex:22"></i><i class="part" style="flex:5"></i><i class="miss" style="flex:4"></i></div>
+          <div class="stack-nums"><span><b>22</b> understood</span><span><b>5</b> partly</span><span class="miss"><b>4</b> not</span></div></div>
+        <div class="mistake">Mostly understood. A few mixed up which one needs extra memory.</div>
+      </div>
+      <div class="topic-row">
+        <div class="name">Hash functions<small>Core topic</small></div>
+        <div><div class="stack" role="img" aria-label="26 understood, 4 partly, 1 not understood"><i class="ok" style="flex:26"></i><i class="part" style="flex:4"></i><i class="miss" style="flex:1"></i></div>
+          <div class="stack-nums"><span><b>26</b> understood</span><span><b>4</b> partly</span><span class="miss"><b>1</b> not</span></div></div>
+        <div class="mistake">Mostly understood.</div>
+      </div>
+      </div>
+    </section>
+    <aside class="card card-pad" aria-labelledby="sc">
+      <h2 id="sc">Scores</h2>
+      <div style="margin-top: var(--s4)"><div class="hist" role="img" aria-label="Score distribution"><i class="low" style="height:0%" title="0 scored 0"></i><i class="low" style="height:0%" title="0 scored 1"></i><i class="low" style="height:14%" title="1 scored 2"></i><i class="low" style="height:29%" title="2 scored 3"></i><i class="low" style="height:57%" title="4 scored 4"></i><i class="" style="height:71%" title="5 scored 5"></i><i class="" style="height:100%" title="7 scored 6"></i><i class="" style="height:86%" title="6 scored 7"></i><i class="" style="height:57%" title="4 scored 8"></i><i class="" style="height:29%" title="2 scored 9"></i><i class="" style="height:0%" title="0 scored 10"></i></div><div class="hist-axis" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div></div>
+      <dl class="kv" style="margin-top: var(--s5)">
+        <dt>Median</dt><dd>6.5 / 10</dd>
+        <dt>Below 5</dt><dd style="color: var(--red)">7 students</dd>
+        <dt>Interviewed</dt><dd>31 of 42</dd>
+        <dt>Average length</dt><dd>7 min 50 s</dd>
+      </dl>
+    </aside>
+  </div>
+
+  <section class="section" aria-labelledby="st">
+    <div class="section-head"><h2 id="st">Students</h2>
+      <div class="row"><div style="position:relative; width:240px"><svg class="icon" style="position:absolute; left:10px; top:11px; color: var(--ink-3)" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input class="input" style="padding-left:32px" type="search" placeholder="Search students" aria-label="Search students"></div>
+      <div class="seg" role="group" aria-label="Filter"><button aria-pressed="true">All<span class="n">42</span></button><button aria-pressed="false">Marked<span class="n">31</span></button><button aria-pressed="false">To check<span class="n">3</span></button><button aria-pressed="false">Missed<span class="n">2</span></button></div></div>
+    </div>
+    <div class="card"><table class="table">
+      <thead><tr><th>Student</th><th class="hide-sm">Slot</th><th>Status</th><th class="hide-sm">Topics <span class="faint">(weakest class topic first)</span></th><th class="num">Score ↑</th></tr></thead>
+      <tbody><tr><td><a class="person" href="report.html"><span class="avatar">BA</span><span><b>Bilal Ahmed</b><small>BSCS-22-030</small></span></a></td><td class="hide-sm">15 Dec, 13:00</td><td><span class="badge">Marked</span></td><td class="hide-sm"><span class="marks"><i class="v miss" title="Deletion with tombstones: not understood"></i><i class="v part" title="Primary clustering: partly"></i><i class="v miss" title="Load factor and resizing: not understood"></i><i class="v miss" title="Chaining vs open addressing: not understood"></i><i class="v part" title="Hash functions: partly"></i><span class="sr">Deletion with tombstones not understood; Primary clustering partly; Load factor and resizing not understood; Chaining vs open addressing not understood; Hash functions partly</span></span></td><td class="num"><span class="score low">3.0<small> /10</small></span></td></tr><tr><td><a class="person" href="report.html"><span class="avatar">HR</span><span><b>Hamza Raza</b><small>BSCS-22-041</small></span></a></td><td class="hide-sm">15 Dec, 10:20</td><td><span class="badge">Marked</span> <span class="badge outline" title="The AI was less sure"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V4.5M5.5 5h11l-2 3.5 2 3.5h-11"/></svg>Check</span></td><td class="hide-sm"><span class="marks"><i class="v miss" title="Deletion with tombstones: not understood"></i><i class="v miss" title="Primary clustering: not understood"></i><i class="v part" title="Load factor and resizing: partly"></i><i class="v ok" title="Chaining vs open addressing: understood"></i><i class="v ok" title="Hash functions: understood"></i><span class="sr">Deletion with tombstones not understood; Primary clustering not understood; Load factor and resizing partly; Chaining vs open addressing understood; Hash functions understood</span></span></td><td class="num"><span class="score low">4.5<small> /10</small></span></td></tr><tr><td><a class="person" href="report.html"><span class="avatar">UT</span><span><b>Usman Tariq</b><small>BSCS-22-063</small></span></a></td><td class="hide-sm">15 Dec, 11:40</td><td><span class="badge">Marked · you edited</span></td><td class="hide-sm"><span class="marks"><i class="v miss" title="Deletion with tombstones: not understood"></i><i class="v part" title="Primary clustering: partly"></i><i class="v ok" title="Load factor and resizing: understood"></i><i class="v part" title="Chaining vs open addressing: partly"></i><i class="v ok" title="Hash functions: understood"></i><span class="sr">Deletion with tombstones not understood; Primary clustering partly; Load factor and resizing understood; Chaining vs open addressing partly; Hash functions understood</span></span></td><td class="num"><span class="score">6.0<small> /10</small></span></td></tr><tr><td><a class="person" href="report.html"><span class="avatar">FN</span><span><b>Fatima Noor</b><small>BSCS-22-017</small></span></a></td><td class="hide-sm">15 Dec, 09:00</td><td><span class="badge">Marked</span></td><td class="hide-sm"><span class="marks"><i class="v part" title="Deletion with tombstones: partly"></i><i class="v ok" title="Primary clustering: understood"></i><i class="v ok" title="Load factor and resizing: understood"></i><i class="v ok" title="Chaining vs open addressing: understood"></i><i class="v ok" title="Hash functions: understood"></i><span class="sr">Deletion with tombstones partly; Primary clustering understood; Load factor and resizing understood; Chaining vs open addressing understood; Hash functions understood</span></span></td><td class="num"><span class="score">8.5<small> /10</small></span></td></tr><tr><td><a class="person" href="report.html"><span class="avatar">ZA</span><span><b>Zainab Ahmed</b><small>BSCS-22-009</small></span></a></td><td class="hide-sm">16 Dec, 13:10</td><td><span class="badge blue"><span class="dot live"></span>In interview</span></td><td class="hide-sm"><span class="marks"><i class="v na" title="Deletion with tombstones: not asked"></i><i class="v na" title="Primary clustering: not asked"></i><i class="v na" title="Load factor and resizing: not asked"></i><i class="v na" title="Chaining vs open addressing: not asked"></i><i class="v na" title="Hash functions: not asked"></i><span class="sr">Deletion with tombstones not asked; Primary clustering not asked; Load factor and resizing not asked; Chaining vs open addressing not asked; Hash functions not asked</span></span></td><td class="num"><span class="faint small">Not yet</span></td></tr><tr><td><a class="person" href="report.html"><span class="avatar">AH</span><span><b>Ali Hassan</b><small>BSCS-22-002</small></span></a></td><td class="hide-sm">16 Dec, 14:30</td><td><span class="badge outline">Scheduled</span></td><td class="hide-sm"><span class="marks"><i class="v na" title="Deletion with tombstones: not asked"></i><i class="v na" title="Primary clustering: not asked"></i><i class="v na" title="Load factor and resizing: not asked"></i><i class="v na" title="Chaining vs open addressing: not asked"></i><i class="v na" title="Hash functions: not asked"></i><span class="sr">Deletion with tombstones not asked; Primary clustering not asked; Load factor and resizing not asked; Chaining vs open addressing not asked; Hash functions not asked</span></span></td><td class="num"><span class="faint small">Not yet</span></td></tr><tr><td><a class="person" href="report.html"><span class="avatar">SI</span><span><b>Sana Iqbal</b><small>BSCS-22-055</small></span></a></td><td class="hide-sm">15 Dec, 12:00</td><td><span class="badge red">Missed slot</span></td><td class="hide-sm"><span class="marks"><i class="v na" title="Deletion with tombstones: not asked"></i><i class="v na" title="Primary clustering: not asked"></i><i class="v na" title="Load factor and resizing: not asked"></i><i class="v na" title="Chaining vs open addressing: not asked"></i><i class="v na" title="Hash functions: not asked"></i><span class="sr">Deletion with tombstones not asked; Primary clustering not asked; Load factor and resizing not asked; Chaining vs open addressing not asked; Hash functions not asked</span></span></td><td class="num"><button class="btn btn-secondary btn-sm" type="button">Give new slot</button></td></tr></tbody>
+    </table></div>
+  </section>
+</div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,58 +1,81 @@
-import "dotenv/config";
 import { PgBoss } from "pg-boss";
+import { databaseTimeouts, queueDatabaseUrl } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { EVALUATION_QUEUE, dispatchEvaluationOutbox } from "./outboxDispatcher.js";
-import { processEvaluationJob } from "./evaluation.worker.js";
-import { reconcileEvaluationJobs } from "./reconciliation.js";
-import { reconcileAttemptLifecycle } from "./attemptReconciliation.js";
 import { reconcileAssetDeletions } from "../services/assetOperations.service.js";
+import { prepareAssignment } from "../viva/jobs/prepareAssignment.default.js";
+import { prepareAssignmentRetryOptions } from "../viva/jobs/prepareAssignment.js";
+import { markAttemptJob, markAttemptRetryOptions } from "../viva/jobs/markAttemptJob.js";
+import { sweepAbandoned } from "../viva/jobs/sweepAbandoned.js";
+import { sweepStalledPreparation } from "../viva/jobs/sweepStalledPreparation.js";
+import { markAttempt } from "../viva/marking/markAttempt.default.js";
+import { VIVA_MARK_QUEUE, VIVA_PREPARE_QUEUE } from "../viva/queues.js";
+import { reconcileStudentSlots } from "../viva/schedule/reconcileStudentSlots.default.js";
 
-const connectionString = process.env.QUEUE_DATABASE_URL ?? process.env.DIRECT_URL ?? process.env.DATABASE_URL;
-if (!connectionString) throw new Error("QUEUE_DATABASE_URL, DIRECT_URL, or DATABASE_URL is required for evaluation worker.");
-const boss = new PgBoss(connectionString);
+const boss = new PgBoss({ connectionString: queueDatabaseUrl(), ...databaseTimeouts });
+const mark = markAttemptJob({ db: prisma, mark: markAttempt });
+const sweep = sweepAbandoned({ db: prisma, boss });
+const sweepPreparation = sweepStalledPreparation({ db: prisma, boss, now: () => new Date() });
 let timer: ReturnType<typeof setInterval> | undefined;
-let running = false;
+let running: Promise<void> | undefined;
 let stopping = false;
 
-async function tick() {
-  if (running || stopping) return;
-  running = true;
+async function reconcile<T>(task: string, work: () => Promise<T>, hasChanges: (result: T) => boolean) {
   try {
-    const attempts = await reconcileAttemptLifecycle();
-    const recovery = await reconcileEvaluationJobs();
-    const assets = await reconcileAssetDeletions();
-    const dispatched = await dispatchEvaluationOutbox(boss);
-    if (Object.values(attempts).some(Boolean) || recovery.recovered || recovery.redispatched || assets.scanned || dispatched) console.info("Evaluation worker sweep", { attempts, ...recovery, assets, dispatched });
+    const result = await work();
+    if (hasChanges(result)) console.info("Viva worker sweep", { task, result });
   } catch (error) {
-    console.error("Evaluation worker sweep failed", { code: "SWEEP_FAILED", reason: error instanceof Error ? error.name : "unknown" });
-  } finally { running = false; }
+    console.error("Viva worker sweep failed", { task, reason: error instanceof Error ? error.name : "unknown" });
+  }
+}
+
+function tick() {
+  if (running || stopping) return;
+  running = (async () => {
+    await Promise.all([
+      reconcile("attempts", () => sweep({ now: new Date() }), result => result.abandoned + result.requeued > 0),
+      reconcile("assets", reconcileAssetDeletions, result => result.scanned > 0),
+      reconcile("student slots", reconcileStudentSlots, result => result.scheduled > 0),
+      reconcile("preparation", sweepPreparation, count => count > 0),
+    ]);
+    await reconcile("outbox", () => dispatchEvaluationOutbox(boss), count => count > 0);
+  })().finally(() => { running = undefined; });
+  return running;
 }
 
 async function shutdown() {
   if (stopping) return;
   stopping = true;
   if (timer) clearInterval(timer);
+  await running;
   await boss.stop({ graceful: true });
   await prisma.$disconnect();
 }
 
 async function main() {
-  boss.on("error", error => console.error("Evaluation queue error", { code: "QUEUE_ERROR", reason: error instanceof Error ? error.name : "unknown" }));
+  boss.on("error", error => console.error("Viva queue error", { reason: error instanceof Error ? error.name : "unknown" }));
   await boss.start();
+  await boss.createQueue(VIVA_PREPARE_QUEUE, { ...prepareAssignmentRetryOptions, policy: "exclusive" });
+  await boss.updateQueue(VIVA_PREPARE_QUEUE, prepareAssignmentRetryOptions);
+  await boss.createQueue(VIVA_MARK_QUEUE, markAttemptRetryOptions);
+  // The shared dispatcher still routes historical outbox events here. They age out without running the old engine.
   await boss.createQueue(EVALUATION_QUEUE, { retryLimit: 0, expireInSeconds: 330, retentionSeconds: 86_400 });
-  await boss.work<{ attemptId: string; generation: number }>(EVALUATION_QUEUE, { batchSize: 1 }, async jobs => {
-    for (const job of jobs) {
-      const { attemptId, generation } = job.data;
-      if (typeof attemptId !== "string" || !Number.isInteger(generation)) continue;
-      try { await processEvaluationJob(attemptId, generation); }
-      catch (error) { console.error("Evaluation job failed unexpectedly", { jobId: job.id, code: "WORKER_ERROR", reason: error instanceof Error ? error.name : "unknown" }); throw error; }
-    }
+  await boss.work(VIVA_PREPARE_QUEUE, { batchSize: 1, includeMetadata: true }, async jobs => {
+    for (const job of jobs) await prepareAssignment(job.data, {
+      signal: job.signal,
+      retryCount: job.retryCount,
+      retryLimit: job.retryLimit,
+    });
+  });
+  await boss.work<unknown>(VIVA_MARK_QUEUE, { batchSize: 1 }, async jobs => {
+    for (const job of jobs) await mark(job.data);
   });
   await tick();
+  if (stopping) return;
   timer = setInterval(() => { void tick(); }, 30_000);
-  console.info("Evaluation worker ready");
+  console.info("Viva worker ready");
 }
 
 process.on("SIGINT", () => { void shutdown().then(() => process.exit(0)); });
 process.on("SIGTERM", () => { void shutdown().then(() => process.exit(0)); });
-main().catch(async error => { console.error("Evaluation worker startup failed", { reason: error instanceof Error ? error.name : "unknown" }); await shutdown(); process.exitCode = 1; });
+main().catch(async error => { console.error("Viva worker startup failed", { reason: error instanceof Error ? error.name : "unknown" }); await shutdown(); process.exitCode = 1; });

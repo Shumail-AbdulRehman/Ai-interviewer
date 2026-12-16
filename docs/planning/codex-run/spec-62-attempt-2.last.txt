@@ -1,0 +1,5 @@
+Spec 62 is marked Done. Teacher reports now include earlier interviews and their effective scores. Class results count the latest ready attempt, and earlier reports remain accessible by attempt ID.
+
+I amended the spec’s scope to include the existing report query and its regression test. All 47 focused tests and 508 server unit tests passed, along with server typecheck and build. The spec validator reported zero errors. No checks required deferral.
+
+RESULT: DONE

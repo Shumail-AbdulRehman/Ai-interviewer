@@ -1,0 +1,7 @@
+Implemented spec 13’s responsive Viva shell and all 15 shared UI components. Updated the spec checklist, progress tracker, and component inventory.
+
+All 7 focused tests and 28 client unit tests passed. Typecheck and build passed. Lint reported zero errors and 27 pre-existing warnings.
+
+The shell uses the current routes until spec 32. Until spec 23 mounts the teacher home endpoint, assignment links come from the existing classroom API and the attention badge is hidden.
+
+RESULT: DONE

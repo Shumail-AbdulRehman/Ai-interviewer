@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3 · Hash tables · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-shell="teacher" data-current="a3"></aside>
+  <main class="main">
+    <div class="top">
+      <a class="crumb" href="home.html">← Home</a>
+      <div class="actions">
+        <a class="btn" href="plan.html">Topics</a>
+        <button class="btn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Export marks</button>
+        <a class="btn btn-primary" href="report.html">Review 3 flagged marks</a>
+      </div>
+    </div>
+    <h1>Hash tables and collision resolution</h1>
+    <div class="sub"><span>Interviews 15 – 17 Dec</span><span>42 students</span><a href="plan.html">5 topics from A3_hash_tables.pdf</a></div>
+
+    <div class="lede">
+      <small>Where the class stands</small>
+      <p>Most of the class gets hashing. <mark>Deletion with tombstones</mark> is the gap: 18 students think removing a key just empties the slot.</p>
+    </div>
+
+    <div class="strip">
+      <div class="m"><label>Interviewed</label><b>31<small> of 42</small></b></div>
+      <div class="m forest"><label>Interviewing now</label><b><span class="live">2</span></b></div>
+      <div class="m"><label>Median score</label><b>6.5<small> / 10</small></b></div>
+      <div class="m clay"><label>Scored below 5</label><b>7</b></div>
+      <div class="m"><label>Marks to check</label><b>3</b></div>
+    </div>
+
+    <div class="split">
+      <section aria-labelledby="t">
+        <div class="sec-head"><div><h2 id="t">What to re-teach</h2><p>One square is one student. Weakest topic first.</p></div>
+          <div class="legend"><span><i class="u"></i>Understood</span><span><i class="p"></i>Partly</span><span><i class="x"></i>Not yet</span></div></div>
+        <div id="topics"></div>
+      </section>
+      <section aria-labelledby="s">
+        <h2 id="s">Scores</h2>
+        <p class="faint" style="margin-top:3px">Out of 10, for the 31 interviewed</p>
+        <div class="bars" role="img" aria-label="Score distribution. Median 6.5. 7 students below 5."><i class="low" style="height:1%"></i><i class="low" style="height:1%"></i><i class="low" style="height:14%"></i><i class="low" style="height:29%"></i><i class="low" style="height:57%"></i><i style="height:71%"></i><i style="height:100%"></i><i style="height:86%"></i><i style="height:57%"></i><i style="height:29%"></i><i style="height:1%"></i><div class="med" style="left:calc(59% + 3px)"><span>Median 6.5</span></div></div>
+        <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        <div class="facts"><div><label>Average length</label><b>6 min 10 s</b></div><div><label>Missed their slot</label><b>2</b></div></div>
+      </section>
+    </div>
+
+    <section class="sec" aria-labelledby="st">
+      <div class="sec-head"><h2 id="st">Students</h2>
+        <div class="actions"><input class="input search" type="search" placeholder="Search students" aria-label="Search students">
+          <div class="seg" role="group" aria-label="Filter"><button aria-pressed="true">All<span>42</span></button><button aria-pressed="false">Marked<span>31</span></button><button aria-pressed="false">To check<span>3</span></button><button aria-pressed="false">Missed<span>2</span></button></div></div></div>
+      <table>
+        <thead><tr><th>Student</th><th class="hide-sm">Slot</th><th>Status</th><th class="hide-sm">Topics</th><th class="r">Score</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script src="shell.js"></script>
+<script>
+const T=[["Deletion with tombstones","Core topic",9,4,18,'<b>18 students</b> think deleting means emptying the slot, and miss that later searches then stop early.'],
+["Primary clustering","Extra topic",11,7,13,'<b>13 students</b> say clusters only form when the table is nearly full.'],
+["Load factor and resizing","Core topic",15,9,7,'<b>9 students</b> think keys keep their old index after resizing.'],
+["Chaining vs open addressing","Core topic",22,5,4,'Mostly understood. A few mixed up which one needs extra memory.'],
+["Hash functions","Core topic",26,4,1,'Understood by almost everyone.']];
+document.getElementById("topics").innerHTML=T.map(([n,k,u,p,x,w])=>`<div class="trow"><h3>${n}<small>${k}</small></h3><div class="units" role="img" aria-label="${u} understood, ${p} partly, ${x} not yet">${'<i class="u"></i>'.repeat(u)}${'<i class="p"></i>'.repeat(p)}${'<i class="x"></i>'.repeat(x)}</div><div class="count"><span><b>${u}</b> understood</span><span><b>${p}</b> partly</span><span><b>${x}</b> not yet</span></div><p>${w}</p></div>`).join("");
+const V={u:"understood",p:"partly",x:"not yet",na:"not asked"};
+const mk=s=>`<span class="marks">${s.split("").map(c=>{const k=c==="-"?"na":c;return `<i class="${k}" title="${V[k]}"></i>`}).join("")}</span>`;
+const R=[["BA","Bilal Ahmed","BSCS-22-030","Mon 15 Dec, 1:00 pm","","Marked","xpxxp","3.0"],
+["HR","Hamza Raza","BSCS-22-041","Mon 15 Dec, 10:20 am","flag","Worth a look","xxpuu","4.5"],
+["UT","Usman Tariq","BSCS-22-063","Mon 15 Dec, 11:40 am","","Marked · you edited","xpupu","6.0"],
+["FN","Fatima Noor","BSCS-22-017","Mon 15 Dec, 9:00 am","","Marked","puuuu","8.5"],
+["ZA","Zainab Ahmed","BSCS-22-009","Tue 16 Dec, 1:10 pm","live","Interviewing now","-----",""],
+["AH","Ali Hassan","BSCS-22-002","Tue 16 Dec, 2:30 pm","sched","Scheduled","-----",""],
+["SI","Sana Iqbal","BSCS-22-055","Mon 15 Dec, 12:00 pm","miss","Missed slot","-----","new"]];
+document.getElementById("rows").innerHTML=R.map(([a,n,id,slot,c,st,m,s])=>`<tr><td><a class="who" href="report.html"><span class="av">${a}</span><span><b>${n}</b><small>${id}</small></span></a></td><td class="hide-sm muted">${slot}</td><td><span class="tag ${c}">${st}</span></td><td class="hide-sm">${mk(m)}</td><td class="r">${s==="new"?'<button class="btn btn-sm" type="button">Give new slot</button>':s?`<span class="score${+s<5?" low":""}">${s}<small> /10</small></span>`:'<span class="faint">Not yet</span>'}</td></tr>`).join("");
+</script>
+</body>
+</html>

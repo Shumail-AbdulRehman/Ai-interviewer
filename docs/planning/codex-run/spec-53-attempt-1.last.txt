@@ -1,0 +1,5 @@
+Implemented [spec 53](/home/shumail/Ai-Interviewer/specs/53-session-intent-wiring.md). Live sessions handle spoken requests and both socket controls, merge resumed speech within a configurable 700 ms window, and default to English. Marking excludes non-answer turns from evidence.
+
+Passed 51 focused tests, all 477 server unit tests, typechecking, and the build. The spec log records the fallback behavior for older guides and clarification requests.
+
+RESULT: DONE

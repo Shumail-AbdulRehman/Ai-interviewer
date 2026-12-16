@@ -1,0 +1,5 @@
+Marked spec 60 Done after verifying deadline validation, one original grant per participant, late enrollment, and preservation of existing slot grants. Updated the spec, progress log, and inventory. [Spec 60](/home/shumail/Ai-Interviewer/specs/60-open-window-grants.md)
+
+All 59 focused tests, 494 server unit tests, and 119 client unit tests passed. Both typechecks and builds passed. Client lint reported zero errors and 17 existing warnings. The client build reported its existing bundle-size warning.
+
+RESULT: DONE

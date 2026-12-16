@@ -1,0 +1,7 @@
+Implemented Spec 21 and marked it Done. Attempt completion and marking enqueue now commit together. The marking handler guards against duplicate and stale jobs, records a safe failure after three errors, and recovers abandoned attempts and stuck evaluations.
+
+All 13 focused tests and all 318 server unit tests passed. Server typecheck and build passed.
+
+The [spec log](/home/shumail/Ai-Interviewer/specs/21-mark-attempt-job.md:58) records the deadline interpretation and pg-boss’s jittered retry intervals of 30–60 seconds and 60–120 seconds. The progress tracker and inventory are updated.
+
+RESULT: DONE

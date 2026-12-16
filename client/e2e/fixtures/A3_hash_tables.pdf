@@ -1,0 +1,76 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 159 >>
+stream
+BT /F1 16 Tf 72 740 Td (Section 1. Hash functions) Tj /F1 12 Tf 0 -30 Td (Explain hash distribution and how the table capacity affects modulo indexing.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 157 >>
+stream
+BT /F1 16 Tf 72 740 Td (Section 2. Collision handling) Tj /F1 12 Tf 0 -30 Td (Compare separate chaining and open addressing for three colliding keys.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 163 >>
+stream
+BT /F1 16 Tf 72 740 Td (Section 2. Load factor and resizing) Tj /F1 12 Tf 0 -30 Td (Trace where a key with hash 13 goes before and after doubling capacity.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 164 >>
+stream
+BT /F1 16 Tf 72 740 Td (Section 3. Deletion with tombstones) Tj /F1 12 Tf 0 -30 Td (Trace the search for a colliding key after deleting the key ahead of it.) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 152 >>
+stream
+BT /F1 16 Tf 72 740 Td (Section 3. Primary clustering) Tj /F1 12 Tf 0 -30 Td (Explain how a run of occupied entries grows during linear probing.) Tj ET
+endstream
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000211 00000 n 
+0000000337 00000 n 
+0000000546 00000 n 
+0000000672 00000 n 
+0000000879 00000 n 
+0000001005 00000 n 
+0000001218 00000 n 
+0000001346 00000 n 
+0000001561 00000 n 
+0000001689 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+1892
+%%EOF

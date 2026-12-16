@@ -1,0 +1,61 @@
+=== GATE FAILED: e2e ===
+
+  2) e2e/visual.spec.ts:9:5 › live visual baseline at 390px ────────────────────────────────────────
+
+    Error: expect(page).toHaveScreenshot(expected) failed
+
+      10042 pixels (ratio 0.04 of all image pixels) are different.
+
+      Snapshot: live-390.png
+
+    Call log:
+      - Expect "toHaveScreenshot(live-390.png)" with timeout 8000ms
+        - verifying given screenshot expectation
+      - taking page screenshot
+        - disabled all CSS animations
+      - waiting for fonts to load...
+      - fonts loaded
+      - 10042 pixels (ratio 0.04 of all image pixels) are different.
+      - waiting 100ms before taking screenshot
+      - taking page screenshot
+        - disabled all CSS animations
+      - waiting for fonts to load...
+      - fonts loaded
+      - captured a stable screenshot
+      - 10042 pixels (ratio 0.04 of all image pixels) are different.
+
+
+      11 |       await openScreen(page, screen);
+      12 |       await page.evaluate(async () => { await document.fonts.ready; });
+    > 13 |       await expect(page).toHaveScreenshot(`${screen}-${viewport.width}.png`, { fullPage: true, animations: 'disabled' });
+         |                          ^
+      14 |     });
+      15 |   }
+      16 | }
+        at /home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts:13:26
+
+    attachment #1: live-390 (image/png) ────────────────────────────────────────────────────────────
+    Expected: e2e/visual.spec.ts-snapshots/live-390-linux.png
+    Received: ../../../../tmp/viva-e2e-results/visual-live-visual-baseline-at-390px/live-390-actual.png
+    Diff:     ../../../../tmp/viva-e2e-results/visual-live-visual-baseline-at-390px/live-390-diff.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/visual-live-visual-baseline-at-390px/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/viva-e2e-results/visual-live-visual-baseline-at-390px/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/visual-live-visual-baseline-at-390px/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/viva-e2e-results/visual-live-visual-baseline-at-390px/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    e2e/visual.spec.ts:9:5 › live visual baseline at 1440px ────────────────────────────────────────
+    e2e/visual.spec.ts:9:5 › live visual baseline at 390px ─────────────────────────────────────────
+  1 skipped
+  35 passed (32.6s)

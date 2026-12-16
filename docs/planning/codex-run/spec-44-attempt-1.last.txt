@@ -1,0 +1,7 @@
+Completed [spec 44](/home/shumail/Ai-Interviewer/specs/44-legacy-cv-entry-points.md#log). With `ENABLE_LEGACY_CV=true`, the server exposes authenticated CV upload, interview history, and `/ws/legacy-cv`. The workspace has no CV launch under either flag setting. The retained hook defaults to `/ws/interview`, where Viva rejects its CV start message.
+
+All 12 offline flag checks and the client route check passed. The full suites passed 308 server and 99 client tests. Both typechecks and builds passed. Client lint reported zero errors and 17 existing warnings.
+
+The spec log records the compatibility decision, the provider and resume-service baseline differences, and the owners of any follow-up. Only spec documentation changed.
+
+RESULT: DONE

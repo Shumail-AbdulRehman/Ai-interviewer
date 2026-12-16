@@ -1,0 +1,5 @@
+Spec 55 is complete. Repeat question and I need a moment are visible while the examiner asks a question and during the student’s turn. They’re disabled during playback and hidden while the answer is processed. Both existing Live screenshots now pass at 390px and 1440px.
+
+All 10 focused tests and 114 client unit tests passed. Typecheck, lint, and build passed. Playwright passed 37 checks with one existing skip. The one-minute cue uses elapsed time, so it can appear before the spoken notice.
+
+RESULT: DONE

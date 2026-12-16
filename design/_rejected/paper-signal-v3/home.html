@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-shell="teacher" data-current="home"></aside>
+  <main class="main">
+    <div class="top"><span class="faint" style="font-weight:600">Friday 12 December</span>
+      <div class="actions"><a class="btn btn-primary" href="create.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New assignment</a></div></div>
+    <h1>Good morning, Dr. Siddiqui</h1>
+    <div class="sub"><span>CS-212 Data Structures</span><span>42 students</span><span>4 assignments this term</span></div>
+
+    <section class="sec" aria-labelledby="att">
+      <div class="sec-head"><div><h2 id="att">Needs you</h2><p>Three things, about five minutes in total.</p></div></div>
+      <ul class="attn">
+        <li><span class="dot clay"></span><div><b>1 student didn't take A2 before the deadline</b> <span class="muted">Kamran Ali. You can give a retake.</span></div><a class="btn btn-sm" href="results.html">Give retake</a></li>
+        <li><span class="dot ochre"></span><div><b>3 marks are worth a look</b> <span class="muted">The examiner was less sure about these. Usually under a minute each.</span></div><a class="btn btn-sm" href="report.html">Review</a></li>
+        <li><span class="dot"></span><div><b>A4 · Heaps is ready</b> <span class="muted">5 topics found in the PDF. Students can take it until Wednesday 24 December.</span></div><a class="btn btn-sm btn-ghost" href="plan.html">See topics</a></li>
+      </ul>
+    </section>
+
+    <section class="sec" aria-labelledby="all">
+      <div class="sec-head"><h2 id="all">Assignments</h2></div>
+      <table>
+        <thead><tr><th>Assignment</th><th class="hide-sm">Open until</th><th class="hide-sm">Progress</th><th class="r">Class median</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><a class="who" href="results.html"><span><b>A3 · Hash tables and collision resolution</b><small>5 topics</small></span></a></td><td class="hide-sm muted">Wed 17 Dec</td>
+            <td class="hide-sm"><div class="progress" role="img" aria-label="31 of 42 done, 2 missed"><i style="flex:31"></i><i class="miss" style="flex:2"></i><i style="flex:9;background:none"></i></div><div class="small faint" style="margin-top:6px">31 of 42 done · 2 missed</div></td>
+            <td class="r"><span class="score">6.5<small> /10</small></span></td><td><span class="tag live">Open</span></td></tr>
+          <tr><td><a class="who" href="plan.html"><span><b>A4 · Heaps and priority queues</b><small>5 topics</small></span></a></td><td class="hide-sm muted">Wed 24 Dec</td>
+            <td class="hide-sm"><div class="progress"></div><div class="small faint" style="margin-top:6px">Opens today</div></td><td class="r faint">Not yet</td><td><span class="tag live">Open</span></td></tr>
+          <tr><td><a class="who" href="#"><span><b>A2 · Linked lists</b><small>4 topics</small></span></a></td><td class="hide-sm muted">Closed 26 Nov</td>
+            <td class="hide-sm"><div class="progress"><i style="flex:40"></i><i class="miss" style="flex:1"></i></div><div class="small faint" style="margin-top:6px">40 of 41 done</div></td>
+            <td class="r"><span class="score">7.0<small> /10</small></span></td><td><span class="tag">Finished</span></td></tr>
+          <tr><td><a class="who" href="#"><span><b>A1 · Arrays and complexity</b><small>3 topics</small></span></a></td><td class="hide-sm muted">Closed 5 Nov</td>
+            <td class="hide-sm"><div class="progress"><i style="flex:1"></i></div><div class="small faint" style="margin-top:6px">42 of 42 done</div></td>
+            <td class="r"><span class="score">7.5<small> /10</small></span></td><td><span class="tag">Finished</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script src="shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Implemented and marked [spec 72](/home/shumail/Ai-Interviewer/specs/72-topics-round4.md) Done. The redesigned Topics page shows the guide metrics, PDF sources, judging criteria, and first questions. Edit topics is disabled because the guide is read-only. The duration metric shows the supported 2–10 minute range because the Topics API supplies no assignment-specific estimate.
+
+All 9 focused tests and 156 client unit tests passed. Typecheck and build passed. Lint reported zero errors and 17 existing warnings. Playwright passed 38 checks with one existing skip.
+
+RESULT: DONE

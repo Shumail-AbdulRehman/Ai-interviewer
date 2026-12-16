@@ -1,0 +1,5 @@
+The teacher report now shows every verified mistake beside the original highlighted answer, with its explanation, correct idea, and exposing question when available. It marks verified self-corrections on the later answer, including for topics rated Understood.
+
+All 308 server and 99 client unit tests passed, along with both typechecks and builds. Client lint passed with zero errors and 17 existing warnings. Spec 42 is marked Done, and its log, inventory, and progress entry are updated.
+
+RESULT: DONE

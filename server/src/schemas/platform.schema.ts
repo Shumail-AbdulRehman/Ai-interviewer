@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { draftAssignmentBlueprintSchema } from "../services/assignmentBlueprintPolicy.service.js";
+import { draftAssessmentPlanSchema } from "../services/assignmentBlueprintPolicy.service.js";
 
 const date = z.coerce.date();
 
@@ -30,12 +30,11 @@ export const joinRequestIdSchema = z.object({ requestId: z.string().cuid() });
 const assignmentFields = z.object({
   title: z.string().trim().min(2).max(180),
   instructions: z.string().trim().max(20000).default("See the attached assignment-question PDF."),
-  opensAt: date,
+  opensAt: date.default(() => new Date()),
   dueAt: date,
-  targetDurationMinutes: z.number().int().min(8).max(15).default(10),
-  maxDurationMinutes: z.number().int().min(10).max(15).default(15),
-  interviewLanguage: z.enum(["URDU_MIXED", "ENGLISH"]).default("URDU_MIXED"),
-  blueprint: draftAssignmentBlueprintSchema.default({ schemaVersion: 1, learningObjectives: [], rubric: [], questionTracks: [] }),
+  targetDurationMinutes: z.number().int().min(5).max(15).default(10),
+  maxDurationMinutes: z.number().int().min(5).max(15).default(15),
+  assessmentPlan: draftAssessmentPlanSchema.default({ objectives: [] }),
 });
 
 export const assignmentInputSchema = assignmentFields.superRefine((value, ctx) => {
@@ -59,11 +58,6 @@ export const retakeSchema = z.object({
   reason: z.string().trim().max(500).optional(),
 }).superRefine((value, ctx) => {
   if (value.opensAt >= value.closesAt) ctx.addIssue({ code: "custom", path: ["closesAt"], message: "Retake closing time must be after opening time." });
-});
-
-export const repositorySchema = z.object({
-  repositoryUrl: z.string().url().max(2048).refine(url => /^https:\/\/(github\.com|gitlab\.com)\//i.test(url), "Use an HTTPS GitHub or GitLab URL.").optional().nullable(),
-  expectedVersion: z.number().int().min(1),
 });
 
 export const attemptIdSchema = z.object({ attemptId: z.string().cuid() });

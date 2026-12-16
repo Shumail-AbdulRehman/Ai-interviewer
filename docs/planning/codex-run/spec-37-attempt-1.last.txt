@@ -1,0 +1,7 @@
+Spec 37 is done. Students can rejoin after their slot closes until the earlier of the resume and finish deadlines. Revoked or superseded grants cannot issue a Rejoin ticket. Older card responses without the new deadline fall back to the slot closing time for display.
+
+All 287 server and 95 client unit tests passed, including 16 focused server tests and 10 focused client tests. Both typechecks and builds passed. Client lint passed with 17 existing warnings.
+
+Updated the [spec log](/home/shumail/Ai-Interviewer/specs/37-resume-after-slot-close.md#log), [progress tracker](/home/shumail/Ai-Interviewer/specs/PROGRESS.md), and [inventory](/home/shumail/Ai-Interviewer/specs/inventory/37-resume-after-slot-close.md).
+
+RESULT: DONE

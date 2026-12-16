@@ -1,0 +1,61 @@
+=== GATE FAILED: e2e ===
+  ✓  25 e2e/visual.spec.ts:9:5 › class visual baseline at 1440px (2.3s)
+  ✓  26 e2e/a11y.spec.ts:7:3 › topics has no serious or critical axe violations (2.5s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/class-390-linux.png is re-generated, writing actual.
+  ✓  27 e2e/visual.spec.ts:9:5 › class visual baseline at 390px (2.0s)
+  ✓  24 e2e/teacher-create.spec.ts:85:1 › shows automatic retry, then offers manual retry after terminal failure (5.7s)
+  ✓  28 e2e/a11y.spec.ts:7:3 › my-interview has no serious or critical axe violations (2.5s)
+  ✓  30 e2e/teacher-create.spec.ts:106:1 › an empty assignment links to invite generation and pending approvals in Students (1.2s)
+  ✓  31 e2e/a11y.spec.ts:7:3 › setup has no serious or critical axe violations (1.7s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/report-1440-linux.png is re-generated, writing actual.
+  ✓  29 e2e/visual.spec.ts:9:5 › report visual baseline at 1440px (3.0s)
+  ✓  32 e2e/a11y.spec.ts:7:3 › live has no serious or critical axe violations (1.8s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/report-390-linux.png is re-generated, writing actual.
+  ✓  33 e2e/visual.spec.ts:9:5 › report visual baseline at 390px (1.9s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/my-interview-1440-linux.png is re-generated, writing actual.
+  ✓  34 e2e/visual.spec.ts:9:5 › my-interview visual baseline at 1440px (2.0s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/my-interview-390-linux.png is re-generated, writing actual.
+  ✓  35 e2e/visual.spec.ts:9:5 › my-interview visual baseline at 390px (1.6s)
+  ✓  36 e2e/visual.spec.ts:9:5 › live visual baseline at 1440px (1.0s)
+  ✓  37 e2e/visual.spec.ts:9:5 › live visual baseline at 390px (863ms)
+  ✓  38 e2e/visual.spec.ts:18:1 › Viva page headings use the 26px title size (spec 36) (1.2s)
+
+
+  1) e2e/teacher-create.spec.ts:71:1 › shows the server deadline error beside the deadline ─────────
+
+    Error: locator.click: Error: strict mode violation: getByRole('link', { name: 'New assignment' }) resolved to 2 elements:
+        1) <a data-discover="true" href="/teacher/assignments/new?classroomId=c1" class="motion-color group flex min-h-9 min-w-0 items-center gap-[10px] rounded-(--radius-r) px-s3 font-semibold text-ink-2 no-underline hover:bg-hover hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:text-ink aria-[current=page]:shadow-raise">…</a> aka getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'New assignment' })
+        2) <a data-discover="true" href="/teacher/assignments/new?classroomId=c1" class="motion-press inline-flex shrink-0 items-center justify-center gap-s2 whitespace-nowrap border font-[650] no-underline disabled:opacity-50 [&>svg]:size-[18px] [&>svg]:shrink-0 [&>svg]:stroke-[1.8] border-forest bg-forest text-surface [&:not(:disabled):hover]:bg-forest-hover min-h-9 rounded-(--radius-r) px-[17px] py-[10px] ">…</a> aka locator('#app-content').getByRole('link', { name: 'New assignment' })
+
+    Call log:
+      - waiting for getByRole('link', { name: 'New assignment' })
+
+
+      15 | async function fillAssignment(page: Page) {
+      16 |   await page.goto(vivaRoutes.teacher());
+    > 17 |   await page.getByRole('link', { name: 'New assignment' }).click();
+         |                                                            ^
+      18 |   await page.getByLabel('Title', { exact: true }).fill(form.title);
+      19 |   await page.getByLabel('Deadline').fill('2030-12-17T23:00');
+      20 |
+        at fillAssignment (/home/shumail/Ai-Interviewer/client/e2e/teacher-create.spec.ts:17:60)
+        at /home/shumail/Ai-Interviewer/client/e2e/teacher-create.spec.ts:77:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/teacher-create-shows-the-s-3d508-e-error-beside-the-deadline/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/viva-e2e-results/teacher-create-shows-the-s-3d508-e-error-beside-the-deadline/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/teacher-create-shows-the-s-3d508-e-error-beside-the-deadline/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/viva-e2e-results/teacher-create-shows-the-s-3d508-e-error-beside-the-deadline/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e/teacher-create.spec.ts:71:1 › shows the server deadline error beside the deadline ──────────
+  1 skipped
+  36 passed (33.8s)

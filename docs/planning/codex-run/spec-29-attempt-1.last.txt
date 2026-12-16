@@ -1,0 +1,5 @@
+Implemented the read-only [Topics page](/home/shumail/Ai-Interviewer/client/src/pages/teacher/Topics.tsx) with core topics first, PDF citations, understanding points, common wrong ideas, and Urdu-aware opening questions. The page uses the existing class query for the assignment title and shows a refresh action while the guide is unavailable.
+
+All 5 focused tests and all 75 client unit tests passed. Typecheck and build passed. Lint reported 0 errors and no new warnings. Marked [spec 29](/home/shumail/Ai-Interviewer/specs/29-topics-page.md) Done and updated the progress tracker and inventory. Route wiring belongs to spec 32.
+
+RESULT: DONE

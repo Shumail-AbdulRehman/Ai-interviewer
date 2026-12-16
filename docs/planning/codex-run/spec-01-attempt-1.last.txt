@@ -1,0 +1,7 @@
+Spec 01 is **Done**. The [standalone benchmark](/home/shumail/Ai-Interviewer/server/scripts/latencySpike.ts) compares semantic turn detection and 0.8 s VAD across two OpenAI models, measuring through the first streamed TTS audio byte.
+
+All 8 focused tests and all 89 server unit tests passed. Server typecheck, build, and the separate script typecheck passed.
+
+Live measurements remain deferred pending both provider keys, an ElevenLabs voice ID, and 3–5 recorded answers. The benchmark uses Roman Urdu for Flash v2.5, whose published language list omits Urdu. Latency, pronunciation, and the model recommendation remain unverified. [Research report](/home/shumail/Ai-Interviewer/docs/research/latency-spike.md)
+
+RESULT: DONE

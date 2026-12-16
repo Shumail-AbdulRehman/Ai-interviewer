@@ -1,0 +1,5 @@
+Spec 68 is marked Done. Updated the browser checks for the round-4 Teacher Home and verified that **Give retake** opens the correct assignment with `filter=not_taken`. The check that Class Results applies that filter is deferred to spec 70.
+
+All 131 client unit tests passed, including 10 focused tests. Typecheck, lint, and build passed. Playwright passed 37 checks with two skips. The two Home snapshots were refreshed in a temporary copy, where all 11 visual checks passed with snapshot updates disabled.
+
+RESULT: DONE

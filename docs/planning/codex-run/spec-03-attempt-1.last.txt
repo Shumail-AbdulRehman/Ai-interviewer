@@ -1,0 +1,7 @@
+Implemented spec 03. It adds the shared Viva contracts, deterministic scoring, and transcript quote verification with offsets for Urdu and Roman Urdu.
+
+All 32 new tests passed. The full server suite passed all 124 tests, and server typecheck and build passed.
+
+A self-correction counts as a stated point. Attempts with no eligible scoring weight receive a null score and `INCOMPLETE` status. The [spec log](/home/shumail/Ai-Interviewer/specs/03-viva-contracts-and-scoring.md) records these decisions and the DTO choices.
+
+RESULT: DONE

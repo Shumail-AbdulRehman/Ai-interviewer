@@ -1,0 +1,7 @@
+Implemented spec 55. The live interview now offers **Repeat question** and **I need a moment** alongside **Done answering**, displays neutral examiner captions, and renders Urdu script right-to-left. The setup note explains the English default and available spoken requests.
+
+The one-minute cue uses elapsed time, so it can appear before the spoken notice. That limitation is recorded in the [spec log](/home/shumail/Ai-Interviewer/specs/55-live-interview-controls-ui.md:45).
+
+All 9 focused tests and all 113 client unit tests passed. Typecheck and build passed. Lint reported zero errors and 17 existing warnings. The spec, progress tracker, and inventory are updated.
+
+RESULT: DONE

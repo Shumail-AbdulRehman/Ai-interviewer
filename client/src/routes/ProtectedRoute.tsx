@@ -1,21 +1,42 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { AppSkeleton, Button, Notice } from "@/components/viva/ui";
+import { supabase } from "@/lib/supabase";
+
+type Session = "checking" | "failed" | "in" | "out";
 
 export default function ProtectedRoute() {
   const location = useLocation();
   const queryClient = useQueryClient();
-  const [ready, setReady] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
-  const [error, setError] = useState("");
+  const [session, setSession] = useState<Session>("checking");
+  const check = useCallback(async () => {
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      return error ? "failed" : data.session ? "in" : "out";
+    } catch {
+      return "failed";
+    }
+  }, []);
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data, error: sessionError }) => { if (active) { setError(sessionError?.message || ""); setSignedIn(Boolean(data.session)); setReady(true); } }).catch(() => { if (active) { setError("Could not check your session."); setReady(true); } });
-    const { data } = supabase.auth.onAuthStateChange((event, session) => { if (active) { if (event === "SIGNED_OUT") queryClient.clear(); setSignedIn(Boolean(session)); setReady(true); } });
+    void check().then(result => { if (active) setSession(result); });
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (!active) return;
+      if (event === "SIGNED_OUT") queryClient.clear();
+      setSession(next ? "in" : "out");
+    });
     return () => { active = false; data.subscription.unsubscribe(); };
-  }, [queryClient]);
-  if (!ready) return <main className="app-centered-status" role="status"><div><div className="ui-skeleton mx-auto h-8 w-48" /><p>Checking your session…</p></div></main>;
-  if (error) return <main className="app-centered-status"><div><h1 tabIndex={-1}>Session unavailable</h1><p>Check your connection and try again.</p><button type="button" className="ui-button" onClick={() => { setReady(false); setError(""); void supabase.auth.getSession().then(({ data, error: sessionError }) => { setError(sessionError?.message || ""); setSignedIn(Boolean(data.session)); setReady(true); }).catch(() => { setError("Could not check your session."); setReady(true); }); }}>Retry</button></div></main>;
-  return signedIn ? <Outlet /> : <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />;
+  }, [check, queryClient]);
+
+  if (session === "in") return <Outlet />;
+  if (session === "out") return <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />;
+  if (session === "checking") return <AppSkeleton fresh />;
+  return (
+    <main className="focus">
+      <h1 tabIndex={-1}>We could not check that you’re signed in</h1>
+      <Notice tone="red" title="Check your connection and try again."
+        actions={<Button size="sm" onClick={() => { setSession("checking"); void check().then(setSession); }}>Try again</Button>} />
+    </main>
+  );
 }

@@ -1,0 +1,7 @@
+Implemented Spec 06 and marked it Done. The ElevenLabs Flash v2.5 provider supports whole-text MP3 synthesis and cancellable streaming with a 2-second first-audio deadline. Streaming callers send chunks at word boundaries to match ElevenLabs’ framing requirements. [Spec and implementation log](/home/shumail/Ai-Interviewer/specs/06-tts-provider.md)
+
+All 9 TTS tests and all 137 server unit tests passed. Server typecheck and build passed.
+
+Deferred: needs an ElevenLabs API key and voice ID to verify mixed Urdu/English MP3 playback.
+
+RESULT: DONE

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New assignment · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="index.html">Viva <span>/ CS-212</span></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="results.html" aria-current="page">Assignments</a>
+    <a href="#">Students</a>
+  </nav>
+  <div class="who">Dr. Ayesha Siddiqui <span class="avatar" aria-hidden="true">AS</span></div>
+</header>
+
+<main class="page">
+  <p class="crumbs"><a href="results.html">CS-212 Data Structures</a> / New assignment</p>
+  <div class="page-head">
+    <div>
+      <h1>Set an oral assignment</h1>
+      <p class="lede">Upload the assignment and choose when students should be interviewed. Questions, schedules and marking are handled for you.</p>
+    </div>
+  </div>
+
+  <div class="two-col section">
+    <form class="field" style="gap: var(--space-6)" onsubmit="return false">
+      <div class="field">
+        <label for="title">Title</label>
+        <input class="input" id="title" value="Assignment 3: Hash tables and collision resolution">
+      </div>
+
+      <div class="field">
+        <label>Assignment document</label>
+        <div class="dropzone filled">
+          <span class="file-glyph" aria-hidden="true"></span>
+          <div style="flex:1">
+            <div style="font-weight:500">A3_hash_tables.pdf</div>
+            <div class="small muted">6 pages · 412 KB · text readable</div>
+          </div>
+          <button class="btn btn-quiet" type="button">Replace</button>
+        </div>
+        <span class="hint">PDF with selectable text. Scanned images can't be read.</span>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="from">Interviews from</label>
+          <input class="input" id="from" type="date" value="2026-12-15">
+        </div>
+        <div class="field">
+          <label for="to">Interviews until</label>
+          <input class="input" id="to" type="date" value="2026-12-17">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="start">Daily hours</label>
+          <div style="display:flex; gap: var(--space-2); align-items:center">
+            <input class="input" id="start" type="time" value="09:00">
+            <span class="muted">to</span>
+            <input class="input" aria-label="Daily end time" type="time" value="16:00">
+          </div>
+          <span class="hint">Optional. Slots are only placed inside these hours.</span>
+        </div>
+        <div class="field">
+          <label>Students</label>
+          <p style="margin:0; min-height:44px; display:flex; align-items:center; gap: var(--space-3)">All 42 approved students <a class="small" href="#">Change</a></p>
+          <span class="hint">Needs about 7 hours of slots in this range.</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--rule)">
+        <button class="btn btn-primary btn-lg" type="submit">Create and schedule</button>
+        <a class="btn btn-quiet btn-lg" href="results.html">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="panel" aria-labelledby="next">
+      <h2 class="h3" id="next" style="margin-bottom: var(--space-4)">What happens next</h2>
+      <ol class="steps">
+        <li><div><strong>Questions are prepared</strong>The document is read and turned into concepts and spoken questions, usually within a minute.</div></li>
+        <li><div><strong>Every student gets a slot</strong>Each student sees their own time, between 15 and 17 December.</div></li>
+        <li><div><strong>Interviews take 5 to 10 minutes</strong>Shorter when a student clearly understands, longer when it is less clear.</div></li>
+        <li><div><strong>You get the marks</strong>A score out of 10 per student, with the answers that were wrong and why.</div></li>
+      </ol>
+      <p class="small muted" style="margin: var(--space-5) 0 0">You can look at or change the questions before the first slot, but you don't have to.</p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

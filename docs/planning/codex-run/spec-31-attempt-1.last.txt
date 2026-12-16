@@ -1,0 +1,7 @@
+Implemented spec 31’s audio setup and live interview screen, including the microphone meter, test sound, examiner orb, captions, answer controls, and inline leave, reconnect, and completion states. Updated the spec, progress log, and inventory.
+
+All 5 focused tests and all 88 client unit tests passed. Typecheck and build passed. Lint reported zero errors and 27 existing warnings.
+
+Retry returns students to the audio check. Topic progress updates when the voice hook receives a join or resume snapshot. Route registration belongs to spec 32. Browser and real-device behavior remain unverified.
+
+RESULT: DONE

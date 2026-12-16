@@ -1,10 +1,10 @@
 import { prisma } from "../src/lib/prisma.js";
-import { AssignmentParticipantStatus, InterviewAttemptStatus, SubmissionStatus } from "../src/generated/prisma/enums.js";
+import { AssignmentParticipantStatus, InterviewAttemptStatus } from "../src/generated/prisma/enums.js";
 
 const apply = process.argv.includes("--apply");
 const placeholders = await prisma.assignmentInterviewAttempt.findMany({
   where: { status: InterviewAttemptStatus.CREATED, startedAt: null, messages: { none: {} } },
-  select: { id: true, participantId: true, participant: { select: { assignment: { select: { classroomId: true } }, submission: { select: { id: true, status: true } } } } },
+  select: { id: true, participantId: true, participant: { select: { assignment: { select: { classroomId: true } } } } },
 });
 console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", placeholderCount: placeholders.length, attemptIds: placeholders.map(item => item.id) }));
 if (apply) {
@@ -14,8 +14,7 @@ if (apply) {
       if (claimed.count !== 1) return;
       await tx.interviewSocketTicket.updateMany({ where: { attemptId: item.id, consumedAt: null }, data: { expiresAt: new Date() } });
       const otherRealAttempts = await tx.assignmentInterviewAttempt.count({ where: { participantId: item.participantId, id: { not: item.id }, status: { not: InterviewAttemptStatus.CANCELLED } } });
-      if (!otherRealAttempts && item.participant.submission?.status === SubmissionStatus.LOCKED) {
-        await tx.assignmentSubmission.updateMany({ where: { id: item.participant.submission.id, status: SubmissionStatus.LOCKED }, data: { status: SubmissionStatus.SUBMITTED, lockedAt: null } });
+      if (!otherRealAttempts) {
         await tx.assignmentParticipant.update({ where: { id: item.participantId }, data: { status: AssignmentParticipantStatus.INTERVIEW_AVAILABLE } });
       }
       await tx.auditLog.create({ data: { classroomId: item.participant.assignment.classroomId, action: "LEGACY_ATTEMPT_PLACEHOLDER_REPAIRED", targetType: "ATTEMPT", targetId: item.id } });

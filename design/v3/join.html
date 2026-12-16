@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a course · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app"><aside aria-label="Sidebar" data-side="s::join"></aside><main class="main">
+  <div class="top"><a class="back" href="student-home.html"><span data-i="back"></span>Home</a></div><div style="max-width:560px">
+  <h1 tabindex="-1">Join a course</h1><p class="lead">Your teacher sends you an invite link.</p>
+  <form id="f1" style="margin-top:26px" onsubmit="f1.hidden=true;f2.hidden=false;n.focus();return false"><div class="field"><label for="l">Invite link</label><input class="in" id="l" value="viva.example/join/K7QM2X" ></div><button class="btn pri lg" type="submit">Find course</button></form>
+  <form id="f2" hidden style="margin-top:26px" onsubmit="f2.hidden=true;ok.hidden=false;return false"><div class="note blue" style="margin:0 0 24px"><span class="tile b">SE</span><span class="g"><b>Software Engineering</b><br><span class="mut sm">CS-340. Your teacher approves each request.</span></span></div><div class="field"><label for="n">Note to your teacher <span class="faint" style="font-weight:400">(optional)</span></label><textarea class="in" id="n" maxlength="300" placeholder="For example, your roll number"></textarea><p class="hint">Up to 300 characters</p></div><button class="btn pri lg" type="submit">Ask to join</button></form>
+  <div id="ok" hidden style="margin-top:26px"><div class="note blue"><span class="g"><b>Request sent.</b> Interviews for this course show up once your teacher approves it.</span></div><a class="btn" style="margin-top:18px" href="student-home.html">Back to home</a></div></div></main></div>
+<script src="shell.js"></script>
+</body>
+</html>

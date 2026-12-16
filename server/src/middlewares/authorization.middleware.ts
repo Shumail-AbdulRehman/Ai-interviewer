@@ -20,7 +20,7 @@ export async function requireAssignmentStudent(assignmentId: string, userId: str
         status: MembershipStatus.ACTIVE,
       } } } },
     },
-    include: { assignment: true, submission: { include: { assets: { where: { deletedAt: null } } } }, grants: true },
+    include: { assignment: true, grants: { include: { attempts: { select: { status: true, reservationExpiresAt: true, slotConsumedAt: true, slotRefundedAt: true } } } } },
   });
   if (!participant) throw new Error("FORBIDDEN_STUDENT");
   return participant;

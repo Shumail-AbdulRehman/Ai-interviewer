@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="brand-mark">V</span><span class="brand-name">viva</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overview</a>
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Assignments<span class="count">4</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Students<span class="count">42</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-title">CS-212 Data Structures</div>
+      <a href="results.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Assignment 3</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Assignment 2</a>
+    </nav>
+    <div class="sidebar-foot"><span class="avatar">AS</span><span class="who-text">Dr. Ayesha Siddiqui<br><span class="faint small">Professor</span></span></div>
+  </aside>
+  <div class="main">
+
+<main class="page">
+  <h1>States</h1>
+  <p class="lede" style="margin-bottom: var(--space-6)">Loading, empty, error and interruption states for every screen.</p>
+  <div class="stack">
+    <div><div class="label" style="margin-bottom: var(--space-2)">Teacher · questions being prepared</div>
+      <div class="notice"><span class="spinner" aria-hidden="true"></span><div class="grow"><div class="notice-title">Preparing questions from A3_hash_tables.pdf</div><p>Usually under a minute. Students get their slots as soon as this finishes. You can leave this page.</p></div></div></div>
+    <div><div class="label" style="margin-bottom: var(--space-2)">Teacher · PDF can't be read</div>
+      <div class="notice error"><span class="file-badge">PDF</span><div class="grow"><div class="notice-title" style="color: var(--coral)">This PDF has no readable text</div><p>It looks like a scan. Export the assignment from Word or Google Docs as a PDF and upload that.</p></div><button class="btn btn-secondary" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload another</button></div></div>
+    <div><div class="label" style="margin-bottom: var(--space-2)">Teacher · no interviews yet</div>
+      <div class="panel" style="text-align:center; padding: var(--space-7)"><span class="step-dot" style="margin: 0 auto var(--space-3)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><h2 class="h2">No interviews yet</h2><p class="muted" style="margin: var(--space-2) auto 0; max-width: 46ch">The first slot is Monday 15 December at 09:00. Marks appear here a minute or two after each student finishes.</p></div></div>
+    <div><div class="label" style="margin-bottom: var(--space-2)">Teacher · still marking</div>
+      <div class="notice"><span class="spinner" aria-hidden="true"></span><div class="grow"><div class="notice-title">Marking Hamza's interview</div><p>The transcript is ready. The score and concept verdicts follow shortly.</p></div></div></div>
+    <div><div class="label" style="margin-bottom: var(--space-2)">Student · connection lost during interview</div>
+      <div class="notice warn"><span class="spinner" aria-hidden="true"></span><div class="grow"><div class="notice-title" style="color: var(--gold)">Reconnecting</div><p>Your answers so far are saved. If the connection doesn't come back within 2 minutes, you're marked on what you said.</p></div></div></div>
+    <div><div class="label" style="margin-bottom: var(--space-2)">Student · slot missed</div>
+      <div class="notice error"><span class="check-icon" style="background: var(--coral-tint); color: var(--coral)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div class="grow"><div class="notice-title">You missed your slot</div><p>Monday 15 December, 10:20. The join window closed at 10:35. Your teacher can give you a new slot and has been told.</p></div></div></div>
+    <div id="leave"><div class="label" style="margin-bottom: var(--space-2)">Student · leaving during the interview</div>
+      <div class="panel" role="alertdialog" aria-labelledby="leave-t" aria-describedby="leave-d" style="max-width: 520px"><h2 class="h2" id="leave-t">Leave the interview?</h2><p class="muted" id="leave-d">It ends now and you are marked on what you've said so far. You can't rejoin.</p><div style="display:flex; gap: var(--space-2); justify-content:flex-end"><a class="btn btn-ghost" href="live.html">Stay</a><button class="btn btn-danger" type="button">Leave and submit</button></div></div></div>
+  </div>
+</main>
+  </div>
+</div>
+</body>
+</html>

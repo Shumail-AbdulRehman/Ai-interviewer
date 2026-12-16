@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B · Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f5f3; --panel:#fbfbfa; --surface:#ffffff; --hover:#efefec; --line:#e4e4e0; --line-2:#d2d2cc;
+  --ink:#111110; --ink-2:#3f3f3b; --ink-3:#6b6b65; --graphite:#2a2a27;
+  --signal:#f04a00; --signal-ink:#c23a00; --signal-tint:#fff0e8;
+  --mono:"Geist Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 13.5px/1.5 Geist,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.app{display:grid;grid-template-columns:56px 260px 1fr;min-height:100vh}
+/* rail */
+.rail{background:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--surface);display:grid;place-items:center;margin-bottom:14px}
+.logo span{width:12px;height:12px;border:2.5px solid var(--ink);border-radius:50%;box-shadow:5px 0 0 -1px var(--signal)}
+.rail a{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:#a3a39c;position:relative}
+.rail a[aria-current]{background:#2b2b28;color:#fff}
+.rail a:hover{color:#fff}
+.rail svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail .dot{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--signal)}
+.rail .me{margin-top:auto;width:30px;height:30px;border-radius:50%;background:#3a3a36;color:#ddd;font:600 11px var(--mono);display:grid;place-items:center}
+/* list pane */
+.list{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.list-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.list-head b{font-weight:600}
+kbd{font:500 11px var(--mono);color:var(--ink-3);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface)}
+.cmd{margin:12px 12px 6px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;color:var(--ink-3);background:var(--surface)}
+.group{font:500 11px var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;padding:14px 16px 6px}
+.item{display:block;padding:10px 16px;border-left:2px solid transparent;color:inherit;text-decoration:none}
+.item:hover{background:var(--hover)}
+.item[aria-current]{background:var(--surface);border-left-color:var(--ink);box-shadow:inset 0 -1px 0 var(--line),inset 0 1px 0 var(--line)}
+.item .t{display:flex;justify-content:space-between;font-weight:600}
+.item .s{font:400 12px var(--mono);color:var(--ink-3);margin-top:2px;display:flex;gap:10px}
+.item .tick{display:flex;gap:2px;margin-top:8px}.item .tick i{flex:1;height:3px;background:var(--line-2)}.item .tick i.td{background:var(--ink)}.item .tick i.tm{background:var(--signal)}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 28px;border-bottom:1px solid var(--line);background:var(--panel)}
+.crumbs{font:400 12.5px var(--mono);color:var(--ink-3)}.crumbs b{color:var(--ink);font-weight:500}
+.btn{font:inherit;font-weight:500;border-radius:7px;padding:6px 12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn-dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn kbd{background:none;border-color:#55554f;color:#bdbdb6}
+.content{padding:28px 28px 48px;max-width:1180px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.035em;line-height:1.15}
+.sub{display:flex;gap:16px;margin-top:6px;color:var(--ink-3);font:400 12.5px var(--mono)}
+.sub a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+/* metrics strip */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);margin-top:24px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.m{padding:14px 16px;border-left:1px solid var(--line)}.m:first-child{border-left:0}
+.m label{font:500 11px var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em}
+.m b{display:block;font:500 26px/1.2 var(--mono);letter-spacing:-.04em;margin-top:4px}
+.m b small{font-size:13px;color:var(--ink-3);letter-spacing:0}
+.m.sig b{color:var(--signal-ink)}
+.m .live{display:inline-flex;align-items:center;gap:6px}
+.m .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal);animation:p 1.6s ease-out infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(240,74,0,.45)}100%{box-shadow:0 0 0 8px rgba(240,74,0,0)}}
+@media (prefers-reduced-motion:reduce){.m .live::before{animation:none}}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:14px;font-weight:600}.ph span{font:400 12px var(--mono);color:var(--ink-3)}
+.legend{display:flex;gap:14px;font:400 11.5px var(--mono);color:var(--ink-2);padding:10px 16px 0}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:-1px}
+.u{background:var(--ink)}.p{background:repeating-linear-gradient(135deg,var(--ink) 0 1.5px,transparent 1.5px 4px);box-shadow:inset 0 0 0 1px var(--ink)}.n{background:var(--signal)}
+/* unit chart: one square per student */
+.row{display:grid;grid-template-columns:180px 1fr;gap:4px 18px;padding:12px 16px;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .name{font-weight:600}.row .name small{display:block;font:400 11.5px var(--mono);color:var(--ink-3)}
+.units{display:grid;grid-template-columns:repeat(31,1fr);gap:2px;align-self:center}
+.units i{aspect-ratio:1;border-radius:2px}
+.row p{grid-column:2;color:var(--ink-2);font-size:12.5px}
+.row p b{color:var(--signal-ink);font-weight:600;font-family:var(--mono)}
+/* histogram as ruler */
+.ruler{padding:18px 16px 16px}
+.bars{display:grid;grid-template-columns:repeat(11,1fr);align-items:end;height:150px;gap:6px;border-bottom:1px solid var(--ink);position:relative}
+.bars i{background:var(--ink);min-height:2px}.bars i.low{background:var(--signal)}
+.bars .med{position:absolute;left:61%;top:-6px;bottom:0;border-left:1px dashed var(--ink-3)}
+.bars .med span{position:absolute;top:-4px;left:6px;font:500 11px var(--mono);white-space:nowrap;color:var(--ink-2)}
+.ticks{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;font:400 11px var(--mono);color:var(--ink-3);text-align:center;padding-top:6px}
+.ticks span{position:relative}.ticks span::before{content:"";position:absolute;top:-6px;left:50%;height:4px;border-left:1px solid var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.facts div{padding:12px 16px;border-left:1px solid var(--line)}.facts div:first-child{border-left:0}
+.facts label{font:500 11px var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em}
+.facts b{display:block;font:500 18px var(--mono)}
+/* table */
+.table-wrap{margin-top:16px}
+.filters{display:flex;gap:6px;align-items:center}
+.chip{font:inherit;font-size:12.5px;border:1px solid var(--line-2);background:var(--surface);border-radius:6px;padding:3px 9px;color:var(--ink-2);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip span{font-family:var(--mono);opacity:.75;margin-left:4px}
+table{width:100%;border-collapse:collapse}
+th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);text-align:left;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+td{padding:10px 16px;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--panel)}
+tbody tr:last-child td{border-bottom:0}
+.who b{font-weight:600}.who small{font:400 11.5px var(--mono);color:var(--ink-3);margin-left:8px}
+.mono{font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:12.5px}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.st.live::before{background:var(--signal)}.st.sched::before{background:none;box-shadow:inset 0 0 0 1.5px var(--ink-3)}.st.miss{color:var(--signal-ink)}.st.miss::before{background:var(--signal);border-radius:1px}
+.st.flag::before{background:conic-gradient(var(--ink) 0 50%,transparent 0);box-shadow:inset 0 0 0 1px var(--ink)}
+.marks{display:flex;gap:3px}.marks i{width:13px;height:13px;border-radius:2px}.marks .na{box-shadow:inset 0 0 0 1px var(--line-2)}
+.score{font:500 15px var(--mono);text-align:right}.score small{color:var(--ink-3);font-size:11.5px}.score.low{color:var(--signal-ink)}
+.r{text-align:right}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="logo"><span></span></div>
+    <a href="#" aria-current="page" title="Assignments"><svg viewBox="0 0 24 24"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8zM14 3.5V8h4.5"/></svg><span class="dot"></span></a>
+    <a href="#" title="Students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.7-3.2 3.1-5 6-5s5.3 1.8 6 5M16 5a3.5 3.5 0 0 1 0 7"/></svg></a>
+    <a href="#" title="Schedule"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></a>
+    <span class="me">AS</span>
+  </nav>
+
+  <aside class="list">
+    <div class="list-head"><b>CS-212 Data Structures</b><kbd>C</kbd></div>
+    <div class="cmd"><span>Jump to…</span><kbd>⌘K</kbd></div>
+    <div class="group">Interviewing</div>
+    <a class="item" href="#" aria-current="page"><div class="t">A3 · Hash tables<span class="mono">31/42</span></div><div class="s"><span>15–17 Dec</span><span>2 live</span></div>
+      <div class="tick"><i class="td" style="flex:31"></i><i class="tm" style="flex:2"></i><i style="flex:9"></i></div></a>
+    <a class="item" href="#"><div class="t">A4 · Heaps<span class="mono">prep</span></div><div class="s"><span>Reading PDF</span></div>
+      <div class="tick"><i style="flex:1"></i></div></a>
+    <div class="group">Finished</div>
+    <a class="item" href="#"><div class="t">A2 · Linked lists<span class="mono">40/41</span></div><div class="s"><span>median 7.0</span></div>
+      <div class="tick"><i class="td" style="flex:40"></i><i class="tm" style="flex:1"></i></div></a>
+    <a class="item" href="#"><div class="t">A1 · Arrays<span class="mono">42/42</span></div><div class="s"><span>median 7.5</span></div>
+      <div class="tick"><i class="td" style="flex:42"></i></div></a>
+  </aside>
+
+  <main class="main">
+    <div class="top"><div class="crumbs">Assignments / <b>A3</b></div>
+      <div style="display:flex;gap:8px"><button class="btn">Export marks</button><button class="btn btn-dark">Review flagged <kbd>R</kbd></button></div></div>
+    <div class="content">
+      <h1>Hash tables and collision resolution</h1>
+      <div class="sub"><span>15 → 17 Dec</span><span>42 students</span><a href="#">5 topics · A3_hash_tables.pdf</a></div>
+
+      <div class="strip">
+        <div class="m"><label>Marked</label><b>31<small>/42</small></b></div>
+        <div class="m sig"><label>Live now</label><b><span class="live">2</span></b></div>
+        <div class="m"><label>Median</label><b>6.5<small>/10</small></b></div>
+        <div class="m sig"><label>Below 5</label><b>7</b></div>
+        <div class="m"><label>To check</label><b>3</b></div>
+      </div>
+
+      <div class="grid">
+        <section class="panel">
+          <div class="ph"><h2>Understanding by topic</h2><span>1 square = 1 student</span></div>
+          <div class="legend"><span><i class="u"></i>understood</span><span><i class="p"></i>partly</span><span><i class="n"></i>not understood</span></div>
+          <div id="topics"></div>
+        </section>
+        <section class="panel">
+          <div class="ph"><h2>Score distribution</h2><span>n = 31</span></div>
+          <div class="ruler">
+            <div class="bars"><i class="low" style="height:1%"></i><i class="low" style="height:1%"></i><i class="low" style="height:14%"></i><i class="low" style="height:29%"></i><i class="low" style="height:57%"></i><i style="height:71%"></i><i style="height:100%"></i><i style="height:86%"></i><i style="height:57%"></i><i style="height:29%"></i><i style="height:1%"></i><div class="med"><span>median 6.5</span></div></div>
+            <div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          </div>
+          <div class="facts"><div><label>Avg length</label><b>7m 50s</b></div><div><label>Missed</label><b>2</b></div></div>
+        </section>
+      </div>
+
+      <section class="panel table-wrap">
+        <div class="ph"><h2>Students</h2>
+          <div class="filters"><button class="chip" aria-pressed="true">All<span>42</span></button><button class="chip" aria-pressed="false">Marked<span>31</span></button><button class="chip" aria-pressed="false">To check<span>3</span></button><button class="chip" aria-pressed="false">Missed<span>2</span></button><kbd style="margin-left:6px">/</kbd></div></div>
+        <table>
+          <thead><tr><th>Student</th><th>Slot</th><th>Status</th><th>Topics</th><th class="r">Score</th></tr></thead>
+          <tbody>
+            <tr><td class="who"><b>Bilal Ahmed</b><small>22-030</small></td><td class="mono">15 Dec 13:00</td><td><span class="st">Marked</span></td><td><span class="marks"><i class="n"></i><i class="p"></i><i class="n"></i><i class="n"></i><i class="p"></i></span></td><td class="score low">3.0<small>/10</small></td></tr>
+            <tr><td class="who"><b>Hamza Raza</b><small>22-041</small></td><td class="mono">15 Dec 10:20</td><td><span class="st flag">To check</span></td><td><span class="marks"><i class="n"></i><i class="n"></i><i class="p"></i><i class="u"></i><i class="u"></i></span></td><td class="score low">4.5<small>/10</small></td></tr>
+            <tr><td class="who"><b>Fatima Noor</b><small>22-017</small></td><td class="mono">15 Dec 09:00</td><td><span class="st">Marked</span></td><td><span class="marks"><i class="p"></i><i class="u"></i><i class="u"></i><i class="u"></i><i class="u"></i></span></td><td class="score">8.5<small>/10</small></td></tr>
+            <tr><td class="who"><b>Zainab Ahmed</b><small>22-009</small></td><td class="mono">16 Dec 13:10</td><td><span class="st live">In interview · 4m</span></td><td><span class="marks"><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i></span></td><td class="score" style="color:var(--ink-3)">—</td></tr>
+            <tr><td class="who"><b>Sana Iqbal</b><small>22-055</small></td><td class="mono">15 Dec 12:00</td><td><span class="st miss">Missed slot</span></td><td><span class="marks"><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i></span></td><td class="r"><button class="btn" style="padding:3px 9px;font-size:12.5px">New slot</button></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+const T=[["Deletion with tombstones","core",9,4,18,'<b>18</b> think deleting empties the slot, so later searches stop early.'],
+["Primary clustering","extra",11,7,13,'<b>13</b> say clusters only form when the table is nearly full.'],
+["Load factor and resizing","core",15,9,7,'<b>9</b> think keys keep their old index after resizing.'],
+["Chaining vs open addressing","core",22,5,4,'Mostly understood. A few mixed up which needs extra memory.']];
+document.getElementById("topics").innerHTML=T.map(([n,k,u,p,x,w])=>`<div class="row"><div class="name">${n}<small>${k}</small></div><div class="units" role="img" aria-label="${u} understood, ${p} partly, ${x} not understood">${'<i class="u"></i>'.repeat(u)}${'<i class="p"></i>'.repeat(p)}${'<i class="n"></i>'.repeat(x)}</div><p>${w}</p></div>`).join("");
+</script>
+</body>
+</html>

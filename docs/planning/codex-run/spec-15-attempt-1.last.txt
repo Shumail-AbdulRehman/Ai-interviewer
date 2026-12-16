@@ -1,0 +1,7 @@
+Implemented [spec 15](/home/shumail/Ai-Interviewer/specs/15-assignment-create-api.md) and marked it Done. The API creates drafts, checks slot capacity, rejects scanned PDFs, replaces uploads safely, and starts preparation with five-step progress polling.
+
+All 13 focused tests and all 249 server unit tests passed. Server typecheck and build passed. The server has no lint script, and no checks were deferred.
+
+The API reuses the existing classroom-teacher authorization and reads page counts from PDF metadata. It allows PDF replacement until a guide exists, except while preparation is running. Reported queue failures leave the draft retryable. A process crash between commit and enqueue can still leave preparation pending. Router mounting remains with spec 23.
+
+RESULT: DONE

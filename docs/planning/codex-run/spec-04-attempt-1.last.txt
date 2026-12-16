@@ -1,0 +1,5 @@
+Implemented and marked spec 04 Done. Added the 19 approved color tokens, typography and motion utilities, self-hosted Hanken Grotesk and Noto Naskh Arabic, keyboard focus styling, and a 1 ms reduced-motion reset. The existing workspace aliases now resolve to the approved palette and Hanken font stack. [Spec and verification log](/home/shumail/Ai-Interviewer/specs/04-client-design-tokens.md)
+
+Both focused tests and all 17 client unit tests passed. Typecheck and build passed. Lint reported zero errors and the same 28 existing warnings. Chrome verified sign-in rendering, both fonts, keyboard focus, and reduced motion. [Sign-in screenshot](/tmp/viva-spec04-browser/sign-in.png)
+
+RESULT: DONE

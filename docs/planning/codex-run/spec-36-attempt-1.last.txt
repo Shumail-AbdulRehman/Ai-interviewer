@@ -1,0 +1,7 @@
+Spec 36 is complete. The shared Viva title rule now takes precedence over Tailwind’s heading reset in production CSS, applying the approved 26 px size and 600 weight. The compiled focus and reduced-motion rules were unchanged.
+
+The new regression reproduced the defect before the fix. All 93 client unit tests passed, along with typecheck, lint, and build. Lint reported 17 existing warnings and zero errors.
+
+The computed-size browser check and screenshot review remain with spec 33. The handoff is recorded in the [spec log](/home/shumail/Ai-Interviewer/specs/36-viva-title-typography.md:46).
+
+RESULT: DONE

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-shell="teacher" data-current="a3"></aside>
+  <main class="main narrow">
+    <h1 style="margin-top:8px">States</h1>
+    <div class="sub"><span>Loading, empty, error and interruption states across the product.</span></div>
+
+    <div class="state"><small>Teacher · right after creating an assignment</small>
+      <div class="notice"><span class="spinner" aria-hidden="true"></span><div class="grow"><b>Preparing A3 · Hash tables</b><p>You can leave this page. Students get their slots as soon as this finishes.</p>
+        <ul class="checklist"><li><span class="ok-mark"></span>Read the PDF, 6 pages</li><li><span class="ok-mark"></span>Found 5 topics</li><li><span class="spinner" style="width:20px;height:20px;margin:0"></span>Writing questions and recording the examiner's voice</li><li><span class="ok-mark todo"></span>Schedule 42 students</li></ul></div></div></div>
+
+    <div class="state"><small>Teacher · PDF can't be read</small>
+      <div class="notice clay"><span class="dot clay"></span><div class="grow"><b>We couldn't read A3_hash_tables.pdf</b><p>It looks like a scan with no text. Upload a version exported from Word or Google Docs.</p></div><button class="btn btn-sm" type="button">Upload another</button></div></div>
+
+    <div class="state"><small>Teacher · before the first interview</small>
+      <div class="notice"><span class="dot"></span><div class="grow"><b>No interviews yet</b><p>The first slot is Monday 15 December at 9:00 am. Marks appear here about a minute after each student finishes.</p></div></div></div>
+
+    <div class="state"><small>Teacher · interview finished, still marking</small>
+      <div class="notice forest"><span class="spinner" aria-hidden="true"></span><div class="grow"><b>Marking Zainab's interview</b><p>Usually under a minute. The transcript is already available.</p></div></div></div>
+
+    <div class="state"><small>Teacher · marking failed</small>
+      <div class="notice clay"><span class="dot clay"></span><div class="grow"><b>We couldn't mark this interview</b><p>The transcript is safe. Try again, or mark it yourself from the transcript.</p></div><button class="btn btn-sm" type="button">Try again</button></div></div>
+
+    <div class="state"><small>Student · microphone blocked</small>
+      <div class="notice clay"><span class="dot clay"></span><div class="grow"><b>Viva can't use your microphone</b><p>Click the lock icon next to the address, allow Microphone, then reload this page.</p></div><button class="btn btn-sm" type="button">Reload</button></div></div>
+
+    <div class="state"><small>Student · connection lost during the interview</small>
+      <div class="notice ochre"><span class="spinner" aria-hidden="true"></span><div class="grow"><b>Reconnecting…</b><p>Your answers so far are saved. If it doesn't come back within 2 minutes, you'll be marked on what you've said.</p></div></div></div>
+
+    <div class="state"><small>Student · slot missed</small>
+      <div class="notice"><span class="dot clay"></span><div class="grow"><b>You missed your slot</b><p>Monday 15 December, 10:20 am. The join window closed at 10:35. Your teacher has been told and can give you a new slot.</p></div></div></div>
+
+    <div class="state" id="leave"><small>Student · leaving mid-interview</small>
+      <div class="dialog" role="alertdialog" aria-labelledby="lv" aria-describedby="lvd"><h2 id="lv">Leave the interview?</h2><p id="lvd">It ends now and you're marked on what you've said so far. You can't rejoin.</p>
+        <div class="actions"><a class="btn btn-ghost" href="live.html">Keep going</a><button class="btn btn-danger" type="button">Leave and submit</button></div></div></div>
+
+    <div class="state"><small>Student · finished</small>
+      <div class="done-panel"><span class="ok-mark"></span><h2>That's it, thanks Hamza</h2><p>Your interview took 6 minutes 40 seconds. Your teacher will get the results.</p></div></div>
+  </main>
+</div>
+<script src="shell.js"></script>
+</body>
+</html>

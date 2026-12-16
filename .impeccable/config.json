@@ -1,0 +1,29 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/v*/index.html",
+          "design/v*/results.html"
+        ],
+        "createdAt": "2026-12-10T17:24:07.197Z",
+        "reason": "table-wrap wraps a table whose cells carry 12-16px padding; not flush"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/v*/home.html",
+          "design/v*/index.html",
+          "design/v*/results.html"
+        ],
+        "createdAt": "2026-12-10T17:47:17.238Z",
+        "reason": "card wraps a table/list whose cells and rows carry 12-24px padding; not flush"
+      }
+    ]
+  }
+}

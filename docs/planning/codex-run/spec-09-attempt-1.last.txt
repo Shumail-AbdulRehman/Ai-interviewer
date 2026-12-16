@@ -1,0 +1,7 @@
+Implemented spec 09 and marked it Done. The scheduler spreads original slots across the teacher’s selected days and hours, creates grants idempotently in one transaction, and finds the earliest eligible retake slot.
+
+The scheduler allows a 15:48 start for a 16:00 close, matching the spec’s example of 35 slots per day. It skips nonexistent local times during daylight-saving transitions and uses the earlier instant for repeated times. These decisions are recorded in the [spec log](/home/shumail/Ai-Interviewer/specs/09-slot-scheduler.md:61).
+
+All 11 focused tests and all 160 server unit tests passed. Server typecheck and build passed.
+
+RESULT: DONE

@@ -1,0 +1,7 @@
+Implemented Judge Prompt v3 and marked [spec 51](/home/shumail/Ai-Interviewer/specs/51-judge-prompt-v3.md) Done. The judge accepts the current question and speech context, validates neutral acknowledgements, and rejects supported dangling references and language mismatches before streaming the affected text.
+
+All 38 focused tests and 453 server unit tests passed. Server typecheck and build passed.
+
+Legacy callers can omit the new context and acknowledgement. Spec 53 owns socket wiring and playback. The wording checks are lexical, so semantic quality remains part of spec 56’s real-model evaluation.
+
+RESULT: DONE

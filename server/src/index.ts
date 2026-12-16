@@ -4,13 +4,14 @@ import { WebSocketServer } from "ws";
 import { createApp } from "./app.js";
 import { clientOrigins, config } from "./config/env.js";
 import { registerInterviewSocket } from "./websocket/interview.socket.js";
-import { createAssignmentSocketHandler, createDefaultAssignmentSocketServices } from "./websocket/assignment.socket.js";
+import { createVivaSocketHandler } from "./websocket/viva.socket.js";
+import { vivaSocketServices } from "./viva/live/session.default.js";
 import { createWebSocketAdmission } from "./middlewares/operational.middleware.js";
 
 const server = createServer(createApp());
-const assignmentWss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
+const vivaWss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
 const legacyWss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
-assignmentWss.on("connection", createAssignmentSocketHandler(createDefaultAssignmentSocketServices()));
+vivaWss.on("connection", createVivaSocketHandler(vivaSocketServices));
 registerInterviewSocket(legacyWss);
 const wsAdmission = createWebSocketAdmission();
 let shuttingDown = false;
@@ -28,7 +29,7 @@ server.on("upgrade", (req, socket, head) => {
   try { pathname = new URL(req.url ?? "", "http://localhost").pathname; }
   catch { refuse(socket, 403); return; }
   const selected = pathname === "/ws/interview"
-    ? assignmentWss
+    ? vivaWss
     : pathname === "/ws/legacy-cv" && config.ENABLE_LEGACY_CV ? legacyWss : null;
   if (!selected || !req.headers.origin || !clientOrigins.includes(req.headers.origin)) {
     refuse(socket, 403);
@@ -58,12 +59,12 @@ function shutdown() {
   shuttingDown = true;
   server.close();
   server.closeIdleConnections();
-  assignmentWss.clients.forEach(client => client.close(1001, "Server restart"));
+  vivaWss.clients.forEach(client => client.close(1001, "Server restart"));
   legacyWss.clients.forEach(client => client.close(1001, "Server restart"));
-  assignmentWss.close();
+  vivaWss.close();
   legacyWss.close();
   const forceClose = setTimeout(() => {
-    assignmentWss.clients.forEach(client => client.terminate());
+    vivaWss.clients.forEach(client => client.terminate());
     legacyWss.clients.forEach(client => client.terminate());
     server.closeAllConnections();
   }, 10_000);

@@ -1,0 +1,7 @@
+Implemented Spec 26 and marked it Done. The teacher form supports PDF upload and replacement, student selection, and live schedule capacity. The preparation page polls every two seconds and shows step details, retry, and publication status.
+
+All 7 focused tests and all 55 client unit tests passed. Typecheck and build passed. Lint reported 0 errors and 27 existing warnings.
+
+Capacity counts full 12-minute slots that end by the daily cutoff, matching the server. Route registration and browser end-to-end coverage belong to Specs 32 and 33. [Spec 26 log](specs/26-new-assignment-page.md#log)
+
+RESULT: DONE

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New assignment · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app"><aside data-side="new"></aside><main class="main">
+  <div class="top"><a class="back" href="home.html"><span data-i="back"></span>Home</a></div>
+  <h1 tabindex="-1">New assignment</h1>
+  <div class="make"><form onsubmit="return false">
+    <div class="field"><span class="lab">Assignment PDF</span><div class="drop on"><span class="pdf">PDF</span><div style="flex:1"><b>A3_hash_tables.pdf</b><div class="faint sm">6 pages</div></div><button class="btn s" type="button">Replace</button></div><p class="hint">Students are only asked about what is in this file.</p></div>
+    <div class="field"><label for="t">Title</label><input class="in" id="t" value="Hash tables and collision resolution"></div>
+    <div class="field"><label for="d">Students can take it until</label><div style="display:flex;gap:10px"><input class="in" id="d" type="date" value="2026-12-17"><input class="in" style="max-width:150px" type="time" value="23:59" aria-label="Time"></div><p class="hint">It opens as soon as the topics are ready, usually in a few minutes.</p></div>
+    <div class="acts" style="margin-top:32px"><button class="btn pri lg" type="submit">Create assignment</button><a class="btn quiet lg" href="home.html">Cancel</a></div></form>
+  <aside class="prev"><h2 class="k">What your 42 students will see</h2><div class="next"><div class="next-a"><p class="course">CS-212 Data Structures</p><p id="pt" style="font-size:25px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin-top:8px">Hash tables and collision resolution</p><p class="due" style="font-size:15px">Take it any time before <b>Wednesday 17 December, 11:59 pm</b></p></div></div><p class="faint sm" style="margin-top:14px">You get a mark out of 10 for each student, with every wrong answer quoted.</p></aside></div>
+</main></div>
+<script src="shell.js"></script>
+<script>document.getElementById("t").oninput=e=>document.getElementById("pt").textContent=e.target.value||"Untitled assignment"</script>
+</body>
+</html>

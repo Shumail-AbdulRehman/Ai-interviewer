@@ -1,0 +1,2 @@
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/34-verification-pass.md is not marked **Status:** Done

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="index.html">Viva <span>/ CS-212</span></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="results.html" aria-current="page">Assignments</a>
+    <a href="#">Students</a>
+  </nav>
+  <div class="who">Dr. Ayesha Siddiqui <span class="avatar" aria-hidden="true">AS</span></div>
+</header>
+
+<main class="page">
+  <h1>States</h1>
+  <p class="lede" style="margin-bottom: var(--space-6)">Every screen's non-happy paths, shown together for review.</p>
+
+  <section class="state-block section" aria-labelledby="s1">
+    <span class="label" id="s1">Teacher · assignment just created, questions being prepared</span>
+    <div class="notice" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <div><div class="notice-title">Preparing questions from A3_hash_tables.pdf</div><p>Usually under a minute. Slots are sent to students as soon as this finishes; you can leave this page.</p></div>
+      <span></span>
+    </div>
+  </section>
+
+  <section class="state-block" aria-labelledby="s2">
+    <span class="label" id="s2">Teacher · PDF could not be read</span>
+    <div class="notice error" role="alert">
+      <span class="file-glyph" aria-hidden="true"></span>
+      <div><div class="notice-title">This PDF has no readable text</div><p>It looks like a scan. Export the assignment from Word or Docs as a PDF and upload that instead.</p></div>
+      <button class="btn btn-secondary" type="button">Upload another PDF</button>
+    </div>
+  </section>
+
+  <section class="state-block" aria-labelledby="s3">
+    <span class="label" id="s3">Teacher · gradebook before the first interview</span>
+    <div class="empty">
+      <h2 class="h3">No interviews yet</h2>
+      <p>The first slot is Monday 15 December at 09:00. Marks appear here a minute or two after each student finishes.</p>
+    </div>
+  </section>
+
+  <section class="state-block" aria-labelledby="s4">
+    <span class="label" id="s4">Teacher · report while the AI is still marking</span>
+    <div style="display:grid; gap: var(--space-3); max-width: 560px">
+      <div class="notice" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <div><div class="notice-title">Marking Hamza's interview</div><p>The transcript is ready below; the score and concept verdicts follow shortly.</p></div>
+        <span></span>
+      </div>
+      <div class="skeleton" style="width: 60%"></div>
+      <div class="skeleton" style="width: 85%"></div>
+      <div class="skeleton" style="width: 40%"></div>
+    </div>
+  </section>
+
+  <section class="state-block" aria-labelledby="s5">
+    <span class="label" id="s5">Student · live interview, connection lost</span>
+    <div class="speaker reconnecting" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Reconnecting. Your answers so far are saved.</span></div>
+    <p class="small muted" style="margin: var(--space-3) 0 0">The timer keeps running on the server. If the connection does not return in 2 minutes, the interview is marked on what was said.</p>
+  </section>
+
+  <section class="state-block" aria-labelledby="s6">
+    <span class="label" id="s6">Student · slot missed</span>
+    <div class="slot-card" style="max-width: 640px">
+      <div>
+        <div class="label">Your slot</div>
+        <div class="slot-time">Monday 15 December, 10:20</div>
+        <div class="small" style="margin-top: var(--space-1); color: var(--miss)">Missed. The join window closed at 10:35.</div>
+      </div>
+      <p class="small muted" style="margin:0">Your teacher can give you a new slot. They have been told you missed this one.</p>
+    </div>
+  </section>
+
+  <section class="state-block" id="leave" aria-labelledby="s7">
+    <span class="label" id="s7">Student · leaving during the interview</span>
+    <div class="notice" style="max-width: 640px" role="alertdialog" aria-labelledby="leave-t" aria-describedby="leave-d">
+      <span></span>
+      <div><div class="notice-title" id="leave-t">Leave the interview?</div><p id="leave-d">It ends now and is marked on what you have said so far. You cannot rejoin.</p></div>
+      <div style="display:flex; gap: var(--space-2)"><a class="btn btn-quiet" href="live.html">Stay</a><button class="btn btn-secondary" type="button">Leave and submit</button></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

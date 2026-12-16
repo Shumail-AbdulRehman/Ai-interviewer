@@ -1,0 +1,7 @@
+Implemented [Spec 32](/home/shumail/Ai-Interviewer/specs/32-client-routing-and-cleanup.md). All eight Viva pages are lazy-loaded behind the existing role guards. Sign-in lands users on their role home, and old URLs redirect to the corresponding Viva page or role home.
+
+Removed the replaced pages and voice hook. Retained `studentEligibility` and its test because `Dashboard.tsx` still imports it. Existing shell links that use old URLs resolve through the compatibility redirects.
+
+All 7 routing tests and all 90 client unit tests passed. Typecheck, lint, and the production build passed. Lint reported 17 existing warnings, down from 27. Updated the spec, progress log, and inventory.
+
+RESULT: DONE

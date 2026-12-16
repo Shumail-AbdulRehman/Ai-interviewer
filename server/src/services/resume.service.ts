@@ -81,9 +81,6 @@ export const analyzeResume = async (
 
   const maxRetriesPerModel = 2;
 
-  let lastError: unknown;
-
-
   for (const model of MODELS) {
 
     console.log(`Trying Gemini model: ${model}`);
@@ -159,7 +156,6 @@ ${resumeText}
 
       } catch (error: any) {
 
-        lastError = error;
 
         const status =
           error?.status ??

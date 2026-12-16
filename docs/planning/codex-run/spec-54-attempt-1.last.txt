@@ -1,0 +1,5 @@
+Implemented [spec 54](/home/shumail/Ai-Interviewer/specs/54-client-turn-taking.md) and marked it Done. The client captures shorter, quieter answers, continues sending microphone audio during the server’s configurable grace window, and mutes when examiner audio starts. The hook exposes debounced repeat and think-time requests, disabled states, and neutral action captions for spec 55.
+
+All 22 focused tests and 109 client unit tests passed. Typecheck, lint, and build passed. Lint reported zero errors and 17 warnings outside the changed files. The build reported a bundle-size warning. Capture was verified with synthetic PCM.
+
+RESULT: DONE

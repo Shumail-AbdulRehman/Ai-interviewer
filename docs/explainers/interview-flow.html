@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview flow</title>
+<meta name="claude:search" content="A visual explainer of how a spoken AI interview about an assignment works from start to end. Flow diagrams show a teacher uploading a PDF, the AI preparing questions and voice recordings, the live question and answer loop, marking out of 10 and the teacher's report. Green flowchart page, also called a process map or system walkthrough.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@650;750&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf1ec,#111713);--card:light-dark(#fbfcfa,#1b231d);--ink:light-dark(#171c18,#eef3ee);--soft:light-dark(#3e463f,#bcc8be);--line:light-dark(#bcc8ba,#3d4b40);--deep:#1f4d3b;--ai:light-dark(#1f4d3b,#2d6a52);--ok:light-dark(#dcebe1,#203a2d);--person:light-dark(#f6e8cb,#4a3812);--pline:light-dark(#c98d1c,#d9a441);--clay:light-dark(#b9472a,#ec8a6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-weight:750;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px;font-weight:650;line-height:1.2}
+p{margin:0;max-width:66ch}
+section,header{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.in{max-width:1120px;margin:auto;display:grid;gap:28px}
+.top{background:var(--deep);color:#f4f8f3}.top p{color:#d3e3d8;font-size:18px}
+.alt{background:var(--card)}
+/* a row of steps joined by arrows; it turns into a column when narrow */
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:30px}
+.flow li{position:relative;border-radius:14px;padding:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.alt .flow li{background:var(--bg)}
+.flow li.person{background:var(--person);border-color:var(--pline)}
+.flow li.ai{background:var(--ai);border-color:var(--ai);color:#fff}
+.flow li+li::before{content:"";position:absolute;left:-27px;top:50%;width:14px;height:2px;background:currentColor;color:var(--arrow,var(--soft))}
+.flow li+li::after{content:"";position:absolute;left:-14px;top:calc(50% - 6px);border:7px solid transparent;border-left:9px solid var(--arrow,var(--soft));border-right:0}
+.top .flow{--arrow:#d3e3d8}.top .flow li{border-color:transparent}.top .flow li.ai{background:#34795e}
+.who{display:block;font-size:14px;font-weight:600;margin-bottom:6px;opacity:.86}
+.flow p{font-size:15px;line-height:1.42;margin-top:7px;color:inherit;opacity:.94}
+@media(max-width:900px){.flow{grid-auto-flow:row;gap:28px}.flow li+li::before{left:50%;top:-26px;width:2px;height:14px}.flow li+li::after{left:calc(50% - 6px);top:-13px;border:7px solid transparent;border-top:9px solid var(--arrow,var(--soft));border-bottom:0}}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}.scroll{overflow-x:auto}svg{display:block;width:100%;max-width:560px;margin-inline:auto;height:auto}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;font-size:15px}
+svg .b{font-weight:700;font-size:16.5px}svg .w{fill:#fff}svg .l{font-weight:600;fill:var(--soft);font-size:13.5px}svg .s{text-anchor:start}
+figcaption{margin-top:12px;font-size:15px;color:var(--soft)}
+dl{margin:14px 0 0;display:grid}
+dl div{padding:13px 0;border-top:1px solid var(--line)}dt{font-weight:700}dd{margin:2px 0 0;color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+@media(max-width:640px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nums b{display:block;font:750 clamp(26px,3.6vw,38px)/1.1 "Bricolage Grotesque",Figtree,sans-serif;color:light-dark(#1f4d3b,#8fd0b0)}
+.sum{display:grid;gap:10px}
+.sum>div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.5em;gap:12px;align-items:center}
+.bar{height:22px;border-radius:6px;background:light-dark(#d8e1d6,#2b372e);overflow:hidden}.bar i{display:block;height:100%;background:light-dark(#1f4d3b,#5fae8a)}
+.sum span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sum .tot{border-top:2px solid var(--ink);padding-top:10px;font-weight:700;grid-template-columns:minmax(0,1fr) auto}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px}.tools p{margin-top:6px}
+</style></head><body>
+
+<header class="top"><div class="in">
+<h1>How an interview works, from PDF to mark</h1>
+<p>The teacher uploads a PDF and reads the report. In between, the AI writes the questions, talks to each student and marks.</p>
+<ol class="flow">
+<li class="person"><span class="who">Teacher</span><h3>Uploads the PDF</h3><p>Chooses the class and the deadline.</p></li>
+<li class="ai"><span class="who">AI</span><h3>Prepares</h3><p>Writes the questions and records the voice.</p></li>
+<li class="person"><span class="who">Student</span><h3>Talks to the examiner</h3><p>5 to 12 minutes, by voice.</p></li>
+<li class="ai"><span class="who">AI</span><h3>Marks</h3><p>Checks what the student understood.</p></li>
+<li class="person"><span class="who">Teacher</span><h3>Reads the report</h3><p>Can change the mark.</p></li>
+</ol></div></header>
+
+<section><div class="in">
+<div><h2>Making the assignment</h2><p style="margin-top:10px">This happens once per assignment and takes about two minutes. If a step fails, the app tries again by itself.</p></div>
+<ol class="flow">
+<li class="person"><span class="who">Teacher</span><h3>Upload</h3><p>One PDF, a class and a deadline.</p></li>
+<li><span class="who">App</span><h3>Read the PDF</h3><p>Takes out the text, section by section.</p></li>
+<li class="ai"><span class="who">OpenAI</span><h3>Write the guide</h3><p>3 to 7 topics. Each has key points, up to 3 first questions, an easier question and follow-ups.</p></li>
+<li class="ai"><span class="who">ElevenLabs</span><h3>Record the voice</h3><p>Every prepared question, in English and Urdu.</p></li>
+<li><span class="who">App</span><h3>Publish</h3><p>Students can start any time before the deadline.</p></li>
+</ol></div></section>
+
+<section class="alt"><div class="in">
+<div><h2>The live interview is a loop</h2><p style="margin-top:10px">The student opens the assignment, allows the microphone and just talks. There is no “Done” button.</p></div>
+<div class="two">
+<figure><div class="scroll">
+<svg viewBox="20 8 486 792" role="img" aria-label="The examiner asks, the student answers, the AI judges the answer. If the topic is not clear yet it asks a follow-up. If it is clear it moves to another topic. When time or topics run out the interview ends.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>
+<g fill="none" stroke="var(--soft)" stroke-width="2" marker-end="url(#a)"><path d="M158 80V120"/><path d="M158 184V224"/><path d="M158 288V328"/><path d="M158 392V422"/><path d="M158 542V572"/><path d="M158 692V728"/><path d="M286 483H330"/><path d="M286 633H330"/><path d="M407 452V70Q407 58 395 58H291"/><path d="M482 633H486Q496 633 496 623V48Q496 36 484 36H291"/></g>
+<rect x="28" y="16" width="260" height="64" rx="12" fill="var(--ai)"/><text class="b w" x="158" y="43">Examiner asks a question</text><text class="t w" x="158" y="63">The first one is picked at random</text>
+<rect x="28" y="122" width="260" height="62" rx="12" fill="var(--person)" stroke="var(--pline)" stroke-width="2"/><text class="b" x="158" y="149">Student answers out loud</text><text class="t" x="158" y="169">English, Urdu or a mix</text>
+<text class="l s" x="170" y="208">voice becomes text</text>
+<rect x="28" y="226" width="260" height="62" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text class="b" x="158" y="253">App notices the pause</text><text class="t" x="158" y="273">It decides the answer is over</text>
+<rect x="28" y="330" width="260" height="62" rx="12" fill="var(--ai)"/><text class="b w" x="158" y="357">AI judges the answer</text><text class="t w" x="158" y="377">Which key points are clear?</text>
+<path d="M158 424L286 483L158 542L30 483Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text class="b" x="158" y="479">Topic clear,</text><text class="b" x="158" y="498">or limit reached?</text>
+<text class="l" x="306" y="474">No</text><text class="l s" x="170" y="562">Yes</text>
+<rect x="332" y="452" width="150" height="62" rx="12" fill="var(--ai)"/><text class="b w" x="407" y="479">Dig deeper</text><text class="t w" x="407" y="499">Ask about the gap</text>
+<path d="M158 574L286 633L158 692L30 633Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text class="b" x="158" y="629">Time and topics</text><text class="b" x="158" y="648">left?</text>
+<text class="l" x="306" y="624">Yes</text><text class="l s" x="170" y="714">No</text>
+<rect x="332" y="602" width="150" height="62" rx="12" fill="var(--ai)"/><text class="b w" x="407" y="629">Change topic</text><text class="t w" x="407" y="649">New, or a weak one</text>
+<rect x="28" y="730" width="260" height="62" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text class="b" x="158" y="757">Examiner says goodbye</text><text class="t" x="158" y="777">The text goes to marking</text>
+</svg></div>
+<figcaption>Both arrows on the right lead back to the next question. That loop repeats until the topics are covered or the time is up.</figcaption></figure>
+<div><h3>What the examiner does with each kind of answer</h3>
+<dl>
+<div><dt>Full answer with a reason</dt><dd>Moves on once all the key points of the topic are clear.</dd></div>
+<div><dt>Half or vague answer</dt><dd>Picks up the student’s words and asks about the missing part.</dd></div>
+<div><dt>Wrong answer</dt><dd>Asks a question that tests the idea. It never says “wrong” or gives the answer.</dd></div>
+<div><dt>“I don’t know”</dt><dd>Asks an easier question. If that doesn’t help, it moves on.</dd></div>
+<div><dt>“Can you repeat that?”</dt><dd>Says the question again.</dd></div>
+<div><dt>“Give me a moment”</dt><dd>Waits 30 seconds longer.</dd></div>
+<div><dt>The AI is slow or fails</dt><dd>Plays a follow-up recorded earlier, so the interview continues.</dd></div>
+</dl></div></div>
+<div class="nums"><div><b>6</b>questions at most on a topic</div><div><b>2</b>more if it returns to a weak topic</div><div><b>12 min</b>is the longest interview</div><div><b>2 min</b>to reconnect if the internet drops</div></div>
+</div></section>
+
+<section><div class="in">
+<div><h2>Marking and the report</h2><p style="margin-top:10px">The AI decides what was understood. The app, not the AI, works out the number.</p></div>
+<ol class="flow">
+<li class="ai"><span class="who">OpenAI</span><h3>Check each key point</h3><p>Explained, only stated, not shown or wrong, with the student’s own words as proof.</p></li>
+<li><span class="who">App</span><h3>Verify the quotes</h3><p>If a quote can’t be found in the conversation, the teacher is asked to review.</p></li>
+<li><span class="who">App</span><h3>Work out the mark</h3><p>A mark out of 10. Language and accent don’t count.</p></li>
+<li class="person"><span class="who">Teacher</span><h3>Decide</h3><p>Reads the report, can change the mark or give a retake.</p></li>
+</ol>
+<div class="two" style="align-items:center">
+<div><h3>Example: how three topics become a mark</h3><p style="margin-top:8px;color:var(--soft)">A core topic is worth 2 points and an extra topic 1. Understood earns all of it, partly earns half, not understood earns nothing. Key points left unasked in a topic because of time or a fault don’t cost marks, but a core topic the student never reached in time earns nothing.</p></div>
+<div class="sum">
+<div><span>Understood</span><span class="bar"><i style="width:100%"></i></span><span>2 of 2</span></div>
+<div><span>Partly</span><span class="bar"><i style="width:50%"></i></span><span>1 of 2</span></div>
+<div><span>Not understood</span><span class="bar"><i style="width:0"></i></span><span>0 of 2</span></div>
+<div class="tot"><span>3 of 6 points</span><span>5.0 out of 10</span></div>
+</div></div></div></section>
+
+<section class="top"><div class="in"><h2>Who does what behind the scenes</h2>
+<div class="tools">
+<div><h3>OpenAI</h3><p style="font-size:16px">Writes the questions, judges each answer live and marks the interview.</p></div>
+<div><h3>ElevenLabs</h3><p style="font-size:16px">Speaks as the examiner and turns the student’s speech into text.</p></div>
+<div><h3>Database</h3><p style="font-size:16px">Keeps classes, assignments, conversations and marks.</p></div>
+<div><h3>Cloudinary</h3><p style="font-size:16px">Stores the PDF and the recorded questions. The student’s voice is not saved, only the text.</p></div>
+</div></div></section>
+</body></html>

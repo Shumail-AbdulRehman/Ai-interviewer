@@ -1,0 +1,7 @@
+Implemented spec 08. The generator validates OpenAI output against the shared Zod contract, drops topics with unsupported citations, and makes one repair request if validation fails. The PDF splitter caps input at 60,000 characters and treats unmarked text as page 1 because the shared extractor omits page boundaries.
+
+All 12 focused tests and all 149 server unit tests passed. Server typecheck and build passed. Updated the spec, progress tracker, and inventory.
+
+Deferred the real-PDF run and sample guide JSON. That check requires an OpenAI API key.
+
+RESULT: DONE

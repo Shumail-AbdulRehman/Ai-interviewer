@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { extname } from "node:path";
 import { AssetOperationKind, AssetOperationStatus, type AssetOwnerType } from "../generated/prisma/enums.js";
 import { prisma } from "../lib/prisma.js";
 import { deletePrivateRawAsset, uploadPrivateRawAsset, type UploadedPrivateAsset } from "./cloudinary.service.js";
@@ -16,7 +17,8 @@ export function deletionOperation(input: { publicId: string; ownerType: AssetOwn
 }
 
 export async function uploadStagedPrivateAsset(input: { buffer: Buffer; filename: string; mimeType: string; folder: string; ownerType: AssetOwnerType; ownerId: string }): Promise<{ asset: UploadedPrivateAsset; operationId: string }> {
-  const publicId = `${input.folder}/${randomBytes(16).toString("hex")}`;
+  const extension = extname(input.filename).toLowerCase() || (input.mimeType === "application/pdf" ? ".pdf" : "");
+  const publicId = `${input.folder}/${randomBytes(16).toString("hex")}${extension}`;
   const expiresAt = new Date(Date.now() + stageLifetimeMs);
   const operation = await prisma.assetOperation.create({ data: {
     kind: AssetOperationKind.STAGED_UPLOAD,

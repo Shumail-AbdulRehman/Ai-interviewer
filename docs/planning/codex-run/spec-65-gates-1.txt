@@ -1,0 +1,63 @@
+=== GATE FAILED: e2e ===
+  ✓  31 e2e/teacher-create.spec.ts:111:1 › an empty assignment links to invite generation and pending approvals in Students (1.2s)
+  ✓  29 e2e/a11y.spec.ts:7:3 › setup has no serious or critical axe violations (1.8s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/report-1440-linux.png is re-generated, writing actual.
+  ✓  30 e2e/visual.spec.ts:9:5 › report visual baseline at 1440px (2.3s)
+  ✓  32 e2e/a11y.spec.ts:7:3 › live has no serious or critical axe violations (2.0s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/report-390-linux.png is re-generated, writing actual.
+  ✓  33 e2e/visual.spec.ts:9:5 › report visual baseline at 390px (1.9s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/my-interview-1440-linux.png is re-generated, writing actual.
+  ✓  34 e2e/visual.spec.ts:9:5 › my-interview visual baseline at 1440px (1.4s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/my-interview-390-linux.png is re-generated, writing actual.
+  ✓  35 e2e/visual.spec.ts:9:5 › my-interview visual baseline at 390px (1.0s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/live-1440-linux.png is re-generated, writing actual.
+  ✓  36 e2e/visual.spec.ts:9:5 › live visual baseline at 1440px (1.5s)
+/home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts-snapshots/live-390-linux.png is re-generated, writing actual.
+  ✓  37 e2e/visual.spec.ts:9:5 › live visual baseline at 390px (1.1s)
+  ✘  38 e2e/visual.spec.ts:18:1 › Viva page headings use the 26px title size (spec 36) (9.2s)
+
+
+  1) e2e/visual.spec.ts:18:1 › Viva page headings use the 26px title size (spec 36) ────────────────
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByRole('heading', { name: 'Assignments', level: 1 })
+    Expected: "26px"
+    Received: "46px"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveCSS" getByRole('heading', { name: 'Assignments', level: 1 }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: 'Assignments', level: 1 })
+        20 × locator resolved to <h1 tabindex="-1" class="ui-page-title">Assignments</h1>
+           - unexpected value "46px"
+
+
+      18 | test('Viva page headings use the 26px title size (spec 36)', async ({ page }) => {
+      19 |   await openScreen(page, 'home');
+    > 20 |   await expect(page.getByRole('heading', { name: 'Assignments', level: 1 })).toHaveCSS('font-size', '26px');
+         |                                                                              ^
+      21 | });
+      22 |
+        at /home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts:20:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e/visual.spec.ts:18:1 › Viva page headings use the 26px title size (spec 36) ─────────────────
+  1 skipped
+  36 passed (41.0s)
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/65-tokens-fonts-and-motion.md is not marked **Status:** Done

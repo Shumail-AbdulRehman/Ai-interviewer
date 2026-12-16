@@ -1,0 +1,24 @@
+:root{--e-out:cubic-bezier(.23,1,.32,1);--e-io:cubic-bezier(.77,0,.175,1);--d1:140ms;--d2:200ms;--d3:420ms}
+.btn,.in,.side nav a,.tabs button,.pop a,.jump a,tbody td{transition:background-color var(--d1) ease,border-color var(--d1) ease,color var(--d1) ease}
+.btn{transition:background-color var(--d1) ease,border-color var(--d1) ease,color var(--d1) ease,transform var(--d1) var(--e-out)}
+.btn:not(:disabled):active{transform:scale(.97)}
+.tick{transition:background-color var(--d2) var(--e-out),border-color var(--d2) var(--e-out)}
+.tick .i{transform:scale(.8);transition:opacity var(--d2) var(--e-out),transform var(--d2) var(--e-out)}.done .tick .i{transform:none}
+.menu[open] .pop{transform-origin:top right;transition:opacity var(--d2) var(--e-out),transform var(--d2) var(--e-out)}
+#cf:not([hidden]),#ok:not([hidden]){transition:opacity var(--d2) var(--e-out),transform var(--d2) var(--e-out)}
+@starting-style{.menu[open] .pop{opacity:0;transform:scale(.96)}#cf:not([hidden]),#ok:not([hidden]){opacity:0;transform:translateY(-6px)}}
+/* the floor passes from one speaker to the other */
+.floor{transition:transform var(--d3) var(--e-io),background-color 240ms ease}
+.half,.half .who span,.half .ans,.half .q{transition:color 240ms ease}
+.half .btn{transition:color 240ms ease,border-color 240ms ease,background-color var(--d1) ease,transform var(--d1) var(--e-out)}
+.who .talk i{animation:talk 900ms ease-in-out infinite alternate}.who .talk i:nth-child(2n){animation-duration:640ms;animation-delay:-200ms}.who .talk i:nth-child(3n){animation-duration:760ms;animation-delay:-420ms}
+.lvl i{animation:talk 800ms ease-in-out infinite alternate}.lvl i:nth-child(2n){animation-duration:560ms;animation-delay:-300ms}.lvl i:nth-child(3n){animation-duration:690ms;animation-delay:-120ms}
+@keyframes talk{from{transform:scaleY(.18)}to{transform:scaleY(var(--l,1))}}
+.dots i{animation:dot 1.2s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}
+@keyframes dot{0%,70%,100%{opacity:.25}35%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .floor{transition:background-color 240ms ease}.btn:not(:disabled):active{transform:none}.tick .i{transform:none;transition:opacity var(--d2)}
+  .who .talk i,.lvl i,.dots i{animation:none}
+  .menu[open] .pop,#cf:not([hidden]),#ok:not([hidden]){transition:opacity var(--d2)}
+  @starting-style{.menu[open] .pop,#cf:not([hidden]),#ok:not([hidden]){transform:none}}
+}

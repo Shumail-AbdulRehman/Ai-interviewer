@@ -1,0 +1,5 @@
+Spec 36’s completion checks pass. The production title renders at 26 px and weight 600. All 93 client unit tests passed, along with typecheck and build. Lint reported zero errors and 17 existing warnings. [Spec 36 log](/home/shumail/Ai-Interviewer/specs/36-viva-title-typography.md#log)
+
+The repository e2e gate still fails six pre-fix screenshots for Home, Class, and My interviews. With those six baselines refreshed and the heading regression enabled in an isolated copy, Playwright passed 36 checks with one existing skip. Spec 36’s file scope reserves those repository edits for spec 33.
+
+RESULT: BLOCKED six stale visual baselines require spec 33 changes

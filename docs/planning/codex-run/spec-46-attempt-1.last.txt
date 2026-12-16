@@ -1,0 +1,7 @@
+Implemented [spec 46](/home/shumail/Ai-Interviewer/specs/46-turn-intent-contract.md) and marked it Done. Legacy judge headers default to `answer`. The matcher recognizes short requests in English, Roman Urdu, Urdu script, and mixed speech, and leaves ambiguous turns for the judge.
+
+The socket contract defines repeat and think-time controls and a caption action field. Those actions use a separate enum to preserve the current judge’s allowed moves.
+
+All 123 focused tests and 410 server unit tests passed, along with server typecheck and build. Updated the spec log, progress tracker, and inventory.
+
+RESULT: DONE

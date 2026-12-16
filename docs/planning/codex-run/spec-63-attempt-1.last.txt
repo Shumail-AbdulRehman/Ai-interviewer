@@ -1,0 +1,7 @@
+Implemented the student window list and HTTP join for deadline grants, retakes, and legacy slots. The list sorts open windows by closing time and preserves the resume deadline for active attempts.
+
+All 44 focused tests and 517 server unit tests passed. Server typecheck and build passed.
+
+Spec 63 remains blocked. The WebSocket activation code rejects grants without a slot timestamp, so students receive a join ticket but cannot start a live interview. That code is outside the spec’s allowed files. The two affected acceptance items remain unchecked. [Spec 63 Log](/home/shumail/Ai-Interviewer/specs/63-student-window-and-join.md:45)
+
+RESULT: BLOCKED WebSocket activation requires a slot timestamp and is outside spec 63’s edit scope.

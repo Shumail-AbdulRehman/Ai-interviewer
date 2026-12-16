@@ -1,0 +1,7 @@
+Implemented [Spec 41](/home/shumail/Ai-Interviewer/specs/41-examiner-neutrality.md). Generated openers use the existing repair path when rejected. Live follow-ups send only checked text to the student display and speech. Older stored questions that fail the check use the prepared probe.
+
+Neutral setup clauses can still stream early. The wording check covers common grading and teaching phrases in English, Roman Urdu, and Urdu script. Implicit hints and unfamiliar phrasing can evade it.
+
+All 45 focused tests and all 307 server unit tests passed, along with server typecheck and build. Updated the spec, progress tracker, and inventory.
+
+RESULT: DONE

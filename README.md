@@ -1,30 +1,33 @@
 # AI Interviewer
 
-AI Interviewer is a classroom application for assignment based oral interviews. Teachers create classrooms, review join requests, publish assignments and review transcripts and evaluations. Students submit a private solution, then complete a voice interview when the teacher's access window is open.
-
-The application is in active development. Assignment interviews are controlled by `ASSIGNMENT_INTERVIEWS_ENABLED` and remain **off by default**. The old CV interview is controlled separately by `ENABLE_LEGACY_CV` and is also off by default. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for current verification and release limits.
+A classroom oral-assessment / viva application. Teachers approve classroom members, upload assignment PDFs, review AI-generated objectives, and publish interview deadlines. Students complete a voice interview without uploading a solution. A background evaluator scores each objective; backend code calculates the overall 0–100 score. Students see feedback; teachers see evidence and the transcript.
 
 ## Requirements
 
-- Node.js 22.12 or newer and npm
-- PostgreSQL compatible with the Prisma schema
-- Supabase project for user authentication
-- Cloudinary account for private assignment and solution files
-- OpenAI API key for the interview and evaluation providers
+- Node.js 22.12 or newer and npm.
+- PostgreSQL, Supabase authentication, private Cloudinary assignment storage.
+- OpenAI credentials for assessment planning, semantic interviewing, TTS and final evaluation; an ElevenLabs key for realtime assignment-interview STT.
 
-Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env` only if those files do not already exist. Preserve existing secret values. `DATABASE_URL` is used by the application, `DIRECT_URL` by migrations, and `QUEUE_DATABASE_URL` by the evaluation worker when configured. `TEST_DATABASE_URL` must point to an isolated disposable database; never use the application database as a test target.
+Preserve existing `.env` files. For a new environment, start from `server/.env.example` and `client/.env.example`. `DATABASE_URL` serves the app; Prisma migrations use `DIRECT_URL`; the worker can use `QUEUE_DATABASE_URL`. `TEST_DATABASE_URL` must be a disposable isolated database. Never use the application database for integration tests.
+
+`ASSIGNMENT_INTERVIEWS_ENABLED` controls new starts and remains false by default. `ENABLE_LEGACY_CV` separately controls the historical CV product and is false by default. Assignment interviews now require `ELEVENLABS_API_KEY` on the backend.
 
 ## Install and run
+
+Install dependencies and generate Prisma:
 
 ```bash
 cd server
 npm install
 npm run db:generate
-npm run db:deploy
-npm run dev
 ```
 
-In separate terminals:
+Apply migrations only after following the existing-database procedure below. Then run the API, worker and frontend in separate terminals:
+
+```bash
+cd server
+npm run dev
+```
 
 ```bash
 cd server
@@ -37,30 +40,35 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` and `/ws` to the local server. In deployment, serve the browser over HTTPS, proxy WebSocket upgrades to `/ws/interview`, and configure `CLIENT_ORIGINS` to the actual browser origins. The browser needs a secure context for microphone access. `VITE_API_URL` and `VITE_INTERVIEW_WS_URL` are optional explicit endpoints when the frontend is hosted separately.
+Vite serves `http://localhost:5173` and proxies `/api` and `/ws`. Production must use HTTPS for microphone access, proxy WebSocket upgrades to `/ws/interview`, and set `CLIENT_ORIGINS`. `VITE_API_URL` and `VITE_INTERVIEW_WS_URL` support separately hosted endpoints.
 
-### Existing database migrations
+## Existing database upgrade
 
-Six project migrations are currently present under `server/prisma/migrations/`:
+The viva upgrade and adaptive assessment migrations are:
 
-1. `20260924000000_role_onboarding`
-2. `20260924001000_assignment_review`
-3. `20260924002000_attempt_lifecycle`
-4. `20260924003000_live_attempt_constraints`
-5. `20260924004000_asset_operations`
-6. `20260924005000_canonical_assignment_blueprint`
+1. `20260925000000_viva_live_attempt_guard`
+2. `20260926000000_viva_assessment_plan`
+3. `20260926001000_archive_solution_system`
+4. `20260930000000_adaptive_assessment_plan`
 
-As of the latest read-only check on 2026-09-24, the first five are applied on the configured Supabase database and **the canonical blueprint migration is pending**. A different environment may have a different migration state. Rehearse the pending JSON conversion on an isolated clone or staging database, back up the intended database, and inspect status before deployment:
+The guard runs before the viva schema change on databases still awaiting the upgrade. The viva migrations archive old assignments and solution records/metadata, then remove obsolete active tables/fields. The adaptive migration adds planner and question metadata. Historical records are retained in `viva_archive."LegacyRecord"` (outside the active Prisma schema, with PUBLIC access revoked); remote files are not deleted. This is a breaking schema/application upgrade: do not run old API/worker code against the new schema.
+
+**Back up the intended database and rehearse on a staging clone.** Disable new starts, allow current interviews to finish, and cancel/expire remaining reservations through normal mechanisms. The migration guard rejects `CREATED`, `IN_PROGRESS` or `COMPLETING` attempts. Stop API and worker processes while applying the upgrade; do not bypass the guard by deleting attempts.
+
+If the two viva migrations were already applied before the guard migration was introduced, the guard is no longer a prerequisite for that completed upgrade. Verify both viva migrations are recorded as finished, then use `npx prisma migrate resolve --applied 20260925000000_viva_live_attempt_guard` if the guard blocks on an old reserved attempt. This records the guard without altering interview history; then deploy the adaptive migration normally.
 
 ```bash
 cd server
 npx prisma migrate status
-npm run db:repair-attempts:dry-run
 npm run db:deploy
+npm run db:generate
 npx prisma migrate status
+npm run build
 ```
 
-The live attempt constraints migration adds a partial unique index and can reject existing duplicate placeholder rows. If the dry run reports candidates, review them before using `npm run db:repair-attempts:apply` against the intended database, then rerun `npm run db:deploy`. The canonical blueprint migration converts eligible legacy assignment JSON. Inspect the resulting published assignments in staging before enabling new interviews. `db:deploy` uses the migration connection from `prisma.config.ts` and `DIRECT_URL`.
+Build/deploy the matching client and restart the API and worker. Review converted draft plans again. Incompatible old published plans need a new assignment; conversion does not invent missing educational content. Confirm staging auth, voice, results and retake flows before reopening starts.
+
+These migrations have been applied only to isolated local `viva_test` on `127.0.0.1:55438` during this refactor. All 16 migrations applied there and schema comparison reported no drift. **No remote database migration is claimed.** Check the actual intended environment's status before deployment.
 
 ## Checks
 
@@ -69,34 +77,37 @@ cd server
 npm run typecheck
 npm run build
 npm test
+npm run db:test:deploy
+npm run test:integration
+npx prisma validate
 ```
+
+The test migration/integration commands require an isolated `TEST_DATABASE_URL`; see the test harness guards.
 
 ```bash
 cd client
 npm run build
 npm run lint
 npm test
+npm run test:workflow
+npm run test:ui
+npm run test:a11y
 ```
 
-Unit and fake provider tests do not replace database backed HTTP/WebSocket tests. Before enabling assignment interviews, run the acceptance matrix in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) §13 against an isolated migrated database, test the private Cloudinary round trip, and verify the worker dispatches and completes an evaluation. Keep the assignment flag off when those checks are unavailable.
+Mocked providers and fixture browsers do not verify real Urdu/English recognition, pronunciation, microphone hardware or Cloudinary. See [implementation status](IMPLEMENTATION_STATUS.md) and [the implementation report](docs/VIVA_REFACTOR_REPORT.md).
 
-To diagnose slow assignment interview turns, set `INTERVIEW_TIMING_LOGS=true` on the server and restart it. Each turn logs durations for `transcription`, `question_generation`, and `speech_synthesis` without logging the student's words. The browser also waits for 1.5 seconds of silence before submitting an answer; the student can press **Finish answer** to submit immediately. The first question skips transcription but still needs generation and speech synthesis.
+## Timing
 
-## Deployment order
+The live interview is hands-free. The browser sends the microphone's PCM to the backend, which forwards it over one ElevenLabs realtime connection per interview. The server decides when an answer is over from new words and the provider's turn probability (`VIVA_WAIT_*`), and the student presses nothing. One streamed call to `VIVA_LIVE_MODEL` (default `gpt-6-luna`) judges the answer, writes the next question and updates what the student has shown; if it fails, a follow-up recorded when the assignment was published is asked instead. If realtime transcription drops, the server reconnects with the current answer's audio, then falls back to OpenAI batch transcription. `OPENAI_EVALUATION_MODEL` marks the finished interview. The backend keeps `ELEVENLABS_API_KEY` private and does not persist raw audio. Urdu is the primary transcription language, with English for code switching (`ELEVENLABS_STT_LANGUAGE`). The ElevenLabs account's concurrent-request limit also limits how many interviews can run at once, because each one holds a connection. The older OpenAI batch STT service also remains for legacy CV flows.
 
-1. Deploy migrations on a rehearsed database with the assignment flag off.
-2. Deploy the API and evaluation worker, then confirm database and queue readiness.
-3. Deploy the client and verify teacher and student paths with synthetic accounts.
-4. Enable assignment interviews in staging and run the full voice, recovery, evaluation and cross account checks.
-5. Enable actual user starts through the normal release process.
+Answers that the provider writes in Hindi script are shown to the student and the teacher in Roman Urdu, with common technical words in English (`server/src/viva/live/hindiEnglishWords.ts`). The original transcript is stored and used for marking.
 
-If a deployment must be rolled back, disable new starts while keeping status, resume and worker processing available for existing attempts. Do not drop additive tables or pending outbox rows.
+## Documentation
 
-## Project documents
-
-- [PROJECT_FLOW_AND_IMPLEMENTATION_AUDIT.md](PROJECT_FLOW_AND_IMPLEMENTATION_AUDIT.md): source-based explanation of rubric generation, interviews, audio, evaluation, and implementation gaps (2026-09-26).
-- [UI_REDESIGN_IMPLEMENTATION_PLAN.md](UI_REDESIGN_IMPLEMENTATION_PLAN.md): current UI redesign handoff for GPT-6 Sol, with task sequence and acceptance scenarios.
-- [PRODUCT.md](PRODUCT.md): product rules and decisions
-- [DESIGN.md](DESIGN.md): visual and interaction specification
-- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): contracts, tasks, acceptance matrix and rollout
-- [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md): current work and verification limits
+- [Product rules](PRODUCT.md)
+- [Implemented flow and source audit](PROJECT_FLOW_AND_IMPLEMENTATION_AUDIT.md)
+- [Current project context](PROJECT_CONTEXT.md)
+- [Visual and interaction design](DESIGN.md)
+- [Implementation and release checklist](IMPLEMENTATION_PLAN.md)
+- [Implementation report](docs/VIVA_REFACTOR_REPORT.md)
+- [Historical documents](docs/archive/)

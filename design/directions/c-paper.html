@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C · Paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2eee6; --paper-2:#ebe5da; --card:#fffcf6; --inset:#f7f2e9; --line:#e2dbcd; --line-2:#cfc6b4;
+  --ink:#1d1a15; --ink-2:#4a443a; --ink-3:#6c6557;
+  --forest:#1f4d3b; --forest-2:#2d6a52; --forest-tint:#e2ece5;
+  --ochre:#d39a2b; --ochre-tint:#f8ecd2;
+  --clay:#b9472a; --clay-tint:#f6e1d9;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 15px/1.55 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+/* top nav */
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:14px 40px;background:rgba(242,238,230,.92);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font:750 20px var(--display);letter-spacing:-.03em;text-decoration:none}
+.brand i{width:22px;height:22px;border-radius:50% 50% 50% 6px;background:var(--forest);position:relative}
+.brand i::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ochre)}
+.links{display:flex;gap:4px}
+.links a{text-decoration:none;padding:6px 12px;border-radius:99px;font-weight:600;color:var(--ink-2)}
+.links a[aria-current]{background:var(--ink);color:var(--card)}
+.links a:hover:not([aria-current]){background:var(--paper-2)}
+.course{margin-left:auto;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:10px}
+.course > span:first-child{border:1px solid var(--line-2);border-radius:99px;padding:5px 12px;background:var(--card)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--forest);color:var(--card);display:grid;place-items:center;font-weight:700;font-size:12px}
+/* page */
+.page{max-width:1160px;margin:0 auto;padding:40px 40px 80px}
+.crumb{font-weight:600;color:var(--ink-3);font-size:13.5px;text-decoration:none}
+.head{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end;margin-top:12px}
+h1{font:650 clamp(38px,4.6vw,56px)/1.02 var(--display);letter-spacing:-.045em;max-width:16ch}
+.sub{margin-top:14px;color:var(--ink-2);display:flex;gap:18px;flex-wrap:wrap}
+.sub a{color:var(--forest);font-weight:600;text-underline-offset:3px}
+.btn{font:inherit;font-weight:600;border-radius:99px;padding:10px 18px;border:1px solid var(--line-2);background:var(--card);cursor:pointer;color:var(--ink)}
+.btn-primary{background:var(--forest);border-color:var(--forest);color:var(--card)}
+.btn-primary:hover{background:var(--forest-2)}
+/* sentence summary */
+.lede{margin-top:34px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+.say{background:var(--ink);color:var(--card);border-radius:24px;padding:28px 30px;position:relative;overflow:hidden}
+.say small{font-weight:600;color:#d8d1c3;font-size:13px}
+.say p{font:500 26px/1.22 var(--display);letter-spacing:-.025em;margin-top:10px}
+.say p em{font-style:normal;color:var(--ochre)}
+.say .act{margin-top:20px;display:flex;gap:10px}
+.say .btn{background:var(--card);border-color:var(--card)}
+.say .btn.ghost{background:transparent;color:var(--card);border-color:#5c564c}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.num b{font:650 40px/1 var(--display);letter-spacing:-.04em}
+.num span{color:var(--ink-2);font-weight:600;font-size:13.5px}
+.num.clay b{color:var(--clay)}.num.forest b{color:var(--forest)}
+.num .mini{display:flex;gap:3px;margin-top:10px;height:28px;align-items:end}
+.num .mini i{flex:1;border-radius:3px 3px 0 0;background:var(--forest)}.num .mini i.l{background:var(--clay)}
+/* topics */
+h2{font:650 26px/1.15 var(--display);letter-spacing:-.03em}
+.sec{margin-top:56px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}
+.sec-head p{color:var(--ink-3);margin-top:4px}
+.legend{display:flex;gap:16px;font-size:13.5px;color:var(--ink-2);font-weight:600}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ok{background:var(--forest)}.part{background:var(--ochre)}.miss{background:var(--clay)}
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 24px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.topic:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(29,26,21,.35)}
+.pct{grid-row:span 3;font:650 46px/1 var(--display);letter-spacing:-.05em;color:var(--clay);min-width:2.3ch}
+.pct small{display:block;font:600 12px Figtree;color:var(--ink-3);letter-spacing:0;margin-top:6px;max-width:9ch;line-height:1.3}
+.topic.good .pct{color:var(--forest)}
+.topic h3{font:650 18px/1.25 var(--display);letter-spacing:-.02em}
+.topic .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;margin:8px 0 6px}
+.topic .bar i{display:block}
+.topic p{color:var(--ink-2);font-size:14px}
+.topic p b{color:var(--ink)}
+/* students */
+.filters{display:flex;gap:6px}
+.f{font:inherit;font-weight:600;font-size:13.5px;border:1px solid var(--line-2);background:var(--card);border-radius:99px;padding:6px 13px;cursor:pointer;color:var(--ink-2)}
+.f[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.st{display:grid;grid-template-columns:2fr 1.2fr 1.3fr 1fr 90px;align-items:center;gap:16px;padding:14px 22px;border-top:1px solid var(--line);text-decoration:none;transition:background .2s}
+.st:first-child{border-top:0}.st:hover{background:var(--inset)}
+.st.h{font-size:12.5px;font-weight:700;color:var(--ink-3);padding-top:12px;padding-bottom:12px;background:var(--inset)}
+.who{display:flex;gap:12px;align-items:center}.who b{display:block;font-weight:700}.who small{color:var(--ink-3);font-size:13px}
+.who .av{background:var(--paper-2);color:var(--ink-2)}
+.slot{color:var(--ink-2);font-size:14px}
+.tag{font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;background:var(--paper-2);color:var(--ink-2);justify-self:start}
+.tag.live{background:var(--forest-tint);color:var(--forest)}.tag.flag{background:var(--ochre-tint);color:#7a520c}.tag.miss{background:var(--clay-tint);color:#8f321b}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%}.dots .na{box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.score{font:650 22px var(--display);letter-spacing:-.03em;text-align:right}.score small{font:600 12px Figtree;color:var(--ink-3)}
+.score.low{color:var(--clay)}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="index.html"><i></i>viva</a>
+  <nav class="links" aria-label="Main"><a href="#" aria-current="page">Assignments</a><a href="#">Students</a><a href="#">Schedule</a></nav>
+  <div class="course"><span>CS-212 Data Structures ⌄</span><span class="av">AS</span></div>
+</header>
+
+<main class="page">
+  <a class="crumb" href="#">← All assignments</a>
+  <div class="head">
+    <div>
+      <h1>Hash tables and collision resolution</h1>
+      <div class="sub"><span>Interviews 15 – 17 Dec</span><span>42 students</span><a href="#">5 topics from A3_hash_tables.pdf</a></div>
+    </div>
+    <div style="display:flex;gap:10px"><button class="btn">Export marks</button></div>
+  </div>
+
+  <section class="lede">
+    <div class="say">
+      <small>Where the class stands · 31 of 42 interviewed</small>
+      <p>Most of the class gets hashing. <em>Deletion with tombstones</em> is the gap: 18 students think removing a key just empties the slot.</p>
+      <div class="act"><button class="btn">Review 3 flagged marks</button><button class="btn ghost">See the 7 below 5</button></div>
+    </div>
+    <div class="nums">
+      <div class="num forest"><span>Median score</span><b>6.5</b></div>
+      <div class="num clay"><span>Below 5</span><b>7</b></div>
+      <div class="num"><span>Interviewing now</span><b>2</b></div>
+      <div class="num"><span>Scores</span><div class="mini"><i class="l" style="height:6%"></i><i class="l" style="height:14%"></i><i class="l" style="height:29%"></i><i class="l" style="height:57%"></i><i style="height:71%"></i><i style="height:100%"></i><i style="height:86%"></i><i style="height:57%"></i><i style="height:29%"></i></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>What to re-teach</h2><p>Each topic, weakest first, with the mistake made most often.</p></div>
+      <div class="legend"><span><i class="ok"></i>Understood</span><span><i class="part"></i>Partly</span><span><i class="miss"></i>Not yet</span></div></div>
+    <div class="topics">
+      <article class="topic"><div class="pct">58%<small>didn't get it</small></div><h3>Deletion with tombstones</h3>
+        <div class="bar"><i class="ok" style="flex:9"></i><i class="part" style="flex:4"></i><i class="miss" style="flex:18"></i></div>
+        <p><b>18 students</b> think deleting means emptying the slot, and miss that later searches then stop early.</p></article>
+      <article class="topic"><div class="pct">42%<small>didn't get it</small></div><h3>Primary clustering</h3>
+        <div class="bar"><i class="ok" style="flex:11"></i><i class="part" style="flex:7"></i><i class="miss" style="flex:13"></i></div>
+        <p><b>13 students</b> say clusters only form when the table is nearly full.</p></article>
+      <article class="topic"><div class="pct">23%<small>didn't get it</small></div><h3>Load factor and resizing</h3>
+        <div class="bar"><i class="ok" style="flex:15"></i><i class="part" style="flex:9"></i><i class="miss" style="flex:7"></i></div>
+        <p><b>9 students</b> think keys keep their old index after resizing.</p></article>
+      <article class="topic good"><div class="pct">71%<small>understood</small></div><h3>Chaining vs open addressing</h3>
+        <div class="bar"><i class="ok" style="flex:22"></i><i class="part" style="flex:5"></i><i class="miss" style="flex:4"></i></div>
+        <p>Mostly understood. A few mixed up which one needs extra memory.</p></article>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>Students</h2></div>
+      <div class="filters"><button class="f" aria-pressed="true">All 42</button><button class="f" aria-pressed="false">Marked 31</button><button class="f" aria-pressed="false">To check 3</button><button class="f" aria-pressed="false">Missed 2</button></div></div>
+    <div class="list">
+      <div class="st h"><span>Student</span><span>Slot</span><span>Status</span><span>Topics</span><span style="text-align:right">Score</span></div>
+      <a class="st" href="#"><span class="who"><span class="av">BA</span><span><b>Bilal Ahmed</b><small>BSCS-22-030</small></span></span><span class="slot">Mon 15 Dec, 1:00 pm</span><span class="tag">Marked</span><span class="dots"><i class="miss"></i><i class="part"></i><i class="miss"></i><i class="miss"></i><i class="part"></i></span><span class="score low">3.0<small> /10</small></span></a>
+      <a class="st" href="#"><span class="who"><span class="av">HR</span><span><b>Hamza Raza</b><small>BSCS-22-041</small></span></span><span class="slot">Mon 15 Dec, 10:20 am</span><span class="tag flag">Worth a look</span><span class="dots"><i class="miss"></i><i class="miss"></i><i class="part"></i><i class="ok"></i><i class="ok"></i></span><span class="score low">4.5<small> /10</small></span></a>
+      <a class="st" href="#"><span class="who"><span class="av">FN</span><span><b>Fatima Noor</b><small>BSCS-22-017</small></span></span><span class="slot">Mon 15 Dec, 9:00 am</span><span class="tag">Marked</span><span class="dots"><i class="part"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i></span><span class="score">8.5<small> /10</small></span></a>
+      <a class="st" href="#"><span class="who"><span class="av">ZA</span><span><b>Zainab Ahmed</b><small>BSCS-22-009</small></span></span><span class="slot">Tue 16 Dec, 1:10 pm</span><span class="tag live">Interviewing now</span><span class="dots"><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i></span><span class="score" style="font-size:15px;color:var(--ink-3)">—</span></a>
+      <a class="st" href="#"><span class="who"><span class="av">SI</span><span><b>Sana Iqbal</b><small>BSCS-22-055</small></span></span><span class="slot">Mon 15 Dec, 12:00 pm</span><span class="tag miss">Missed slot</span><span class="dots"><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i><i class="na"></i></span><span style="text-align:right"><span class="btn" style="padding:5px 12px;font-size:13px">New slot</span></span></a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

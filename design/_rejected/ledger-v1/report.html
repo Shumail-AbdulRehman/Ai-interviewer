@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Raza — Assignment 3 — Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="index.html">Viva <span>/ CS-212</span></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="results.html" aria-current="page">Assignments</a>
+    <a href="#">Students</a>
+  </nav>
+  <div class="who">Dr. Ayesha Siddiqui <span class="avatar" aria-hidden="true">AS</span></div>
+</header>
+
+<main class="page">
+  <p class="crumbs"><a href="results.html">Assignment 3</a> / Hamza Raza</p>
+  <div class="page-head">
+    <div>
+      <h1>Hamza Raza</h1>
+      <p class="lede">BSCS-22-041 · interviewed 15 Dec at 10:20 · 8 min 40 s</p>
+    </div>
+    <div style="display:flex; gap: var(--space-2)">
+      <a class="btn btn-quiet" href="#">Previous</a>
+      <a class="btn btn-secondary" href="#">Next student</a>
+    </div>
+  </div>
+
+  <div class="report-grid section">
+    <aside class="aside">
+      <div class="panel">
+        <div class="label">Score</div>
+        <div class="score-big" style="margin-top: var(--space-2)">4.5<small> / 10</small></div>
+        <p class="small muted" style="margin: var(--space-3) 0 var(--space-4)">2 of 5 concepts understood. Strongest on hashing basics, weakest on deletion.</p>
+        <button class="btn btn-secondary" type="button" style="width:100%">Change score</button>
+      </div>
+      <div class="panel">
+        <dl class="dl">
+          <dt>Understood</dt><dd>2 concepts</dd>
+          <dt>Partly</dt><dd>1 concept</dd>
+          <dt>Not understood</dt><dd>2 concepts</dd>
+          <dt>Questions</dt><dd>11</dd>
+          <dt>Language</dt><dd>Urdu and English</dd>
+        </dl>
+      </div>
+      <nav class="small" aria-label="On this page" style="display:grid; gap: var(--space-2)">
+        <a href="#concepts">Concepts</a>
+        <a href="#transcript">Full transcript</a>
+      </nav>
+    </aside>
+
+    <div>
+      <section id="concepts" aria-labelledby="c-h">
+        <h2 class="h2" id="c-h" style="margin-bottom: var(--space-2)">Concepts</h2>
+        <p class="small muted" style="margin:0 0 var(--space-4)">Ordered from weakest. Quotes are the student's own words.</p>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Deletion with tombstones</h3><span class="verdict miss">Not understood</span></div>
+          <p class="why">Believes a deleted slot can simply be emptied. Did not see that this breaks later searches in open addressing, even after a hint.</p>
+          <div class="exchange wrong">
+            <div class="q">Asked: Linear probing table se ek key delete karni ho to aap kya karenge?</div>
+            <div class="a">"Us slot ko <mark>null kar denge, phir woh jagah dobara use ho sakti hai</mark>."</div>
+            <div class="note">Emptying the slot stops a probe sequence early, so keys inserted after it can no longer be found.</div>
+          </div>
+          <div class="exchange wrong">
+            <div class="q">Asked: Agar delete ke baad ek aur key search karein jo usi cluster mein thi?</div>
+            <div class="a">"Woh mil jayegi kyun ke <mark>hash same hai</mark>."</div>
+            <div class="note">The same hash is not enough; the search stops at the first empty slot.</div>
+          </div>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Primary clustering in linear probing</h3><span class="verdict miss">Not understood</span></div>
+          <p class="why">Could describe linear probing but could not explain why long runs form or why they slow inserts.</p>
+          <div class="exchange wrong">
+            <div class="q">Asked: Linear probing mein clusters kyun bante hain?</div>
+            <div class="a">"Jab <mark>table full hoti hai tab</mark> clusters bante hain."</div>
+            <div class="note">Clusters form well before the table is full; any key hashing into a run extends it.</div>
+          </div>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Load factor and resizing</h3><span class="verdict partial">Partly</span></div>
+          <p class="why">Knew to resize at a threshold, but said keys can be copied to the same indexes.</p>
+          <div class="exchange wrong">
+            <div class="q">Asked: Resize ke baad purani keys ka kya hota hai?</div>
+            <div class="a">"Nayi array mein <mark>same index pe copy</mark> ho jati hain."</div>
+            <div class="note">Every key must be rehashed because the index depends on the table size.</div>
+          </div>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Hash functions</h3><span class="verdict ok">Understood</span></div>
+          <p class="why">Explained uniform distribution and why modulo a prime spreads keys better, with a correct example.</p>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Chaining vs open addressing</h3><span class="verdict ok">Understood</span></div>
+          <p class="why">Compared memory use and behaviour at high load correctly.</p>
+        </article>
+      </section>
+
+      <section id="transcript" class="section" aria-labelledby="t-h">
+        <h2 class="h2" id="t-h" style="margin-bottom: var(--space-4)">Full transcript</h2>
+        <div class="transcript">
+          <div class="turn"><span class="who">Examiner</span><span class="text">Hash function ka main kaam kya hota hai, apne alfaaz mein bataiye?</span></div>
+          <div class="turn student"><span class="who">Hamza</span><span class="text">Hash function key ko ek index mein convert karta hai, aur ideally keys evenly spread honi chahiye taake collisions kam hon.</span></div>
+          <div class="turn"><span class="who">Examiner</span><span class="text">Aur table ka size prime kyun rakhte hain?</span></div>
+          <div class="turn student"><span class="who">Hamza</span><span class="text urdu">اگر سائز prime ہو تو modulo کے بعد پیٹرن کم بنتے ہیں</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

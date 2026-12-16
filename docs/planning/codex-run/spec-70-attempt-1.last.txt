@@ -1,0 +1,7 @@
+Implemented spec 70 and marked it Done. Class Results now shows what to re-teach, supports roster search and CSV export, and lets teachers give bulk retakes with a deadline and optional note. Feedback names granted and skipped students and explains each skip. The Home retake link opens with **Not taken** selected.
+
+All 12 focused tests and 148 client unit tests passed. Typecheck, lint, and build passed. Lint reported zero errors and 17 existing warnings. Playwright passed 41 checks with one existing skip. Both Class Results screenshots were refreshed in a temporary copy, where all 11 visual checks passed.
+
+[Spec 70 log](/home/shumail/Ai-Interviewer/specs/70-class-results-and-retakes.md:48)
+
+RESULT: DONE

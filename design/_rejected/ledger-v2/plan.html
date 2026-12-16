@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions — Assignment 3 — Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="index.html">Viva <span>/ CS-212</span></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="results.html" aria-current="page">Assignments</a>
+    <a href="#">Students</a>
+  </nav>
+  <div class="who">Dr. Ayesha Siddiqui <span class="avatar" aria-hidden="true">AS</span></div>
+</header>
+
+<main class="page">
+  <p class="crumbs"><a href="results.html">Assignment 3</a> / Questions</p>
+  <div class="page-head">
+    <div>
+      <h1>What students will be asked</h1>
+      <p class="lede">Prepared from A3_hash_tables.pdf. Each student gets a different mix, chosen from these, depending on their answers. Nothing here needs your input.</p>
+    </div>
+    <button class="btn btn-secondary" type="button">Edit questions</button>
+  </div>
+
+  <section class="plan-objective section" style="padding-top: var(--space-5)">
+    <h2 class="h2">Design a hash table that stays fast</h2>
+    <p class="why" style="margin-top: var(--space-2)">The student can explain how keys map to slots and how the table keeps operations close to constant time.</p>
+    <div class="plan-concepts">
+      <div class="plan-concept">
+        <h3>Hash functions <span class="priority">core</span></h3>
+        <ol>
+          <li>Hash function ka main kaam kya hota hai, apne alfaaz mein bataiye?</li>
+          <li>Table ka size prime kyun rakhte hain?</li>
+          <li>Ek buri hash function ka asar kya hoga?</li>
+        </ol>
+      </div>
+      <div class="plan-concept">
+        <h3>Load factor and resizing <span class="priority">core</span></h3>
+        <ol>
+          <li>Load factor kya hai aur kab resize karna chahiye?</li>
+          <li>Resize ke baad purani keys ka kya hota hai?</li>
+          <li>Resize ka cost average mein kaise nikalta hai?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="plan-objective">
+    <h2 class="h2">Resolve collisions correctly</h2>
+    <p class="why" style="margin-top: var(--space-2)">The student can compare strategies and handle their edge cases, including deletion.</p>
+    <div class="plan-concepts">
+      <div class="plan-concept">
+        <h3>Chaining vs open addressing <span class="priority">core</span></h3>
+        <ol>
+          <li>Chaining aur open addressing mein farq kya hai?</li>
+          <li>High load pe kaunsa behtar hai aur kyun?</li>
+        </ol>
+      </div>
+      <div class="plan-concept">
+        <h3>Primary clustering <span class="priority">if time allows</span></h3>
+        <ol>
+          <li>Linear probing mein clusters kyun bante hain?</li>
+          <li>Quadratic probing is masle ko kaise kam karti hai?</li>
+        </ol>
+      </div>
+      <div class="plan-concept">
+        <h3>Deletion with tombstones <span class="priority">core</span></h3>
+        <ol>
+          <li>Linear probing table se ek key delete karni ho to aap kya karenge?</li>
+          <li>Agar slot khali kar dein to search pe kya asar hoga?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Fixed `BUILD_GUIDE`. Both baseline responses passed Zod and PDF citation checks, but the neutral-question validator rejected their opening questions. The updated prompt gives examples in Roman Urdu and Urdu script and repeats the rule during repair.
+
+The read-only rerun produced a valid three-topic guide from the same one-page DevOps PDF in one OpenAI call. The worker now logs safe validation paths and messages and stores a short reason in `prepareError.reason` when preparation fails.
+
+Server typecheck, all 310 tests, and the build passed. The temporary script was removed. [Run summary](/home/shumail/Ai-Interviewer/docs/planning/codex-run/guide-fix.md)
+
+RESULT: DONE

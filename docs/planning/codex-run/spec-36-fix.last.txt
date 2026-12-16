@@ -1,0 +1,5 @@
+Stopped at the 1440 px Home comparison. Two pixels outside the page title, at (23, 132) and (23, 133), differed from the stored baseline by one RGB level per affected channel. Both differences persisted after restoring the old title size and weight.
+
+I recorded the blocker in the [spec 36 log](/home/shumail/Ai-Interviewer/specs/36-viva-title-typography.md). The baseline refresh, heading regression, progress update, and final client checks are pending.
+
+RESULT: BLOCKED Two non-title pixels differ in the 1440 px Home baseline.

@@ -1,0 +1,7 @@
+Spec 64 is blocked by six outdated Playwright baselines. The Home, Class, and My Interview screenshots at 1440px and 390px still expect scheduled slots. The current server contract uses deadlines and removes the old slot action. Updating those baselines is outside spec 64’s scope and belongs to spec 76.
+
+Both focused tests and all 115 client unit tests passed. Typecheck and build passed, and lint reported zero errors and 17 existing warnings. Playwright reported 31 passed, six failed, and one skipped.
+
+I recorded the blocker in the spec and progress log and updated the fixture inventory.
+
+RESULT: BLOCKED six slot-era screenshot baselines outside spec 64 scope

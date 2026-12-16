@@ -1,0 +1,14 @@
+All eight requested commands exited successfully. The [verification report](/home/shumail/Ai-Interviewer/docs/planning/tts-check/REPORT.md) includes the test counts, MP3 sizes and durations, and the ElevenLabs error.
+
+| Suite | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| Server unit | 308 | 0 | 0 |
+| Client unit | 99 | 0 | 0 |
+| Playwright | 36 | 0 | 1 |
+| Server database integration | 0 | 0 | 2 |
+
+Playwright skipped one test marked `fixme`. The separate database integration suite skipped both tests because `TEST_DATABASE_URL` was unset. Client lint reported 17 warnings.
+
+ElevenLabs returned HTTP 401 because the key lacks `voices_read`. I used the documented public voice **George** (`JBFqnCBsd6RMkjVDRZzb`) as a fallback. The project provider produced four valid MP3s, and the stream delivered its first audio chunk in **928.2 ms**. The audio check verified file integrity. Urdu pronunciation was unassessed. [ElevenLabs quickstart](https://elevenlabs.io/docs/eleven-api/quickstart/)
+
+RESULT: BLOCKED ElevenLabs account voice listing requires `voices_read`.

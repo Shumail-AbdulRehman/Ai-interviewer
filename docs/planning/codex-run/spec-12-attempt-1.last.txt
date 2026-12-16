@@ -1,0 +1,7 @@
+Implemented Spec 12 and marked it Done. The marking service evaluates the frozen guide and transcript, verifies quotes with one repair pass, computes the score on the server, and prevents stale jobs from overwriting newer evaluations.
+
+All 16 focused tests and all 225 server unit tests passed. Server typecheck and build passed.
+
+The version 4 contract stores `unverified_quote` on the evaluation. Optional Roman-Urdu display rewriting was skipped. The spec log records both decisions. [Spec 12 log](/home/shumail/Ai-Interviewer/specs/12-marking-service.md:63)
+
+RESULT: DONE

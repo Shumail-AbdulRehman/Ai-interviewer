@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New assignment · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="mark">V</span>Viva</a>
+    <button class="course" type="button"><span><small>Course</small>CS-212 Data Structures</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z"/></svg>Assignments<span class="badge red">3</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.7-3.2 3.1-5 6-5s5.3 1.8 6 5M16 5a3.5 3.5 0 0 1 0 7M18.5 14.6c1.4.8 2.2 2.4 2.5 4.9"/></svg>Students</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-label">Assignments</div>
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A3 · Hash tables</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A4 · Heaps</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A2 · Linked lists</a>
+    </nav>
+    <div class="me"><span class="avatar">AS</span><span>Dr. Ayesha Siddiqui<small>Professor</small></span></div>
+  </aside>
+  <main class="main">
+
+<div class="page">
+  <div class="crumbs"><a href="home.html">Assignments</a><span>/</span><span>New</span></div>
+  <div class="head"><div><h1>New assignment</h1><div class="sub">Upload it and choose when interviews happen. Viva does the rest.</div></div></div>
+  <div class="form-grid">
+    <form class="card form" onsubmit="return false">
+      <div class="field"><label for="t">Title</label><input class="input" id="t" value="A3 · Hash tables and collision resolution"></div>
+      <div class="field">
+        <span class="label">Assignment PDF</span>
+        <div class="file"><span class="file-ico">PDF</span><div class="grow"><b style="font-weight:600">A3_hash_tables.pdf</b><div class="xs faint">6 pages · text readable</div></div><button class="btn btn-ghost btn-sm" type="button">Replace</button></div>
+        <span class="hint">The topics students are tested on come from this file.</span>
+      </div>
+      <div class="two">
+        <div class="field"><label for="d1">Interviews from</label><input class="input" id="d1" type="date" value="2026-12-15"></div>
+        <div class="field"><label for="d2">to</label><input class="input" id="d2" type="date" value="2026-12-17"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="h1">Daily hours</label><div class="row"><input class="input" id="h1" type="time" value="09:00"><span class="faint">to</span><input class="input" aria-label="Daily hours end" type="time" value="16:00"></div></div>
+        <div class="field"><span class="label">Students</span><div class="row" style="height:38px">All 42 students in CS-212 <a class="small" href="#">Change</a></div></div>
+      </div>
+      <div class="estimate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>42 interviews of 5 to 10 minutes fit in about <b>8 hours</b>. You've given 21, so slots will be spread out.</span></div>
+      <div class="row"><button class="btn btn-primary btn-lg" type="submit">Create and schedule</button><a class="btn btn-ghost btn-lg" href="home.html">Cancel</a></div>
+    </form>
+    <aside>
+      <h2 style="margin-bottom: var(--s4)">After you create it</h2>
+      <ol class="steps">
+        <li><div><b>Topics are found in the PDF</b><p>About a minute. You can see exactly what will be tested.</p></div></li>
+        <li><div><b>Each student gets a slot</b><p>Spread across the days and hours you chose.</p></div></li>
+        <li><div><b>A spoken interview, 5 to 10 minutes</b><p>The examiner asks follow-ups until it's clear whether the student understands each topic.</p></div></li>
+        <li><div><b>You get a mark out of 10</b><p>With every wrong answer, quoted, and why it's wrong.</p></div></li>
+      </ol>
+    </aside>
+  </div>
+</div>
+  </main>
+</div>
+</body>
+</html>

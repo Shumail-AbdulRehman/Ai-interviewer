@@ -1,0 +1,5 @@
+Spec 36 is Done. Refreshed all six authorized Home, Class, and My interviews baselines and enabled the 26 px heading regression. The spec log records the two accepted Home pixels and 17 one-level anti-aliasing differences at the bottom corners of mobile My interviews. [Spec 36](/home/shumail/Ai-Interviewer/specs/36-viva-title-typography.md:98) · [Progress tracker](/home/shumail/Ai-Interviewer/specs/PROGRESS.md:45)
+
+All five commands passed from `client/`. Lint reported 17 existing warnings, all 93 unit tests passed, and Playwright passed 36 checks with one existing spec 35 skip.
+
+RESULT: DONE

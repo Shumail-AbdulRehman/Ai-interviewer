@@ -1,0 +1,5 @@
+Fixed the teacher Home assignment table’s spacing at the sidebar breakpoint. All 10 focused tests and 131 client unit tests passed. Typecheck, lint, and build passed, with 17 existing lint warnings. Direct axe checks found zero serious or critical violations at 390px and 1440px.
+
+Spec 68 remains blocked. Playwright passed 32 checks, skipped one, and reproduced five failures on outdated Home heading assertions. The retake link sends `filter=not_taken`, but Class Results still selects All. The browser checks and class filter are outside spec 68’s file scope. I recorded both blockers in the [spec log](/home/shumail/Ai-Interviewer/specs/68-teacher-home-round4.md:80) and updated [PROGRESS.md](/home/shumail/Ai-Interviewer/specs/PROGRESS.md:77).
+
+RESULT: BLOCKED Class Results ignores the retake filter and five browser checks require updates outside spec 68’s scope.

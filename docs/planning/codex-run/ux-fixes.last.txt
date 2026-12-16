@@ -1,0 +1,9 @@
+Fixed all three Viva bugs. Late joiners now get available slots in open assignments. I ran the live backfill once and verified that the approved student sees an upcoming interview for `cmxj6lnpp0003d2hlbcjtww6u` on **12 December at 22:48 PKT**.
+
+Teachers can generate and copy invite links and approve requests from **Students**. Zero-student assignment pages link there. Preparation now shows automatic retry status and a safe reason when available. Terminal failures offer manual retry. The live queue uses a 480-second expiry and a 60-second heartbeat.
+
+Server and client typechecks and builds passed. Unit tests passed **319 server** and **102 client**. Client lint reported **0 errors** and 17 existing warnings. Playwright passed **37 tests** with one existing skip. All visual baselines matched.
+
+[Run summary](/home/shumail/Ai-Interviewer/docs/planning/codex-run/ux-fixes.md)
+
+RESULT: DONE

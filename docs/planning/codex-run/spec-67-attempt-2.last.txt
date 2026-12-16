@@ -1,0 +1,7 @@
+The desktop sidebar now uses **Create assignment**, while Home uses **New assignment**. Both links open the form for the selected course. The deadline-error browser test passed with its original assertions.
+
+All 128 client unit tests, typecheck, lint, and build passed. Playwright passed 37 checks with one existing skip. All 11 visual checks passed against snapshots refreshed in a temporary copy.
+
+Spec 67 is marked Done. The spec log, progress tracker, and inventory are updated.
+
+RESULT: DONE

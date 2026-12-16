@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions, Assignment 3 · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="brand-mark">V</span><span class="brand-name">viva</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overview</a>
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Assignments<span class="count">4</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Students<span class="count">42</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-title">CS-212 Data Structures</div>
+      <a href="results.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Assignment 3</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Assignment 2</a>
+    </nav>
+    <div class="sidebar-foot"><span class="avatar">AS</span><span class="who-text">Dr. Ayesha Siddiqui<br><span class="faint small">Professor</span></span></div>
+  </aside>
+  <div class="main">
+
+<main class="page">
+  <div class="crumbs"><a href="results.html">Assignment 3</a><span>/</span><span>Questions</span></div>
+  <div class="page-head">
+    <div><h1>What students will be asked</h1><p class="lede">Prepared from A3_hash_tables.pdf. Each student gets a different mix depending on their answers. Nothing here needs your input.</p></div>
+    <button class="btn btn-secondary" type="button">Edit questions</button>
+  </div>
+  <section class="objective">
+    <div class="objective-head"><span class="n">01</span><h2 class="h2">Design a hash table that stays fast</h2></div>
+    <div class="concept-grid">
+      <div class="concept-card"><div style="display:flex; justify-content:space-between; gap: var(--space-3); align-items:center"><h3>Hash functions</h3><span class="pill live">Core</span></div><ol><li>Hash function ka main kaam kya hota hai?</li><li>Table ka size prime kyun rakhte hain?</li><li>Ek buri hash function ka asar kya hoga?</li></ol></div>
+      <div class="concept-card"><div style="display:flex; justify-content:space-between; gap: var(--space-3); align-items:center"><h3>Load factor and resizing</h3><span class="pill live">Core</span></div><ol><li>Load factor kya hai aur kab resize karna chahiye?</li><li>Resize ke baad purani keys ka kya hota hai?</li><li>Resize ka average cost kaise nikalta hai?</li></ol></div>
+    </div>
+  </section>
+  <section class="objective">
+    <div class="objective-head"><span class="n">02</span><h2 class="h2">Resolve collisions correctly</h2></div>
+    <div class="concept-grid">
+      <div class="concept-card"><div style="display:flex; justify-content:space-between; gap: var(--space-3); align-items:center"><h3>Chaining vs open addressing</h3><span class="pill live">Core</span></div><ol><li>Dono mein farq kya hai?</li><li>High load pe kaunsa behtar hai aur kyun?</li></ol></div>
+      <div class="concept-card"><div style="display:flex; justify-content:space-between; gap: var(--space-3); align-items:center"><h3>Deletion with tombstones</h3><span class="pill live">Core</span></div><ol><li>Linear probing table se key delete kaise karenge?</li><li>Slot khali kar dein to search pe kya asar hoga?</li></ol></div>
+      <div class="concept-card"><div style="display:flex; justify-content:space-between; gap: var(--space-3); align-items:center"><h3>Primary clustering</h3><span class="pill idle">If time allows</span></div><ol><li>Linear probing mein clusters kyun bante hain?</li><li>Quadratic probing is masle ko kaise kam karti hai?</li></ol></div>
+    </div>
+  </section>
+</main>
+  </div>
+</div>
+</body>
+</html>

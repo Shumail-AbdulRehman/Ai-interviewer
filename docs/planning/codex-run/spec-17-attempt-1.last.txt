@@ -1,0 +1,7 @@
+Implemented spec 17. Students can list their current Viva slots across classrooms without seeing scores. The join endpoint enforces the slot window, limits requests to 10 per minute, and returns a one-use START or RESUME ticket. Spec 23 owns mounting the router.
+
+The shared reservation service cannot target a grant ID. Join returns `SLOT_CHANGED` when it detects a competing grant and withholds the ticket if the active grant changes during issuance. A reservation already committed during that race may remain.
+
+All 12 focused tests and 272 server unit tests passed. Server typecheck and build passed. The spec, progress tracker, and inventory are updated. [Spec and verification log](/home/shumail/Ai-Interviewer/specs/17-student-slot-api.md:54)
+
+RESULT: DONE

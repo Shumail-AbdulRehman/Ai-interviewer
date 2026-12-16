@@ -1,0 +1,7 @@
+Implemented Spec 50’s pure interview policy. It handles all eight intents, counts only answers toward the question cap, mirrors the student’s detected language, and issues one notice within 60 seconds of the hard deadline. An “I don’t know” turn selects a prepared easier question or moves on with reassurance, even if the judge proposes a generated probe. [Policy](/home/shumail/Ai-Interviewer/server/src/viva/live/policy.ts:304)
+
+The caller supplies language detection and process-question classification. Spec 53 owns the session and audio wiring, so the current session still uses its existing fallback.
+
+All 44 focused tests and 444 server unit tests passed. Server typecheck and build passed. Updated the spec checklist, progress log, and inventory. [Spec 50](/home/shumail/Ai-Interviewer/specs/50-intent-aware-policy.md:37)
+
+RESULT: DONE

@@ -1,0 +1,5 @@
+Implemented script-aware guide generation and validation for Urdu and English openers and easier questions. Older snapshots still load. The server suite passed 424 tests with one cache TODO. Typecheck and build passed. The real-PDF review was deferred because it requires an OpenAI API key.
+
+Spec 49 is marked Blocked. The audio store currently caches only the original openers, and the spec’s editable-file list excludes that store. The [spec log](/home/shumail/Ai-Interviewer/specs/49-easier-questions-and-openers.md#log) records the failing cache test and the remaining change.
+
+RESULT: BLOCKED preparedAudio.ts is outside the spec’s allowed files

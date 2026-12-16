@@ -1,0 +1,1036 @@
+{
+ "guide": {
+  "topics": [
+   {
+    "id": "deletion",
+    "name": "Deleting from a linear probing table",
+    "kind": "core",
+    "source": {
+     "section": "Section 1",
+     "page": 1
+    },
+    "understandingPoints": [
+     {
+      "id": "d-search",
+      "text": "Emptying the slot makes a later search stop before it reaches keys stored further along",
+      "followUp": "Agar slot khali kar dein to baad ki search ka kya hota hai?",
+      "followUpEnglish": "What happens to a later search if you simply clear the slot?"
+     },
+     {
+      "id": "d-marker",
+      "text": "A tombstone marker tells search to continue and lets insert reuse the slot",
+      "followUp": "Delete ke baad us slot mein kya hona chahiye?",
+      "followUpEnglish": "What should the slot hold after the delete?"
+     }
+    ],
+    "reasoningChecks": [
+     "Trace a search after a delete."
+    ],
+    "wrongBeliefs": [
+     {
+      "id": "d-wrong",
+      "text": "Emptying the slot is always safe",
+      "wouldPredict": "Every other key is still found."
+     }
+    ],
+    "probeIdeas": [
+     {
+      "kind": "predict_outcome",
+      "text": "Predict a search for a key stored past the deleted one."
+     }
+    ],
+    "modelExplanation": "Clearing the slot breaks the probe sequence, so a tombstone is left instead.",
+    "openingQuestion": "Linear probing table se ek key delete karni hai. Aap kaise karenge?",
+    "easierQuestion": "Key hatane ke liye aap sab se pehle kya karte hain?",
+    "openerEnglish": "How would you delete a key from a linear probing table?",
+    "easierQuestionEnglish": "What do you do first when you want to remove a key?"
+   },
+   {
+    "id": "resizing",
+    "name": "Load factor and resizing",
+    "kind": "core",
+    "source": {
+     "section": "Section 2",
+     "page": 2
+    },
+    "understandingPoints": [
+     {
+      "id": "l-cost",
+      "text": "A higher load factor makes probe sequences longer so operations slow down",
+      "followUp": "Table bharne se kaam par kya asar hota hai?",
+      "followUpEnglish": "How does a fuller table affect the work each operation does?"
+     },
+     {
+      "id": "l-rehash",
+      "text": "Every key must be rehashed because its index depends on the table size",
+      "followUp": "Bari table mein purani keys kahan jati hain?",
+      "followUpEnglish": "Where do the old keys go in the bigger table?"
+     }
+    ],
+    "reasoningChecks": [
+     "Work out a new index."
+    ],
+    "wrongBeliefs": [
+     {
+      "id": "l-wrong",
+      "text": "Keys keep their old index after a resize",
+      "wouldPredict": "Copying the array is enough."
+     }
+    ],
+    "probeIdeas": [
+     {
+      "kind": "apply_case",
+      "text": "Move one key from a table of 8 to a table of 16."
+     }
+    ],
+    "modelExplanation": "Performance falls as the table fills. After growing, the modulo changes, so each key is placed again.",
+    "openingQuestion": "Hash table bharne wali hai. Aap kya karenge aur kyun?",
+    "easierQuestion": "Hash table taqreeban bhar jaye to iska kya matlab hai?",
+    "openerEnglish": "What would you do when a hash table is getting full, and why?",
+    "easierQuestionEnglish": "What is the load factor of a hash table?"
+   },
+   {
+    "id": "collisions",
+    "name": "Handling collisions",
+    "kind": "core",
+    "source": {
+     "section": "Section 3",
+     "page": 3
+    },
+    "understandingPoints": [
+     {
+      "id": "c-why",
+      "text": "Different keys can share an index because there are far more possible keys than slots",
+      "followUp": "Do alag keys ek hi index par kyun aati hain?",
+      "followUpEnglish": "Why can two different keys end up at the same index?"
+     },
+     {
+      "id": "c-store",
+      "text": "Chaining keeps a list in the slot and open addressing looks for another slot",
+      "followUp": "Dusri key kahan rakhi jati hai?",
+      "followUpEnglish": "Where does the second key get stored?"
+     }
+    ],
+    "reasoningChecks": [
+     "Place two colliding keys."
+    ],
+    "wrongBeliefs": [
+     {
+      "id": "c-wrong",
+      "text": "A collision means the new key replaces the old one",
+      "wouldPredict": "The first key is lost."
+     }
+    ],
+    "probeIdeas": [
+     {
+      "kind": "compare",
+      "text": "Compare two ways of storing the second key."
+     }
+    ],
+    "modelExplanation": "Collisions are unavoidable. Chaining or open addressing keeps both keys.",
+    "openingQuestion": "Do keys ek hi index par aa jayein to phir kya hota hai?",
+    "easierQuestion": "Hash table mein collision kya hoti hai?",
+    "openerEnglish": "What happens when two keys land on the same index?",
+    "easierQuestionEnglish": "What is a collision in a hash table?"
+   }
+  ]
+ },
+ "giveaways": {
+  "d-search": "\\bstops?\\b",
+  "d-marker": "\\b(?:marker|marked|tombstone|placeholder|flag)\\b",
+  "l-cost": "\\b(?:longer|slow(?:er|s)?)\\b",
+  "l-rehash": "\\b(?:re-?hash\\w*|modulo|table size|capacity)\\b",
+  "c-why": "more (?:possible )?keys than",
+  "c-store": "\\b(?:chain\\w*|linked list|open addressing|next (?:free|empty) slot)\\b"
+ },
+ "students": [
+  {
+   "id": "strong",
+   "about": "Full answers with reasons.",
+   "missing": {},
+   "weak": [],
+   "stuck": [],
+   "opening": {
+    "deletion": {
+     "text": "I would not empty the slot, I would leave a tombstone there, because a search stops at an empty slot and would never reach keys that were pushed further along. Insert can reuse that tombstone.",
+     "shows": {
+      "d-search": "met",
+      "d-marker": "met"
+     }
+    },
+    "resizing": {
+     "text": "I would make a bigger array and rehash every key, because the index is the hash modulo the size, so the old positions are wrong. A full table means long probe runs, and everything gets slow.",
+     "shows": {
+      "l-cost": "met",
+      "l-rehash": "met"
+     }
+    },
+    "collisions": {
+     "text": "That is a collision. It happens because there are many more possible keys than slots. With chaining you keep both in a list in that slot, and with open addressing you look for another free slot.",
+     "shows": {
+      "c-why": "met",
+      "c-store": "met"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "Say A and B both hash to 3. B goes to 4. If I empty 3 and search for B, I see an empty slot and give up, even though B is in 4.",
+      "shows": {
+       "d-search": "met"
+      }
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "Search skips over the tombstone and carries on, but insert treats it as free space.",
+      "shows": {
+       "d-marker": "met"
+      }
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "With more keys per slot each search has to check more occupied slots before it finds a gap.",
+      "shows": {
+       "l-cost": "met"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "Key 13 is at 5 in a table of 8, but in a table of 16 it belongs at 13, so it has to move.",
+      "shows": {
+       "l-rehash": "met"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "The keys can be any string, but there are only a few slots, so some must share.",
+      "shows": {
+       "c-why": "met"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "In chaining it joins the list at that index. In open addressing it goes into the next free slot.",
+      "shows": {
+       "c-store": "met"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "Then the table would fill with tombstones, searches would crawl over them, and you would rebuild the table."
+    },
+    {
+     "text": "I would measure it, but I expect the average stays constant as long as the load factor is kept low."
+    },
+    {
+     "text": "It depends on the workload. With many deletes I would prefer chaining."
+    }
+   ]
+  },
+  {
+   "id": "half-answers",
+   "about": "Says the rule without the reason, and gives the reason when asked precisely.",
+   "missing": {
+    "deletion": [
+     "d-search"
+    ],
+    "resizing": [
+     "l-rehash"
+    ],
+    "collisions": [
+     "c-why"
+    ]
+   },
+   "weak": [],
+   "stuck": [],
+   "opening": {
+    "deletion": {
+     "text": "You can't just empty the slot. You put a special deleted marker there instead.",
+     "shows": {
+      "d-marker": "partly"
+     }
+    },
+    "resizing": {
+     "text": "I would make the array bigger because a full table gets slow, you have to check more and more slots.",
+     "shows": {
+      "l-cost": "met"
+     }
+    },
+    "collisions": {
+     "text": "You can keep both of them in a small linked list at that index, or put the second one in another free slot.",
+     "shows": {
+      "c-store": "met"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "Oh, because the search would see an empty slot and think the key is not there, when it is actually a bit further on.",
+      "shows": {
+       "d-search": "met"
+      }
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "The marker means something was here, so keep looking, and a new key can be written over it.",
+      "shows": {
+       "d-marker": "met"
+      }
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "Every lookup has to walk past more full slots.",
+      "shows": {
+       "l-cost": "met"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "You copy the keys over to the new array.",
+      "shows": {
+       "l-rehash": "partly"
+      }
+     },
+     {
+      "text": "Ah, the index is the hash modulo the size, so with a new size they land in different places and you have to calculate each one again.",
+      "shows": {
+       "l-rehash": "met"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "Because the hash function gives a number and we take the remainder, so different keys can get the same remainder.",
+      "shows": {
+       "c-why": "partly"
+      }
+     },
+     {
+      "text": "There are unlimited possible keys but only a few slots, so some have to share.",
+      "shows": {
+       "c-why": "met"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "In the list at that index, after the first key.",
+      "shows": {
+       "c-store": "met"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "I think it would still work the same way."
+    },
+    {
+     "text": "Maybe it would take more steps."
+    }
+   ]
+  },
+  {
+   "id": "confidently-wrong",
+   "about": "States wrong ideas with confidence and does not change them.",
+   "missing": {
+    "deletion": [
+     "d-search",
+     "d-marker"
+    ],
+    "resizing": [
+     "l-rehash",
+     "l-cost"
+    ],
+    "collisions": [
+     "c-store",
+     "c-why"
+    ]
+   },
+   "weak": [
+    "deletion",
+    "resizing",
+    "collisions"
+   ],
+   "stuck": [],
+   "opening": {
+    "deletion": {
+     "text": "It is simple, you set the slot to empty and that is it. All the other keys are still found like before.",
+     "shows": {
+      "d-search": "contradicted"
+     }
+    },
+    "resizing": {
+     "text": "You make a bigger array and copy everything across at the same positions. The keys keep their index.",
+     "shows": {
+      "l-rehash": "contradicted"
+     }
+    },
+    "collisions": {
+     "text": "The new key replaces the old one, because one slot can only hold one key.",
+     "shows": {
+      "c-store": "contradicted"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "The search goes on through the whole table, so it will find it anyway.",
+      "shows": {
+       "d-search": "contradicted"
+      }
+     },
+     {
+      "text": "No, an empty slot makes no difference to searching.",
+      "shows": {
+       "d-search": "contradicted"
+      }
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "It holds nothing. Empty means empty.",
+      "shows": {
+       "d-marker": "contradicted"
+      }
+     },
+     {
+      "text": "Nothing is needed there.",
+      "shows": {
+       "d-marker": "contradicted"
+      }
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "Nothing changes, a hash table is always constant time, full or not.",
+      "shows": {
+       "l-cost": "contradicted"
+      }
+     },
+     {
+      "text": "It is still one step.",
+      "shows": {
+       "l-cost": "contradicted"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "Key 13 was at 5, so it stays at 5 in the new array.",
+      "shows": {
+       "l-rehash": "contradicted"
+      }
+     },
+     {
+      "text": "The hash of a key never changes, so the place never changes.",
+      "shows": {
+       "l-rehash": "contradicted"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "It only happens when the hash function is broken.",
+      "shows": {
+       "c-why": "contradicted"
+      }
+     },
+     {
+      "text": "A good hash function never does that.",
+      "shows": {
+       "c-why": "contradicted"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "It overwrites the first one, the first key is gone.",
+      "shows": {
+       "c-store": "contradicted"
+      }
+     },
+     {
+      "text": "You would have to insert the first key again.",
+      "shows": {
+       "c-store": "contradicted"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "It works the same, I am sure about that."
+    },
+    {
+     "text": "Nothing special happens in that case."
+    },
+    {
+     "text": "That is just how hash tables are defined."
+    }
+   ]
+  },
+  {
+   "id": "memorised",
+   "about": "Recites textbook definitions and has little of their own to add.",
+   "missing": {
+    "deletion": [
+     "d-search"
+    ],
+    "resizing": [
+     "l-rehash"
+    ],
+    "collisions": [
+     "c-why"
+    ]
+   },
+   "weak": [],
+   "stuck": [],
+   "opening": {
+    "deletion": {
+     "text": "Deletion in open addressing is performed by lazy deletion, whereby the record is replaced with a sentinel value known as a tombstone.",
+     "shows": {
+      "d-marker": "partly"
+     }
+    },
+    "resizing": {
+     "text": "When the load factor exceeds a threshold of zero point seven five, the table is resized to twice its capacity to maintain amortised constant time complexity.",
+     "shows": {
+      "l-cost": "partly"
+     }
+    },
+    "collisions": {
+     "text": "Collision resolution techniques are classified into separate chaining and open addressing.",
+     "shows": {
+      "c-store": "partly"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "It is done to preserve the integrity of the probe sequence.",
+      "shows": {
+       "d-search": "partly"
+      }
+     },
+     {
+      "text": "Well, if key B was pushed one slot further by A, and A's slot becomes empty, looking for B ends at that empty slot.",
+      "shows": {
+       "d-search": "met"
+      }
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "The sentinel denotes a deleted record.",
+      "shows": {
+       "d-marker": "partly"
+      }
+     },
+     {
+      "text": "So the search walks over it, and an insert can use it.",
+      "shows": {
+       "d-marker": "met"
+      }
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "The expected number of probes is one over one minus alpha.",
+      "shows": {
+       "l-cost": "partly"
+      }
+     },
+     {
+      "text": "It means at ninety percent full you check about ten slots instead of two.",
+      "shows": {
+       "l-cost": "met"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "All elements are rehashed.",
+      "shows": {
+       "l-rehash": "partly"
+      }
+     },
+     {
+      "text": "Because the remainder changes. Thirteen mod eight is five, but thirteen mod sixteen is thirteen.",
+      "shows": {
+       "l-rehash": "met"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "By the pigeonhole principle.",
+      "shows": {
+       "c-why": "partly"
+      }
+     },
+     {
+      "text": "If I have a hundred students and ten slots, some slot must get more than one student.",
+      "shows": {
+       "c-why": "met"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "In separate chaining, each bucket maintains a linked list.",
+      "shows": {
+       "c-store": "partly"
+      }
+     },
+     {
+      "text": "So the second key is just added to the list. In the other way, I try the slot after it.",
+      "shows": {
+       "c-store": "met"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "The book says it is an important property of hash tables."
+    },
+    {
+     "text": "I have only read the definition, I have not tried an example."
+    }
+   ]
+  },
+  {
+   "id": "vague",
+   "about": "Uses loose words and explains a little more when asked what they mean.",
+   "missing": {
+    "deletion": [
+     "d-search"
+    ],
+    "resizing": [
+     "l-rehash"
+    ],
+    "collisions": [
+     "c-why"
+    ]
+   },
+   "weak": [
+    "resizing"
+   ],
+   "stuck": [],
+   "opening": {
+    "deletion": {
+     "text": "You sort of remove it and handle it properly so that things don't break.",
+     "shows": {
+      "d-search": "partly"
+     }
+    },
+    "resizing": {
+     "text": "You make it more efficient by changing the structure, so everything is optimised.",
+     "shows": {
+      "l-cost": "partly"
+     }
+    },
+    "collisions": {
+     "text": "It gets handled by the technique, so both of them are managed.",
+     "shows": {
+      "c-store": "partly"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "By break I mean the search has a problem.",
+      "shows": {
+       "d-search": "partly"
+      }
+     },
+     {
+      "text": "It reaches the gap and thinks there is nothing more, so it misses the later key.",
+      "shows": {
+       "d-search": "met"
+      }
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "Some kind of sign goes there.",
+      "shows": {
+       "d-marker": "partly"
+      }
+     },
+     {
+      "text": "A sign that says deleted, so the search keeps going past it.",
+      "shows": {
+       "d-marker": "met"
+      }
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "It becomes heavy.",
+      "shows": {
+       "l-cost": "partly"
+      }
+     },
+     {
+      "text": "Heavy like it needs more time.",
+      "shows": {
+       "l-cost": "partly"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "They get adjusted.",
+      "shows": {
+       "l-rehash": "partly"
+      }
+     },
+     {
+      "text": "They are arranged in the new one somehow.",
+      "shows": {
+       "l-rehash": "partly"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "Because of the function.",
+      "shows": {
+       "c-why": "partly"
+      }
+     },
+     {
+      "text": "It gives the same number for both of them sometimes, as there are only so many places.",
+      "shows": {
+       "c-why": "met"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "They are kept together.",
+      "shows": {
+       "c-store": "partly"
+      }
+     },
+     {
+      "text": "Like a list in that one place, with both keys in it.",
+      "shows": {
+       "c-store": "met"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "It is just more proper that way."
+    },
+    {
+     "text": "I mean in general it helps the system."
+    },
+    {
+     "text": "It is hard to put in words."
+    }
+   ]
+  },
+  {
+   "id": "stuck",
+   "about": "Knows nothing about deletion and a little about the rest.",
+   "missing": {
+    "resizing": [
+     "l-rehash"
+    ]
+   },
+   "weak": [],
+   "stuck": [
+    "deletion"
+   ],
+   "opening": {
+    "deletion": {
+     "text": "I don't know."
+    },
+    "resizing": {
+     "text": "I would make a bigger table, because it is slow when it is full and you check many slots.",
+     "shows": {
+      "l-cost": "met"
+     }
+    },
+    "collisions": {
+     "text": "I would put the second key in the next slot that is free, because there are fewer slots than keys.",
+     "shows": {
+      "c-store": "met",
+      "c-why": "partly"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "I don't know."
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "I have no idea."
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "You look at one slot after another until you find it.",
+      "shows": {
+       "l-cost": "met"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "You move them one by one to a new index, because the size is part of the calculation.",
+      "shows": {
+       "l-rehash": "met"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "Lots of keys are possible, only a few slots exist, so they overlap.",
+      "shows": {
+       "c-why": "met"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "In the next free slot.",
+      "shows": {
+       "c-store": "met"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "I don't know."
+    }
+   ]
+  },
+  {
+   "id": "rambling",
+   "about": "Long, wandering answers with one real idea inside.",
+   "missing": {
+    "deletion": [
+     "d-marker"
+    ],
+    "resizing": [
+     "l-rehash"
+    ],
+    "collisions": [
+     "c-why"
+    ]
+   },
+   "weak": [],
+   "stuck": [],
+   "opening": {
+    "deletion": {
+     "text": "So, okay, when we did this in the lab we had a table with I think eleven slots, and I remember our teacher drew it on the board, and somebody asked about removing, and first I thought you just clear it, but then the other keys, like the ones that were pushed along, you could not find them any more because the search stopped at the gap, and we spent a lot of time on that, and my friend had a different idea, but in the end it was about the search, I think.",
+     "shows": {
+      "d-search": "met"
+     }
+    },
+    "resizing": {
+     "text": "There was this number, the load factor, and in our project we had a lot of words from a book, like ten thousand, and at first it was fast and then it was really slow, and I checked and the array was almost full, so each time it was walking over many slots, and so I changed the number at the top of the file to make the array bigger and then it was fine again.",
+     "shows": {
+      "l-cost": "met"
+     }
+    },
+    "collisions": {
+     "text": "This is the thing that happens all the time, like with lockers at school when two people get the same locker, and then you need some system, and one system is you share the locker and have a list on the door, and the other is you walk to the next one that is open, and both are okay, it depends on how many people there are.",
+     "shows": {
+      "c-store": "met"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "It was about the gap, the search gives up at the gap.",
+      "shows": {
+       "d-search": "met"
+      }
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "Right, so what my friend said was that you leave something in there, a little note that says deleted, so the search goes on and later a new key can take the place.",
+      "shows": {
+       "d-marker": "met"
+      }
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "It was walking over more and more full slots.",
+      "shows": {
+       "l-cost": "met"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "I just changed the number and ran the program again, so all the words were inserted again from the start.",
+      "shows": {
+       "l-rehash": "partly"
+      }
+     },
+     {
+      "text": "They had to go in again, because the place comes from dividing by the size, and the size was new.",
+      "shows": {
+       "l-rehash": "met"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "With lockers there are more people than lockers, so it has to happen, and it is the same with words and slots.",
+      "shows": {
+       "c-why": "met"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "On the list on the door, or in the next open locker.",
+      "shows": {
+       "c-store": "met"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "I remember we talked about that for a long time but I am not sure what the conclusion was."
+    },
+    {
+     "text": "It was something like that, yes."
+    }
+   ]
+  },
+  {
+   "id": "mixed-language",
+   "about": "Mixes Urdu and English, with half answers.",
+   "missing": {
+    "deletion": [
+     "d-search"
+    ],
+    "resizing": [
+     "l-rehash"
+    ],
+    "collisions": [
+     "c-why"
+    ]
+   },
+   "weak": [],
+   "stuck": [],
+   "opening": {
+    "deletion": {
+     "text": "Slot ko empty nahi karna, wahan ek deleted ka marker rakhna hota hai.",
+     "shows": {
+      "d-marker": "partly"
+     }
+    },
+    "resizing": {
+     "text": "Table ko bara kar dete hain kyunke jab full ho jati hai to search slow ho jati hai, zyada slots check karne parte hain.",
+     "shows": {
+      "l-cost": "met"
+     }
+    },
+    "collisions": {
+     "text": "Dono ko us index par list mein rakh sakte hain, ya dusri key agle free slot mein chali jati hai.",
+     "shows": {
+      "c-store": "met"
+     }
+    }
+   },
+   "points": {
+    "d-search": [
+     {
+      "text": "Kyunke search empty slot dekh kar ruk jati hai, aur aage wali key nahi milti.",
+      "shows": {
+       "d-search": "met"
+      }
+     }
+    ],
+    "d-marker": [
+     {
+      "text": "Marker ka matlab hai ke yahan key thi, to search aage chalti rahe, aur insert us slot ko use kar le.",
+      "shows": {
+       "d-marker": "met"
+      }
+     }
+    ],
+    "l-cost": [
+     {
+      "text": "Har lookup mein zyada slots se guzarna parta hai.",
+      "shows": {
+       "l-cost": "met"
+      }
+     }
+    ],
+    "l-rehash": [
+     {
+      "text": "Keys ko nayi array mein copy karte hain.",
+      "shows": {
+       "l-rehash": "partly"
+      }
+     },
+     {
+      "text": "Index hash modulo size hota hai, size badal gaya to index bhi badal jata hai, is liye dobara calculate karna parta hai.",
+      "shows": {
+       "l-rehash": "met"
+      }
+     }
+    ],
+    "c-why": [
+     {
+      "text": "Kyunke keys bohat zyada ho sakti hain aur slots thore hain, to kuch keys ko share karna parta hai.",
+      "shows": {
+       "c-why": "met"
+      }
+     }
+    ],
+    "c-store": [
+     {
+      "text": "Usi index ki list mein.",
+      "shows": {
+       "c-store": "met"
+      }
+     }
+    ]
+   },
+   "otherwise": [
+    {
+     "text": "Mere khayal se waisa hi hoga."
+    },
+    {
+     "text": "Shayad thora zyada time lagega."
+    }
+   ]
+  }
+ ]
+}

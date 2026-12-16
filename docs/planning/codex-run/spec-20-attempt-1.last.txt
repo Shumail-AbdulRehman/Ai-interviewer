@@ -1,0 +1,7 @@
+Implemented Spec 20 and marked it Done. The voice output queue sends prepared clips and streamed follow-ups in order, uses the prepared generic probe if TTS fails before producing audio, and tracks playback acknowledgements.
+
+All 10 focused tests and 305 server unit tests passed. Server typecheck and build passed.
+
+Playback deadlines use a duration estimate from the 64 kbps MP3 bytes because the clip loader supplies only buffers. The [spec log](/home/shumail/Ai-Interviewer/specs/20-voice-output.md:53) records this choice and the deferred live playback check.
+
+RESULT: DONE

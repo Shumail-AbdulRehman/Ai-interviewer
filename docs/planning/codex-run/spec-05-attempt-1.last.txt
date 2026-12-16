@@ -1,0 +1,5 @@
+Implemented [spec 05](/home/shumail/Ai-Interviewer/specs/05-stt-turn-prediction.md) and marked it Done. Realtime STT now defaults to Scribe v3 Live with semantic turn prediction, exposes partial turn probabilities, and reports automatic commits. If ElevenLabs rejects the strategy during setup, the service retries once with VAD. Committed text returns immediately without Roman Urdu rewriting.
+
+All 9 STT tests and all 128 server unit tests passed. Server typecheck and build passed. Live-provider verification was deferred pending ElevenLabs credentials and recorded audio.
+
+RESULT: DONE

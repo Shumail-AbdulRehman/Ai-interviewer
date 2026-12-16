@@ -1,0 +1,7 @@
+Spec 35 is marked Done. The live interview counter now advances on the same socket when the next topic opens. The new `topic.progress` frame carries a one-based index, which the client validates against the topic count from `ready`.
+
+All 283 server and 92 client unit tests passed, including 15 focused server tests and 14 focused client tests. Both typechecks and builds passed. Client lint passed with 17 pre-existing warnings.
+
+Browser verification remains with spec 33. The exact mock sequence is recorded in the [spec 35 Log](/home/shumail/Ai-Interviewer/specs/35-live-topic-progress.md:50).
+
+RESULT: DONE

@@ -1,0 +1,5 @@
+Spec 60’s open-window grants passed all 59 focused tests and all 494 server unit tests. Server and client typechecks and builds passed. Client lint reported 17 warnings and zero errors.
+
+The independent client suite had 114 passes and two failures. Both compare the round-3 client tokens against the approved round-4 design system. The fix belongs to spec 65 and falls outside spec 60’s allowed files. I updated the spec and progress logs and kept the status Blocked. [Spec 65](/home/shumail/Ai-Interviewer/specs/65-tokens-fonts-and-motion.md) · [Spec 60 log](/home/shumail/Ai-Interviewer/specs/60-open-window-grants.md#log)
+
+RESULT: BLOCKED Client unit gate requires the spec 65 token migration.

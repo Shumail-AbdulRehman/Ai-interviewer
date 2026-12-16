@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join class · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header class="bar"><a href="student-home.html" data-brand aria-label="Viva, your interviews"></a>
+<details class="menu"><summary class="me"><span class="av">HR</span><span class="nme">Hamza Raza</span><span data-i="down"></span></summary><div class="pop"><p><b>Hamza Raza</b><br><span class="faint sm">Student</span></p><a href="sign-in.html"><span data-i="out"></span>Log out</a></div></details></header>
+<main class="focus" style="max-width:560px">
+  <a class="back" href="student-home.html"><span data-i="back"></span>Your interviews</a>
+  <h1 tabindex="-1">Join Operating Systems</h1><p class="sub">CS-330. Your teacher approves each request before you can see the class.</p>
+  <form style="margin-top:32px" onsubmit="document.getElementById('ok').hidden=false;this.hidden=true;return false"><div class="field"><label for="n">Note to your teacher <span class="faint" style="font-weight:400">(optional)</span></label><textarea class="in" id="n" maxlength="300" placeholder="For example, your roll number"></textarea><p class="hint">Up to 300 characters</p></div><button class="btn pri lg" type="submit">Ask to join</button></form>
+  <div id="ok" hidden style="margin-top:32px"><div class="note blue"><span class="g"><b>Request sent.</b> Interviews for this class will show up once your teacher approves it.</span></div><a class="btn" style="margin-top:18px" href="student-home.html">Back to your interviews</a></div>
+</main>
+<script src="shell.js"></script>
+</body>
+</html>

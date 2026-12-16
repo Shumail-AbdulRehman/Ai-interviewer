@@ -1,0 +1,7 @@
+Implemented Spec 10’s [interview policy](/home/shumail/Ai-Interviewer/server/src/viva/live/policy.ts), including topic ordering, question caps, time sharing, and judge fallbacks.
+
+When legal questions run out early, the policy returns a wait step until the applicable closing deadline. This preserves both the question cap and the five-minute minimum. The [spec log](/home/shumail/Ai-Interviewer/specs/10-interview-policy.md) records that decision.
+
+All 25 policy tests and all 185 server unit tests passed. Server typecheck and build passed. The spec, progress tracker, and inventory are updated.
+
+RESULT: DONE

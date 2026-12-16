@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview in progress — Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="live">
+  <header class="live-top">
+    <div><span class="wordmark">Viva</span> <span class="muted">· Hash tables and collision resolution</span></div>
+    <div style="text-align:right">
+      <div class="timer" aria-label="Time used">3:48 <span class="muted small">of up to 10:00</span></div>
+      <div class="timer-track" aria-hidden="true"><i></i></div>
+    </div>
+  </header>
+
+  <main class="live-main">
+    <div class="speaker listening" id="speaker" role="status" aria-live="polite">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span id="speaker-label">Listening — answer when you're ready</span>
+    </div>
+
+    <p class="question" id="question">Linear probing table se ek key delete karni ho to aap kya karenge, aur kyun?</p>
+
+    <div class="answer-box">
+      <div class="label">You said</div>
+      <div class="answer-text" id="answer"><span class="pending">Your words will appear here as you speak.</span></div>
+    </div>
+  </main>
+
+  <footer class="live-bottom">
+    <button class="btn btn-secondary btn-lg" type="button" id="finish">Finish answer</button>
+    <button class="btn btn-quiet btn-lg" type="button">Leave</button>
+  </footer>
+</div>
+
+<script>
+  // Prototype only: cycles through the four live states so each can be reviewed.
+  const states = [
+    { cls: "listening", label: "Listening — answer when you're ready", answer: '<span class="pending">Your words will appear here as you speak.</span>' },
+    { cls: "listening", label: "You're speaking", answer: "Us slot ko null kar denge, phir woh jagah dobara use ho sakti hai" },
+    { cls: "", label: "Thinking", answer: "Us slot ko null kar denge, phir woh jagah dobara use ho sakti hai." },
+    { cls: "ai", label: "Examiner speaking", answer: '<span class="pending">Your words will appear here as you speak.</span>', q: "Agar delete ke baad ek aur key search karein jo usi cluster mein thi, to kya hoga?" },
+  ];
+  let i = 0;
+  const speaker = document.getElementById("speaker");
+  setInterval(() => {
+    i = (i + 1) % states.length;
+    const s = states[i];
+    speaker.className = "speaker " + s.cls;
+    document.getElementById("speaker-label").textContent = s.label;
+    document.getElementById("answer").innerHTML = s.answer;
+    if (s.q) document.getElementById("question").textContent = s.q;
+  }, 2600);
+</script>
+</body>
+</html>

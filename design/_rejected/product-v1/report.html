@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Raza · A3 · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="mark">V</span>Viva</a>
+    <button class="course" type="button"><span><small>Course</small>CS-212 Data Structures</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z"/></svg>Assignments<span class="badge red">3</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.7-3.2 3.1-5 6-5s5.3 1.8 6 5M16 5a3.5 3.5 0 0 1 0 7M18.5 14.6c1.4.8 2.2 2.4 2.5 4.9"/></svg>Students</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-label">Assignments</div>
+      <a href="results.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A3 · Hash tables</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A4 · Heaps</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A2 · Linked lists</a>
+    </nav>
+    <div class="me"><span class="avatar">AS</span><span>Dr. Ayesha Siddiqui<small>Professor</small></span></div>
+  </aside>
+  <main class="main">
+
+<div class="page">
+  <div class="crumbs"><a href="home.html">Assignments</a><span>/</span><a href="results.html">A3</a><span>/</span><span>Hamza Raza</span></div>
+  <div class="head">
+    <div class="row" style="gap: var(--s4)"><span class="avatar lg">HR</span><div><h1>Hamza Raza</h1><div class="sub"><span>BSCS-22-041</span><span>15 Dec, 10:20</span><span>8 min 40 s</span><span>Answered in Urdu and English</span></div></div></div>
+    <div class="actions"><a class="btn btn-ghost" href="#">Previous</a><a class="btn btn-secondary" href="#">Next student</a></div>
+  </div>
+
+  <section class="card" aria-label="Summary">
+    <div class="summary">
+      <div><div class="big-score">4.5<small> / 10</small></div></div>
+      <div>
+        <p class="verdict">Understands what hashing is for and when to use chaining. <b>Could not reason about deletion or clustering</b>, even when walked through an example.</p>
+        <div class="topics-mini"><span><i class="v miss"></i>Deletion</span><span><i class="v miss"></i>Clustering</span><span><i class="v part"></i>Resizing</span><span><i class="v ok"></i>Chaining vs open addressing</span><span><i class="v ok"></i>Hash functions</span></div>
+      </div>
+      <button class="btn btn-secondary" type="button" id="ov-open" aria-expanded="false" aria-controls="ov">Change score</button>
+    </div>
+    <form class="override" id="ov" hidden onsubmit="return false">
+      <div class="fields">
+        <div class="field"><label for="ns">New score</label><input class="input" id="ns" inputmode="decimal" value="5.0"></div>
+        <div class="field"><label for="why">Reason (kept with the mark)</label><input class="input" id="why" placeholder="e.g. Explained deletion correctly in class"></div>
+        <div class="row"><button class="btn btn-primary" type="submit">Save</button><button class="btn btn-ghost" type="button" id="ov-cancel">Cancel</button></div>
+      </div>
+      <p class="xs faint">The AI's 4.5 stays on record next to your score.</p>
+    </form>
+    <div class="flagbar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V4.5M5.5 5h11l-2 3.5 2 3.5h-11"/></svg><span class="grow">Flagged for a quick check: one answer about resizing was hard to hear. The transcript is below.</span><button class="btn btn-ghost btn-sm" type="button">Looks right</button></div>
+  </section>
+
+  <div class="section-head section"><h2>Topics, weakest first</h2><p>Each shows how the examiner probed and where the understanding broke.</p></div>
+
+  <article class="card topic">
+    <div class="topic-head"><h3>Deletion with tombstones</h3><span class="badge outline">Core</span><span class="vlabel miss"><i class="v miss"></i>Not understood</span></div>
+    <div class="topic-body">
+      <p class="finding">Believes a deleted slot can simply be emptied. When asked to trace a search past that slot, he still expected the key to be found.</p>
+      <div class="trail">
+        <div class="step "><div class="step-kind">Opening question</div><div class="q">Linear probing table se ek key delete karni ho to aap kya karenge?</div><div class="a">“Us slot ko <mark class="wrong">null kar denge</mark>, phir woh jagah dobara use ho sakti hai.”</div></div>
+        <div class="step probe"><div class="step-kind">Tested his claim</div><div class="q">Theek hai. Slot null ho gaya. Ab key C search karein jo usi run mein us slot ke baad thi. Search kahan rukegi?</div><div class="a">“C mil jayegi, <mark class="wrong">kyun ke hash same hai</mark>.”</div></div>
+        <div class="step probe broke"><div class="step-kind">Asked why</div><div class="q">Search ko kaise pata chalega ke aage dekhna hai?</div><div class="a">“Woh… <mark class="wrong">poora table check karegi</mark> shayad.”</div></div>
+      </div>
+      <dl class="correct"><dt>What's wrong</dt><dd>A search stops at the first empty slot. Emptying a slot cuts the run, so C can no longer be found.</dd><dt>Correct idea</dt><dd>Mark the slot as deleted (a tombstone): searches continue past it, inserts may reuse it.</dd></dl>
+    </div>
+  </article>
+
+  <article class="card topic">
+    <div class="topic-head"><h3>Primary clustering</h3><span class="badge outline">Extra</span><span class="vlabel miss"><i class="v miss"></i>Not understood</span></div>
+    <div class="topic-body">
+      <p class="finding">Could describe linear probing, but thinks clusters only appear once the table is nearly full.</p>
+      <div class="trail">
+        <div class="step "><div class="step-kind">Opening question</div><div class="q">Linear probing mein clusters kyun bante hain?</div><div class="a">“Jab <mark class="wrong">table full hoti hai tab</mark> clusters bante hain.”</div></div>
+        <div class="step probe"><div class="step-kind">Tested his claim</div><div class="q">Agar table sirf 30% full ho aur teen keys same index pe hash hon, kya hoga?</div><div class="a">“Woh agle agle slots mein jayengi… haan, <mark class="right">ek group ban jayega</mark>.”</div></div>
+        <div class="step probe broke"><div class="step-kind">Asked why it matters</div><div class="q">Is group ka next insert pe kya asar hai?</div><div class="a">“<mark class="wrong">Koi farq nahi</mark>, slot mil jayega.”</div></div>
+      </div>
+      <dl class="correct"><dt>What's wrong</dt><dd>Any key hashing into a run lands at its end, so runs grow faster the longer they get, at any load.</dd><dt>Correct idea</dt><dd>Clusters form early and slow down inserts and searches; that's why load factor is kept low.</dd></dl>
+    </div>
+  </article>
+
+  <article class="card topic">
+    <div class="topic-head"><h3>Load factor and resizing</h3><span class="badge outline">Core</span><span class="vlabel"><i class="v part"></i>Partly</span></div>
+    <div class="topic-body">
+      <p class="finding">Knows to resize at a threshold, but first said keys keep their old index. Corrected himself when asked why.</p>
+      <div class="trail">
+        <div class="step "><div class="step-kind">Opening question</div><div class="q">Load factor kya hai, aur resize kab karna chahiye?</div><div class="a">“Items divided by size. <mark class="right">0.7 ke aas paas</mark> resize kar dete hain.”</div></div>
+        <div class="step probe"><div class="step-kind">Dug deeper</div><div class="q">Resize ke baad purani keys ka kya hota hai?</div><div class="a">“Nayi array mein <mark class="wrong">same index pe copy</mark> ho jati hain.”</div></div>
+        <div class="step probe"><div class="step-kind">Asked why</div><div class="q">Index kis cheez pe depend karta hai?</div><div class="a">“Hash mod size… oh, size badal gaya, to <mark class="right">dobara hash karna padega</mark>.”</div></div>
+      </div>
+    </div>
+  </article>
+
+  <div class="card section divided" style="margin-top: var(--s4)">
+    <div class="ok-line"><h3>Hash functions</h3><span class="vlabel"><i class="v ok"></i>Understood</span><span class="muted small grow">Explained uniform spread and why a prime table size helps, with his own example.</span></div>
+    <div class="ok-line"><h3>Chaining vs open addressing</h3><span class="vlabel"><i class="v ok"></i>Understood</span><span class="muted small grow">Compared memory use and behaviour at high load correctly when asked to apply it.</span></div>
+  </div>
+
+  <details class="card section"><summary class="card-pad" style="cursor:pointer; font-weight:600">Full transcript <span class="faint small" style="font-weight:400">· 14 exchanges</span></summary>
+    <div class="transcript" style="border-top:1px solid var(--line)">
+      <div class="line"><span class="who">Examiner</span><span>Hash function ka main kaam kya hota hai, apne alfaaz mein bataiye?</span></div>
+      <div class="line student"><span class="who">Hamza</span><span>Hash function key ko ek index mein convert karta hai, aur keys evenly spread honi chahiye taake collisions kam hon.</span></div>
+      <div class="line"><span class="who">Examiner</span><span>Aur table ka size prime kyun rakhte hain?</span></div>
+      <div class="line student"><span class="who">Hamza</span><span class="urdu">اگر سائز prime ہو تو modulo کے بعد پیٹرن کم بنتے ہیں</span></div>
+    </div>
+  </details>
+</div>
+<script>
+  const o = document.getElementById("ov-open"), f = document.getElementById("ov");
+  const t = s => { f.hidden = !s; o.setAttribute("aria-expanded", s); if (s) { f.classList.add("reveal"); document.getElementById("ns").focus(); } else o.focus(); };
+  o.onclick = () => t(f.hidden); document.getElementById("ov-cancel").onclick = () => t(false);
+</script>
+  </main>
+</div>
+</body>
+</html>

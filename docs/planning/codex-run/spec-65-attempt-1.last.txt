@@ -1,0 +1,5 @@
+Implemented Spec 65’s round-4 tokens, self-hosted fonts, and reduced-motion utilities. All 119 client unit tests passed, along with typecheck and build. Lint passed with zero errors and 17 existing warnings.
+
+The required source scan still finds five matches across two protected legacy CV pages. The scan finds zero matches elsewhere. I left that checklist item open and updated the spec log, progress tracker, and inventory. [Spec 65](/home/shumail/Ai-Interviewer/specs/65-tokens-fonts-and-motion.md:50)
+
+RESULT: BLOCKED required grep matches protected legacy CV files

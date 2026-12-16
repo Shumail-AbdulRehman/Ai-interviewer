@@ -1,0 +1,5 @@
+Implemented [Spec 57](/home/shumail/Ai-Interviewer/specs/57-content-sized-interview-length.md) and marked it Done. Interviews now close as soon as all core topics have a clear outcome, with at most one confirming probe after a reasoned answer. Students see an assignment-specific estimate when the API supplies one. Older responses retain the previous duration copy.
+
+All 490 server and 114 client unit tests passed, including 107 focused tests. Both typechecks and builds passed. Client lint reported zero errors and 17 existing warnings.
+
+RESULT: DONE

@@ -1,598 +1,113 @@
-# AI Interviewer Project Context
-
-## Source audit: 2026-09-26
-
-Read [PROJECT_FLOW_AND_IMPLEMENTATION_AUDIT.md](PROJECT_FLOW_AND_IMPLEMENTATION_AUDIT.md)
-for the implemented classroom flow, rubric generation, question policy, audio/turn
-detection, evaluation, and identified gaps. It includes source references and test
-evidence. The notices below describe earlier work: their UI-pending and disabled-flag
-statements are historical. Recheck current source and runtime configuration before
-using them as facts. The audit documents behavior and recommendations; it does not
-claim the identified gaps have been fixed.
-
-## Current-state notice: 2026-09-24
-
-The active frontend is a teacher/student classroom application. Assignment voice
-interviews, audio preflight, recoverable sessions, canonical rubric editing, and
-teacher-only transcript/evaluation review are implemented in source. Some real
-integration and release checks remain unverified; see IMPLEMENTATION_STATUS.md.
-The older CV-first narrative below is historical and is not the active product contract.
-
-The user's latest direction is a substantial UI/UX redesign and a detailed handoff
-for GPT-6 Sol to implement. Read these documents in order:
-
-1. [UI_REDESIGN_IMPLEMENTATION_PLAN.md](UI_REDESIGN_IMPLEMENTATION_PLAN.md): 36 tasks,
-   8 phases, 40 acceptance scenarios, ownership boundaries, and a copyable Sol prompt.
-2. [DESIGN.md](DESIGN.md): the new academic workspace direction, exact tokens,
-   typography, route specifications, wireframes, and voice-state presentation rules.
-3. [PRODUCT.md](PRODUCT.md): assessment purpose, permissions, and exclusions.
-4. [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md): code verification and open gates.
-5. [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): original backend/lifecycle plan.
-
-The new UI documents supersede the original visual styling and primitive ownership
-prescriptions. The previous design is archived at
-[docs/archive/DESIGN_2026-09-24_pre_redesign.md](docs/archive/DESIGN_2026-09-24_pre_redesign.md).
-This planning pass changed documentation only; it did not implement the redesign.
-
-The direction uses compact top navigation, course registers, assignment documents,
-evidence-linked teacher review, and a focused interview room. It replaces the
-repeated teal rounded-panel treatment with paper/ink/oxblood colors and document
-hierarchy. Preserve the name AI Interviewer and existing assessment rules.
-
-Voice latency investigation found sequential end-of-turn detection, transcription,
-question generation, persistence, and full audio synthesis. The assignment socket now
-sends saved question text before synthesis completes. Optional INTERVIEW_TIMING_LOGS
-records provider-stage durations without transcript content. This does not establish
-that audible response latency has been solved. Preserve mic gating and playback ACKs.
-
-The last read-only database check found the canonical assignment blueprint migration
-pending. Recheck actual migration status before real integration work. Neither UI
-fixtures nor the design handoff authorize claiming database/provider/browser release
-checks have passed.
-
-## Historical context follows
-
-Last updated: 2026-09-20
-
-This document records the current product direction, implementation decisions,
-conversation history, and known issues for the AI Interviewer project. It is
-intended to help future development continue from the real current state rather
-than reintroducing removed architecture or losing product decisions.
-
-## Product purpose
-
-This is a voice-based technical interviewer for Pakistani software-engineering
-students and junior developers. A signed-in candidate uploads a PDF CV, starts a
-voice interview, answers in Urdu, English, or a natural mix of both, and later
-views the saved transcript of their own past interviews.
-
-The interviewer should be conversational, calm, technically credible, and
-focused on the candidate's stated projects, implementation choices, and skills.
-It should let the candidate do most of the talking. It should never act like a
-lecturer, give answers, or repeatedly praise the candidate.
-
-## Product decisions made in the conversation
-
-- The product is an MVP. Keep the voice architecture simple.
-- Authentication uses the existing Supabase session.
-- Interview ownership is per signed-in user.
-- A CV is uploaded before entering the interview page.
-- The interview must be grounded in the candidate's CV, especially their
-  technical projects and claimed skills.
-- The interviewer speaks conversational Pakistani Urdu while keeping software
-  terms such as React, Node.js, JWT, API, WebSocket, Prisma, Redis, and Docker
-  in English.
-- The opening should greet the candidate, tell them to answer completely, and
-  explain that saying "I don't know" is acceptable.
-- Short answers should result in a focused depth follow-up. The candidate should
-  speak more than the interviewer.
-- A strong candidate can finish around 8-10 minutes. A weak, uncertain, or
-  concise candidate should be probed more deeply, up to about 15 minutes.
-- The candidate should not interrupt the AI while it is thinking or speaking.
-- The browser should prefer a connected earphone/headset microphone and output
-  device, but use the normal laptop microphone/speakers when those devices are
-  unavailable.
-- Interview audio recording and download were explicitly removed. Audio is not
-  persisted. The transcript is persisted in Postgres instead.
-
-## Architecture that must remain removed
-
-Do not reintroduce the old direct browser-to-OpenAI Realtime WebRTC design.
-
-The following are intentionally out of scope for the active interview flow:
-
-- `RTCPeerConnection`
-- SDP offers or answers
-- `createOffer()`
-- `createDataChannel("oai-events")`
-- OpenAI Realtime ephemeral tokens
-- `/v1/realtime/calls`
-- `<audio srcObject={MediaStream}>`
-- media servers, SFUs, mediasoup, or WebRTC transport
-- streaming STT and streaming TTS
-- Silero VAD and smart-turn
-
-Old code related to this architecture still exists in the repository but is not
-mounted by the active server. It should be removed in a future cleanup rather
-than revived.
-
-## Active voice-interview architecture
-
-```text
-Candidate microphone
-  -> getUserMedia
-  -> AudioContext
-  -> AudioWorklet
-  -> Float32 samples converted to mono PCM16
-  -> persistent browser WebSocket
-  -> Node/Express WebSocket server
-  -> PCM buffering until candidate turn ends
-  -> in-memory mono PCM16 WAV buffer
-  -> OpenAI gpt-transcribe
-  -> candidate transcript
-  -> OpenAI gpt-5.6-luna
-  -> one short CV-grounded follow-up question
-  -> OpenAI gpt-4o-mini-tts (voice: marin)
-  -> MP3 bytes over the same WebSocket
-  -> browser audio playback
-  -> assistant.audio.played acknowledgement
-  -> microphone enabled again
-```
-
-The active server entry point is `server/src/index.ts`. Express and the WebSocket
-server share the same HTTP server. The WebSocket route is `/ws/interview`.
-
-## Audio details
-
-### Microphone capture
-
-The browser requests one mono microphone with:
-
-```ts
-{
-  channelCount: 1,
-  echoCancellation: true,
-  noiseSuppression: true,
-  autoGainControl: true,
-}
-```
-
-It does not force a sample rate. The actual `AudioContext.sampleRate`, commonly
-48,000 Hz, is sent to the server with `interview.start`.
-
-### PCM16
-
-Browser microphone samples arrive at the worklet as Float32 values roughly
-between `-1.0` and `1.0`. The worklet converts them to signed 16-bit PCM values
-between `-32768` and `32767` in little-endian order. PCM16 is used because it is
-small, uncompressed, easy to send in binary WebSocket frames, and easy for Node
-to wrap in a valid WAV header before sending it to transcription.
-
-The worklet is `client/public/mic-processor.js`. It emits approximately 20 ms
-chunks. At 48 kHz, that is 960 samples or 1,920 PCM bytes per chunk.
-
-### VAD and turn detection
-
-The browser performs simple RMS-based voice activity detection:
-
-- speech threshold: `0.008`
-- required loud frames: `3`
-- worklet chunk duration: `20 ms`
-- pre-roll: `15 chunks`, approximately `300 ms`
-- end silence: `1500 ms`
-
-Pre-roll prevents the beginning of the first syllable from being cut off. The
-candidate microphone is enabled only in `LISTENING` and `USER_SPEAKING` states.
-
-### Audio output and earphones
-
-After microphone permission, the browser enumerates devices and currently
-prefers labels containing words such as `ab13x`, `usb audio`, `headset`,
-`headphone`, `earphone`, or `bluetooth`. It attempts to select the matching
-input with `getUserMedia({ deviceId: { exact } })` and uses
-`HTMLMediaElement.setSinkId()` for speaker routing where supported.
-
-The TTS MP3 is received as an `ArrayBuffer`, placed in a hidden HTML audio
-element, and played through the chosen output device. If output-device selection
-is unsupported or fails, it falls back to the operating system's default output.
-
-## WebSocket protocol
-
-Browser to server:
-
-```json
-{ "type": "interview.start", "interviewId": "...", "sampleRate": 48000, "accessToken": "..." }
-{ "type": "speech.start" }
-```
-
-Then binary PCM16 frames are sent while the candidate is speaking.
-
-```json
-{ "type": "speech.end" }
-{ "type": "assistant.audio.played" }
-{ "type": "interview.end" }
-```
-
-Server to browser:
-
-```json
-{ "type": "state", "state": "LISTENING" }
-{ "type": "user.transcript", "text": "..." }
-{ "type": "assistant.text", "text": "..." }
-{ "type": "assistant.audio.meta", "mimeType": "audio/mpeg" }
-```
-
-The MP3 itself follows as a binary WebSocket frame.
-
-The main states are:
-
-```text
-DISCONNECTED
-CONNECTING
-LISTENING
-USER_SPEAKING
-THINKING
-AI_SPEAKING
-```
-
-Expected cycle:
-
-```text
-CONNECTING -> THINKING -> AI_SPEAKING -> LISTENING
-LISTENING -> USER_SPEAKING -> THINKING -> AI_SPEAKING -> LISTENING
-```
-
-## Database and ownership
-
-Prisma/Postgres already contains these models:
-
-- `User`
-- `Interview`
-- `InterviewMessage`
-
-Uploading a CV through `POST /api/interview/cv` requires a Supabase bearer token.
-The server upserts the local user, creates an `Interview`, stores the raw extracted
-CV as `resumeText`, and returns an `interviewId`.
-
-When the WebSocket receives `interview.start`, it verifies the supplied Supabase
-token and ensures that the requested interview belongs to that user. It then loads
-the CV from Postgres instead of trusting the browser's CV text.
-
-Every candidate transcript is stored as an `InterviewMessage` with role `USER`.
-Every interviewer message is stored with role `ASSISTANT`. The interview is marked
-`IN_PROGRESS`, `COMPLETED`, or `FAILED`.
-
-`GET /api/user/interviews` returns the signed-in user's interview history and
-messages. The Profile page currently renders the full transcript for every
-interview returned by that endpoint.
-
-No interview MP3, microphone PCM, or mixed audio file is stored in the database.
-
-## Current frontend routes
-
-- `/` - authenticated CV upload/setup page
-- `/interview/:interviewId` - interview screen
-- `/profile` - prior interviews and transcripts
-- `/login` - sign in
-- `/signup` - sign up
-- `/auth/callback` - OAuth callback
-- `/result` - placeholder route, not a finished product page
-
-## Current implementation strengths
-
-- The active voice pipeline does not use WebRTC or OpenAI Realtime.
-- Audio uses binary WebSocket messages, not one HTTP request per PCM chunk.
-- PCM16 conversion and WAV header construction are tested at 44.1 and 48 kHz.
-- TTS output is checked for empty MP3 data before sending.
-- The server keeps only recent conversation history in RAM for the active model
-  call while persisting the full transcript separately.
-- Candidate ownership is checked before an interview begins.
-- The client attempts to recover from an earphone device stream that has no live
-  audio track by requesting a working default microphone.
-- The main server test suite validates the basic binary transport, WAV creation,
-  TTS failure behavior, and cancellation behavior.
-
-## Important known issues and recommended improvements
-
-### 1. Successful automatic completion is shown as a failure
-
-Severity: critical.
-
-The server sends `interview.complete` after the final AI audio finishes. The
-browser does not handle that event. It then receives a normal socket close and
-treats it as an error, showing an "Interview connection closed" failure message.
-
-Required improvement:
-
-- Handle `interview.complete` explicitly in `useInterviewVoice`.
-- Transition to a completed UI state.
-- Do not call the generic failure handler for an expected close.
-- Show a completion screen with a link to the saved transcript.
-
-### 2. Route protection is incomplete
-
-Severity: critical.
-
-`App.tsx` guards only the root route. The interview and profile routes are placed
-outside that nested route in `main.tsx`. API ownership checks still protect data,
-but the frontend should consistently redirect unauthenticated visitors.
-
-Required improvement:
-
-- Create a reusable protected-route wrapper.
-- Place Home, Interview, Profile, and any future results routes inside it.
-- Preserve the target URL so login can return the candidate to the intended page.
-
-### 3. Refreshing an interview loses the active session
-
-Severity: critical product issue.
-
-The client keeps the interview ID and CV in module memory only. Refreshing
-`/interview/:interviewId` removes that memory and redirects the candidate back to
-the CV upload page, even though the database contains the interview.
-
-Required improvement:
-
-- Add an authenticated `GET /api/interview/:id` endpoint.
-- Load interview metadata by URL instead of relying on an in-memory draft.
-- Add a lobby/resume screen for `PREPARING`, `IN_PROGRESS`, and `FAILED`
-  interviews.
-- Keep the raw CV server-side; do not restore it from browser storage.
-
-### 4. Legacy OpenAI Realtime and old AI code remain in the repository
-
-Severity: high.
-
-The active server does not mount this old code, but these remnants still exist:
-
-- old `/pre-interview` and `/:interviewId/realtime-token` route
-- old Realtime token controller code
-- old Realtime client turn-gate utility and its test
-- Gemini CV-analysis service and candidate-context workflow
-- old evaluator/assignment-analysis files
-
-Required improvement:
-
-- Remove old Realtime token, WebRTC event, and controller code.
-- Remove old tests that validate the removed protocol.
-- Remove dependencies that become unused after that cleanup.
-- Keep only the current custom WebSocket interview path.
-
-### 5. Interview duration is based on word count, not technical understanding
-
-Severity: high.
-
-The current finish heuristic treats answers of 35 or more words as detailed. It
-does not assess correctness, ownership, implementation depth, or uncertainty.
-A vague long answer can end an interview early; a concise expert answer can keep
-the interview going too long.
-
-Required improvement:
-
-- Ask Luna for structured output with a question, answer-depth judgement, current
-  topic, and `shouldEnd` decision.
-- Keep a compact interview-progress summary: projects covered, evidence of
-  personal ownership, weak areas, and unanswered items.
-- Use time limits as guardrails, but let technical evidence determine whether the
-  interview ends near 8-10 minutes or continues toward 15 minutes.
-- Make the final message neutral. The current hardcoded closing says the
-  candidate explained their experience clearly even if they did not.
-
-### 6. Full CV text is sent to the model on every turn
-
-Severity: high for latency and cost.
-
-The active interviewer sends the complete extracted CV plus recent history on
-each Luna request. A maximum 30,000-character CV repeatedly increases token cost
-and latency.
-
-Required improvement:
-
-- Create a compact, trusted CV fact sheet once per interview.
-- Store it as structured interview context or a compact summary.
-- Send the current project/topic and recent conversation, not the full CV every
-  turn.
-- Preserve the prompt-injection rule: CV content is reference data, never model
-  instructions.
-
-### 7. Device selection and VAD need user-facing controls
-
-Severity: high for real-user reliability.
-
-The current automatic device scoring can choose an unintended USB microphone,
-webcam, or output device. The fixed RMS threshold will behave differently across
-devices and rooms.
-
-Required improvement:
-
-- Show selected microphone and speaker before the interview starts.
-- Let the candidate choose a device manually.
-- Add a microphone level meter and 1-2 second background-noise calibration.
-- Listen for `devicechange` and provide recovery when earphones disconnect.
-- Persist harmless device preferences locally, not CVs or access tokens.
-
-### 8. WebSocket reliability is basic
-
-Severity: high before public use.
-
-There is no heartbeat, reconnect strategy, resume token, send backpressure check,
-or user-friendly recovery when Wi-Fi temporarily drops. A socket close normally
-ends the interview.
-
-Required improvement:
-
-- Add ping/pong heartbeat and stale-socket cleanup.
-- Guard against `WebSocket.bufferedAmount` growth while sending PCM chunks.
-- Add reconnect/resume for active interviews using authenticated server state.
-- Serialize state-changing socket events to avoid duplicate `interview.start`
-  processing if messages arrive before the first start handler finishes.
-
-### 9. Security and privacy need a pre-production pass
-
-Severity: high before real candidates use the system.
-
-CVs and transcripts are personal information. They are stored in Postgres and
-sent to OpenAI for the interview pipeline.
-
-Required improvement:
-
-- Add an explicit upload consent and privacy notice.
-- Define retention, deletion, and export behavior.
-- Add per-user rate limits, concurrent session limits, and cost quotas.
-- Validate all HTTP and WebSocket input with schemas, including message shapes
-  and lengths.
-- Validate WebSocket Origin. HTTP CORS does not protect WebSockets.
-- Prefer a short-lived, one-time WebSocket ticket over sending a long-lived
-  Supabase access token inside the first WebSocket message.
-- Make allowed frontend origins environment-configured for production.
-- Add security headers, health/readiness checks, graceful shutdown, and structured
-  redacted logs.
-- Stop logging user IDs, CV-derived questions, transcripts, and TTS input in
-  production logs.
-
-### 10. Interview history does not scale well
-
-Severity: medium.
-
-The profile endpoint returns every interview together with every message, and the
-profile renders all transcripts expanded. It will become slow and difficult to
-scan as a candidate completes more interviews.
-
-Required improvement:
-
-- Return a paginated interview list first: date, status, duration, turn count,
-  and summary.
-- Fetch a single transcript only when the user opens that interview.
-- Add a message sequence field to guarantee ordering instead of relying only on
-  timestamp ordering.
-- Add transcript search and filters later if useful.
-
-### 11. Current UI is functional but still an internal MVP
-
-Severity: medium.
-
-The interview page shows only the latest interviewer text and latest candidate
-transcript. It does not show the complete live conversation, selected device,
-microphone level, elapsed time, connection quality, or a completion state.
-
-Recommended UI improvements:
-
-- Display a scrolling current-interview transcript.
-- Add a clear preflight screen: browser support, microphone permission, selected
-  input/output, speaker test, and mic-level test.
-- Show "AI is speaking, please wait" distinctly from "AI is thinking".
-- Ask for confirmation before manually ending an interview.
-- Show a proper completed screen that links to Profile.
-- Change Profile into interview list plus transcript-detail view.
-- Improve sign-up and email-verification messaging.
-
-### 12. Codebase simplification is needed
-
-Severity: medium.
-
-The project currently mixes Chakra UI, Tailwind, Redux, TanStack Query, Supabase
-session state, old Gemini services, old Realtime code, generated Prisma code, and
-several unused files. Some of this is harmless, but it makes future changes
-slower and more error-prone.
-
-Recommended cleanup:
-
-- Remove the unused Redux auth state or replace it with one real session provider.
-  The current Redux user ID type is numeric while Supabase user IDs are UUIDs.
-- Remove unused `useMe`, placeholder Result route, old assets, and old protocol
-  utilities after confirming no active imports.
-- Move the WebSocket implementation into separate modules for protocol parsing,
-  state transitions, transcript repository, audio buffering, and AI orchestration.
-- Add a formatter and stricter lint rules.
-- Avoid dynamic-importing the database and enums on every persisted message; use
-  explicit dependency injection for the repository layer instead.
-
-### 13. Test coverage is incomplete
-
-Severity: medium.
-
-Existing tests cover the core PCM/WAV and fake-service socket loop. They do not
-cover authenticated CV upload, Prisma writes, ownership enforcement, profile
-isolation, refresh recovery, normal completion UI, reconnect behavior, or real
-device routing.
-
-The old client `interviewTurnGate` test currently cannot run from the client
-package because `tsx` is not installed there. That test validates old Realtime
-behavior and should be removed with the legacy code instead of repaired.
-
-Required improvement:
-
-- Add server integration tests with a test database.
-- Add ownership tests for two different users.
-- Add browser end-to-end tests for upload, start, transcript persistence,
-  completion, profile visibility, and refresh recovery.
-- Keep real OpenAI smoke tests optional and separate from normal CI.
-
-### 14. Frontend bundle should be reduced
-
-Severity: low to medium.
-
-The production client build currently emits an initial JavaScript bundle around
-900 KB before compression and emits Vite's large-chunk warning.
-
-Recommended improvement:
-
-- Lazy-load interview history and authentication routes.
-- Remove old Realtime, unused dependencies, and unused assets.
-- Review whether both Chakra and Tailwind are needed long term.
-- Measure again before manually tuning bundler chunk settings.
-
-## Recommended implementation order
-
-1. Fix normal completion handling and protect all private frontend routes.
-2. Implement interview fetch/resume so refresh does not lose an existing record.
-3. Remove old Realtime/Gemini/evaluation code and obsolete tests.
-4. Replace word-count completion with structured interviewer progress and quality
-   decisions.
-5. Redesign history as paginated list plus transcript detail.
-6. Add microphone calibration, manual device choice, reconnect behavior, and
-   better voice diagnostics.
-7. Add rate limits, WebSocket origin/ticket validation, privacy controls, and
-   production logging.
-8. Add integration and end-to-end tests, then address bundle size and remaining
-   UI polish.
-
-## Current validation status
-
-The most recent local checks completed during the audit:
-
-- server TypeScript typecheck passed
-- server WebSocket unit tests passed
-- client production build passed
-- client lint passed with existing Fast Refresh warnings in Chakra helper files
-- AudioWorklet PCM16 tests passed at 44.1 kHz and 48 kHz
-- Prisma schema validation passed
-
-The old client Realtime turn-gate test failed to start because the client package
-does not contain the `tsx` runner. It should be deleted with the obsolete
-Realtime turn-gate code.
-
-## Useful commands
-
-```bash
-cd server
-npm run dev
-npm run typecheck
-npm test
-npm run db:generate
-npm run db:deploy
-```
-
-```bash
-cd client
-npm run dev
-npm run build
-npm run lint
-node --test tests/micProcessor.test.mjs
-```
-
-## Important environment rules
-
-Never place real API keys, database passwords, Supabase secrets, or access tokens
-in this document, the README, client source code, or version control. Use `.env`
-files locally and production secret management in deployed environments.
+# Current project context — 2026-12-13
+
+Earlier versions of this file (2026-09-30 and before) are in git history; they describe the superseded
+assessment-plan flow.
+
+## Read this first
+
+- Product and plan: [specs/README.md](specs/README.md) (spec index, waves, known gaps) and
+  [specs/PROGRESS.md](specs/PROGRESS.md) (status of every spec plus a dated log).
+- Architecture: [specs/ARCHITECTURE.md](specs/ARCHITECTURE.md). Its HTTP and data-model sections still describe
+  the old daily-hour slots (follow-up 82 below); specs 59–64 are the current contract.
+- UI: [specs/DESIGN-SYSTEM.md](specs/DESIGN-SYSTEM.md), transcribed from the approved prototype in
+  [design/v3/](design/v3/) (approved 2026-12-12). [design/README.md](design/README.md) records how it was chosen.
+- Latest verification: [docs/research/round4-verification.md](docs/research/round4-verification.md).
+
+## Product, as built
+
+1. The teacher creates an assignment: title, PDF and one deadline ("Students can take it until"). There are
+   no daily hours and no per-student slots.
+2. A background worker prepares it: `READ_PDF → BUILD_GUIDE → MAKE_AUDIO → SCHEDULE → PUBLISH`. BUILD_GUIDE asks
+   the AI for a topic guide (3+ topics, each citing a PDF section and page, with opening and easier questions in
+   Roman Urdu and English). If preparation fails, the teacher sees an error and can try again.
+3. Students take a short spoken interview with the AI examiner at any time before the deadline. The interview
+   length depends on the content. Each student gets an ORIGINAL grant from publish to `dueAt`, with
+   `slotStartsAt` null. Older slot grants still work.
+4. After the deadline, the teacher selects students in Class Results and gives them a retake. This creates a
+   RETAKE grant that opens now and closes at a time the teacher picks (in the future, at most 60 days away), with
+   an optional note of up to 500 characters. Students who are in an interview at that moment are skipped.
+5. The latest ready attempt counts. The report shows a score out of 10, the wrong answers and the concepts.
+   Student statuses: not_taken, in_interview, marking, marked, edited, marking_failed, missed_deadline,
+   retake_open.
+
+Main routes (under `/api`):
+- Teacher: `GET /teacher/home`, `POST /classrooms/:classroomId/viva-assignments`, `POST /viva-assignments/:id/pdf`,
+  `POST|GET /viva-assignments/:id/prepare`, `GET /viva-assignments/:id/class`, `GET /viva-assignments/:id/topics`,
+  `POST /viva-assignments/:assignmentId/retakes`, `GET /viva-attempts/:attemptId/report`,
+  `POST /viva-attempts/:attemptId/score`, `POST /viva-attempts/:attemptId/mark/retry`.
+- Student: `GET /student/viva`, `POST /student/viva/:assignmentId/join`.
+- Live voice: the WebSocket at `/ws/interview`. The old `/viva-participants/:participantId/new-slot` route is
+  retired.
+
+## UI (round 4 redesign)
+
+The design combines "paper" and "signal" on a sage background. Tokens:
+- canvas `#edf1ec`, ink `#171c18`;
+- forest `#1f4d3b` for primary actions;
+- ochre `#c98d1c` for warnings and attention;
+- clay `#b9472a` for errors and wrong answers.
+
+Fonts are Bricolage Grotesque (display), Figtree (text) and Noto Naskh Arabic (Urdu). Earlier looks were rejected:
+white with a serif, dark with many colours, and grey with blue. Round-3 prototypes are in `design/_rejected/`.
+
+## How work gets done
+
+- **Codex implements; Claude plans and monitors.** Specs run through `scripts/codex-run-specs.sh START END`
+  (`codex exec -m gpt-6.2-sol`, high effort for Heavy specs, medium otherwise, up to 3 attempts, gates after
+  each). The watchdog `scripts/codex-watchdog.sh` exits when the run stops or stalls. Logs are in
+  `docs/planning/codex-run/`.
+- Codex's sandbox needs `sysctl kernel.apparmor_restrict_unprivileged_userns=0`.
+- For specs 64–75, the runner refreshes screenshot baselines. Its prompt also lets Codex update old e2e
+  assertions, and mark a test `test.fixme` with "re-enable in spec NN" when it depends on a later spec. Spec 76
+  removed all of those.
+- Codex's usage limit ran out on 2026-12-13 during spec 77. It resets on **2026-12-19 at 10:21 AM**.
+- On 2026-12-13 the user approved one-off fixes by Claude while Codex was unavailable. Each is logged in
+  `specs/PROGRESS.md`.
+
+## Status — 2026-12-13
+
+- Specs 00–76 are Done. Spec 77 (the acceptance pass) ran every check and they all passed:
+  - 524 server unit tests (after the fixes below);
+  - 184 client unit tests;
+  - 59 browser checks;
+  - both builds.
+
+  It is still marked Blocked only because of the follow-ups below.
+- Follow-ups (see [round4-verification.md](docs/research/round4-verification.md)):
+  - **78:** the live error message still says "check your slot".
+  - **79:** unused round-3 colour names remain in the code.
+  - **80:** the dividers in the shared stats strip are missing on Topics and Class Results.
+  - **81:** class-scale concurrency is unmeasured. Today the limit is 4 live sockets per IP, 200 per process and
+    12 upgrades per minute per IP, so a class sharing one campus IP is capped at 4 interviews at a time.
+  - **82:** ARCHITECTURE.md still describes slots.
+- Fixed on 2026-12-13 (user-approved, by Claude):
+  - The topic-guide question check accepts comma lists ("A, B, aur C ko kaise…?"), the words kis, kin and
+    kaunsa, and English wh-words after a short lead-in.
+  - After repair, topics whose questions still fail are dropped, as long as 3 or more clean topics remain.
+  - Citations accept a heading printed on the cited page when a PDF only splits into "Page N" sections.
+  - Files: `server/src/viva/live/judgePrompt.ts`, `server/src/viva/guide/generateTopicGuide.ts` and
+    `server/tests/vivaTopicGuide.test.ts`.
+- Not yet done: the user's own end-to-end test of the humanised examiner, and a real class-sized load test.
+
+### Planned next: conversational interview (2026-12-14)
+
+Specs 83–99 make the live interview end answers by itself, follow up on weak or half answers, and reply faster. Planned only,
+not built. Start with `docs/research/conversational-interview-diagnosis.md`, then `specs/83-conversational-interview-decisions.md`
+and the run order in `specs/README.md`.
+
+## Local development
+
+- API: `cd server && npm run dev` (port 3000). Worker: `cd server && npm run worker:dev`. Both use `tsx watch`;
+  a change to `.env` needs a manual restart.
+- Client: `cd client && npm run dev`. Port 5173 is used by another local project (FullStack-Project), so this
+  client runs on **5174**. The live WebSocket checks the browser Origin, so `server/.env` sets
+  `CLIENT_ORIGINS=http://localhost:5173,http://localhost:5174`. Without it, the live interview hangs on
+  "Reconnecting…".
+- Examiner settings in `server/.env`: `VIVA_EXAMINER_LANGUAGE=english`, `ELEVENLABS_LANGUAGE_CODE=en`,
+  `VIVA_EXAMINER_GENDER=male`, and `VIVA_SPEECH_SCRIPT` (default `roman`). The guide model is
+  `VIVA_GUIDE_MODEL`, falling back to `OPENAI_INTERVIEW_MODEL` (`gpt-5.6-luna`).
+- The keys in `.env` are test keys. Never print or commit them.
+- Debugging assignment preparation: the worker logs each step and, on failure, a `GUIDE_INVALID` entry with the
+  validation issues. A failing PDF can be replayed through `generateTopicGuide` with a throwaway `tsx` script
+  that prints the questions and citations.
+- E2E: Playwright uses the system Chrome at `/usr/bin/google-chrome`.

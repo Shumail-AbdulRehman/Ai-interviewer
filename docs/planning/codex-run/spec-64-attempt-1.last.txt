@@ -1,0 +1,7 @@
+Spec 64 is Done. Assignment creation now sends only the trimmed title and deadline. The focused tests verify the create request and both bulk-retake outcome lists. The spec log, progress row, and inventory are updated.
+
+Both focused tests and all 115 client unit tests passed. Typecheck and build passed. Lint passed with zero errors and 17 existing warnings.
+
+Playwright passed 37 checks with one existing skip after refreshing six screenshots in a temporary copy. All 11 visual checks then passed with updates disabled. The repository baselines still await spec 76 review.
+
+RESULT: DONE

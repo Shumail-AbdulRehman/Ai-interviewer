@@ -1,0 +1,7 @@
+Implemented [Spec 25](/home/shumail/Ai-Interviewer/specs/25-teacher-home-page.md). The teacher home shows attention items first, followed by assignment progress, class medians, and status. It polls every 30 seconds while an assignment is preparing or running.
+
+Attention actions use the class-view API to resolve student and attempt IDs. **View schedule** opens the assignment class view. Route registration remains part of spec 32.
+
+All 8 focused tests and all 48 client unit tests passed. Typecheck, lint, and build passed with 27 existing lint warnings and no new warnings. Updated the spec, progress tracker, and inventory.
+
+RESULT: DONE

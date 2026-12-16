@@ -1,0 +1,10 @@
+The visual “About one minute left” cue now follows the server’s guide-sized soft-close deadline on join and reconnect. Older socket payloads keep the 540–599 second fallback. [Live socket protocol](/home/shumail/Ai-Interviewer/specs/ARCHITECTURE.md:204)
+
+When `ELEVENLABS_TTS_MODEL` is unset, English defaults to `eleven_flash_v2_5` and `urdu_mix` defaults to `eleven_v3_conversational`. Explicit overrides take precedence.
+
+- **Server** — Typecheck, 491 unit tests, and build passed.
+- **Client** — `tsc -b`, 116 unit tests, and build passed. Lint reported 0 errors and 17 existing warnings. Playwright passed 37 tests with one existing skip.
+
+Added the dated [spec 58 Log note](/home/shumail/Ai-Interviewer/specs/58-humanised-interview-acceptance.md:61).
+
+RESULT: DONE

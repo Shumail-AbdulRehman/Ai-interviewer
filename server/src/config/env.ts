@@ -1,13 +1,83 @@
+import "dotenv/config";
 import { z } from "zod";
+import { DEFAULT_TTS_LANGUAGE_CODE, DEFAULT_TTS_MODEL, DEFAULT_TTS_VOICE_SETTINGS } from "../viva/audio/ttsProvider.js";
+
+// The fastest model that held the conversation targets in docs/research/live-probe-results.md.
+const DEFAULT_LIVE_MODEL = "gpt-6-luna";
 
 const boolean = z.enum(["true", "false"]).default("false").transform(value => value === "true");
+const model = z.string().trim().min(1).optional();
+const numeric = z.string().trim().min(1).pipe(z.coerce.number());
+const voiceLevel = numeric.pipe(z.number().min(0).max(1));
+const waitMs = numeric.pipe(z.number().int().min(100).max(60_000));
+const timezone = z.string().min(1).refine(value => {
+  if (/^[+-]/.test(value)) return false;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}, "Expected a supported IANA timezone");
 
 const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   CLIENT_ORIGINS: z.string().default("http://localhost:5173"),
   ASSIGNMENT_INTERVIEWS_ENABLED: boolean,
   ENABLE_LEGACY_CV: boolean,
+  VIVA_TIMEZONE: timezone.default("Asia/Karachi"),
+  VIVA_GUIDE_MODEL: model,
+  VIVA_LIVE_MODEL: model,
+  VIVA_MARKING_MODEL: model,
+  VIVA_WAIT_FINISHED_MS: waitMs.default(600),
+  VIVA_WAIT_UNSURE_MS: waitMs.default(1_200),
+  VIVA_WAIT_UNFINISHED_MS: waitMs.default(2_500),
+  VIVA_WAIT_MAX_MS: waitMs.default(4_000),
+  VIVA_REPLY_SLOW_MS: waitMs.default(1_500),
+  VIVA_REPLY_TIMEOUT_MS: waitMs.default(4_000),
+  ELEVENLABS_STT_LANGUAGE: z.enum(["ur", "en", "auto"]).default("ur"),
+  ELEVENLABS_STT_MODEL: model.default("scribe_v3_live"),
+  ELEVENLABS_TTS_MODEL: model,
+  ELEVENLABS_VOICE_ID: z.string().trim().transform(value => value || undefined).optional(),
+  ELEVENLABS_VOICE_STABILITY: voiceLevel.default(DEFAULT_TTS_VOICE_SETTINGS.stability),
+  ELEVENLABS_VOICE_SIMILARITY: voiceLevel.default(DEFAULT_TTS_VOICE_SETTINGS.similarity_boost),
+  ELEVENLABS_VOICE_STYLE: voiceLevel.default(DEFAULT_TTS_VOICE_SETTINGS.style),
+  ELEVENLABS_VOICE_SPEED: numeric.pipe(z.number().min(0.7).max(1.2)).default(DEFAULT_TTS_VOICE_SETTINGS.speed),
+  ELEVENLABS_LANGUAGE_CODE: z.string().trim().toLowerCase().regex(/^[a-z]{2,3}$/).default(DEFAULT_TTS_LANGUAGE_CODE),
+  VIVA_EXAMINER_GENDER: z.enum(["female", "male", "neutral"]).default("neutral"),
+  VIVA_EXAMINER_LANGUAGE: z.enum(["english", "urdu_mix"]).default("english"),
+  VIVA_SPEECH_SCRIPT: z.enum(["roman", "urdu"]).default("roman"),
+}).superRefine((env, ctx) => {
+  const ordered = [
+    ["VIVA_WAIT_FINISHED_MS", "VIVA_WAIT_UNSURE_MS"], ["VIVA_WAIT_UNSURE_MS", "VIVA_WAIT_UNFINISHED_MS"],
+    ["VIVA_WAIT_UNFINISHED_MS", "VIVA_WAIT_MAX_MS"], ["VIVA_REPLY_SLOW_MS", "VIVA_REPLY_TIMEOUT_MS"],
+  ] as const;
+  for (const [shorter, longer] of ordered) {
+    if (env[shorter] > env[longer]) ctx.addIssue({ code: "custom", path: [shorter], message: `${shorter} must not exceed ${longer}.` });
+  }
 });
 
-export const config = schema.parse(process.env);
+export function readConfig(env: NodeJS.ProcessEnv) {
+  const parsed = schema.parse(env);
+  const interview = env.OPENAI_INTERVIEW_MODEL?.trim() || "gpt-5.6-luna";
+  return {
+    ...parsed,
+    ELEVENLABS_TTS_MODEL: parsed.ELEVENLABS_TTS_MODEL ??
+      (parsed.VIVA_EXAMINER_LANGUAGE === "english" ? "eleven_flash_v2_5" : DEFAULT_TTS_MODEL),
+    VIVA_GUIDE_MODEL: parsed.VIVA_GUIDE_MODEL ?? interview,
+    VIVA_LIVE_MODEL: parsed.VIVA_LIVE_MODEL ?? (env.OPENAI_FAST_INTERVIEW_MODEL?.trim() || DEFAULT_LIVE_MODEL),
+    VIVA_MARKING_MODEL: parsed.VIVA_MARKING_MODEL ?? (env.OPENAI_EVALUATION_MODEL?.trim() || interview),
+  };
+}
+
+export const config = readConfig(process.env);
 export const clientOrigins = config.CLIENT_ORIGINS.split(",").map(origin => origin.trim()).filter(Boolean);
+
+/** After sleep or a network change, a connection can look open while nothing answers. Without these limits a query on it waits for many minutes. */
+export const databaseTimeouts = { connectionTimeoutMillis: 10_000, query_timeout: 30_000 };
+
+export function queueDatabaseUrl() {
+  const url = process.env.QUEUE_DATABASE_URL || process.env.DIRECT_URL || process.env.DATABASE_URL;
+  if (!url) throw new Error("QUEUE_DATABASE_URL, DIRECT_URL, or DATABASE_URL is required for Viva jobs.");
+  return url;
+}

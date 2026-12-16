@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Raza · Assignment 3 · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="index.html">Viva <span>/ CS-212</span></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="results.html" aria-current="page">Assignments</a>
+    <a href="#">Students</a>
+  </nav>
+  <div class="who">Dr. Ayesha Siddiqui <span class="avatar" aria-hidden="true">AS</span></div>
+</header>
+
+<main class="page">
+  <p class="crumbs"><a href="results.html">Assignment 3</a> / Hamza Raza</p>
+  <div class="page-head">
+    <div>
+      <h1>Hamza Raza</h1>
+      <p class="lede">BSCS-22-041 · interviewed 15 Dec at 10:20 · 8 min 40 s</p>
+    </div>
+    <div style="display:flex; gap: var(--space-2)">
+      <a class="btn btn-quiet" href="#">Previous</a>
+      <a class="btn btn-secondary" href="#">Next student</a>
+    </div>
+  </div>
+
+  <div class="report-grid section">
+    <aside class="aside">
+      <div class="panel">
+        <div class="label">Score</div>
+        <div class="score-big" style="margin-top: var(--space-2)">4.5<small> / 10</small></div>
+        <p class="small muted" style="margin: var(--space-3) 0 var(--space-4)">2 of 5 concepts understood. Strongest on hashing basics, weakest on deletion.</p>
+        <button class="btn btn-secondary" type="button" style="width:100%" id="override-open" aria-expanded="false" aria-controls="override">Change score</button>
+        <form class="override" id="override" hidden onsubmit="return false">
+          <div class="field">
+            <label for="new-score">New score out of 10</label>
+            <input class="input" id="new-score" type="number" min="0" max="10" step="0.5" value="5.0" style="max-width:120px">
+          </div>
+          <div class="field">
+            <label for="reason">Reason, kept with the mark</label>
+            <textarea class="input" id="reason" rows="3" style="height:auto; padding: var(--space-3)">Explained tombstones correctly in the follow-up discussion in class.</textarea>
+          </div>
+          <div class="override-actions">
+            <button class="btn btn-primary" type="submit">Save score</button>
+            <button class="btn btn-quiet" type="button" id="override-cancel">Cancel</button>
+          </div>
+          <span class="ai-score">The AI score of 4.5 stays on record.</span>
+        </form>
+      </div>
+      <div class="panel">
+        <dl class="dl">
+          <dt>Understood</dt><dd>2 concepts</dd>
+          <dt>Partly</dt><dd>1 concept</dd>
+          <dt>Not understood</dt><dd>2 concepts</dd>
+          <dt>Questions</dt><dd>11</dd>
+          <dt>Language</dt><dd>Urdu and English</dd>
+        </dl>
+      </div>
+      <nav class="small" aria-label="On this page" style="display:grid; gap: var(--space-2)">
+        <a href="#concepts">Concepts</a>
+        <a href="#transcript">Full transcript</a>
+      </nav>
+    </aside>
+
+    <div>
+      <section id="concepts" aria-labelledby="c-h">
+        <h2 class="h2" id="c-h" style="margin-bottom: var(--space-2)">Concepts</h2>
+        <p class="small muted" style="margin:0 0 var(--space-4)">Weakest first. Highlighted words are where the answer went wrong, quoted as spoken.</p>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Deletion with tombstones</h3><span class="verdict miss">Not understood</span></div>
+          <p class="why">Believes a deleted slot can simply be emptied. Did not see that this breaks later searches in open addressing, even after a hint.</p>
+          <dl class="exchange">
+            <dt>Asked</dt><dd class="q">Linear probing table se ek key delete karni ho to aap kya karenge?</dd>
+            <dt>Said</dt><dd class="a">"Us slot ko <mark>null kar denge, phir woh jagah dobara use ho sakti hai</mark>."</dd>
+            <dt class="problem">Problem</dt><dd class="note">Emptying the slot stops a probe sequence early, so keys inserted after it can no longer be found.</dd>
+          </dl>
+          <dl class="exchange">
+            <dt>Asked</dt><dd class="q">Agar delete ke baad ek aur key search karein jo usi cluster mein thi?</dd>
+            <dt>Said</dt><dd class="a">"Woh mil jayegi kyun ke <mark>hash same hai</mark>."</dd>
+            <dt class="problem">Problem</dt><dd class="note">The same hash is not enough; the search stops at the first empty slot.</dd>
+          </dl>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Primary clustering in linear probing</h3><span class="verdict miss">Not understood</span></div>
+          <p class="why">Could describe linear probing but could not explain why long runs form or why they slow inserts.</p>
+          <dl class="exchange">
+            <dt>Asked</dt><dd class="q">Linear probing mein clusters kyun bante hain?</dd>
+            <dt>Said</dt><dd class="a">"Jab <mark>table full hoti hai tab</mark> clusters bante hain."</dd>
+            <dt class="problem">Problem</dt><dd class="note">Clusters form well before the table is full; any key hashing into a run extends it.</dd>
+          </dl>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Load factor and resizing</h3><span class="verdict partial">Partly</span></div>
+          <p class="why">Knew to resize at a threshold, but said keys can be copied to the same indexes.</p>
+          <dl class="exchange">
+            <dt>Asked</dt><dd class="q">Resize ke baad purani keys ka kya hota hai?</dd>
+            <dt>Said</dt><dd class="a">"Nayi array mein <mark>same index pe copy</mark> ho jati hain."</dd>
+            <dt class="problem">Problem</dt><dd class="note">Every key must be rehashed because the index depends on the table size.</dd>
+          </dl>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Hash functions</h3><span class="verdict ok">Understood</span></div>
+          <p class="why">Explained uniform distribution and why modulo a prime spreads keys better, with a correct example.</p>
+        </article>
+
+        <article class="concept">
+          <div class="concept-head"><h3>Chaining vs open addressing</h3><span class="verdict ok">Understood</span></div>
+          <p class="why">Compared memory use and behaviour at high load correctly.</p>
+        </article>
+      </section>
+
+      <section id="transcript" class="section" aria-labelledby="t-h">
+        <h2 class="h2" id="t-h" style="margin-bottom: var(--space-4)">Full transcript</h2>
+        <div class="transcript">
+          <div class="turn"><span class="who">Examiner</span><span class="text">Hash function ka main kaam kya hota hai, apne alfaaz mein bataiye?</span></div>
+          <div class="turn student"><span class="who">Hamza</span><span class="text">Hash function key ko ek index mein convert karta hai, aur ideally keys evenly spread honi chahiye taake collisions kam hon.</span></div>
+          <div class="turn"><span class="who">Examiner</span><span class="text">Aur table ka size prime kyun rakhte hain?</span></div>
+          <div class="turn student"><span class="who">Hamza</span><span class="text urdu">اگر سائز prime ہو تو modulo کے بعد پیٹرن کم بنتے ہیں</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+  const open = document.getElementById("override-open"), form = document.getElementById("override");
+  open.addEventListener("click", () => { form.hidden = false; open.hidden = true; open.setAttribute("aria-expanded", "true"); document.getElementById("new-score").focus(); });
+  document.getElementById("override-cancel").addEventListener("click", () => { form.hidden = true; open.hidden = false; open.setAttribute("aria-expanded", "false"); open.focus(); });
+</script>
+</body>
+</html>

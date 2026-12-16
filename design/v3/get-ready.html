@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get ready · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header class="bar"><a href="student-home.html" data-brand aria-label="Viva, your interviews"></a><span class="mut sm">CS-212 Data Structures</span></header>
+<main class="focus">
+  <a class="back" href="student-home.html"><span data-i="back"></span>Your interviews</a>
+  <h1 tabindex="-1">Check your sound first</h1>
+  <p class="sub">Then you’ll start <b>Hash tables and collision resolution</b>.</p>
+  <div class="ready">
+    <section aria-labelledby="sc"><h2 id="sc" class="sr">Sound check</h2>
+      <ol class="chk">
+        <li class="done"><span class="tick"><span data-i="check"></span></span><div><h3>Microphone</h3><p>Built-in microphone. We can hear you.</p></div><div class="act lvl" data-bars="12" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"></div></li>
+        <li id="snd"><span class="tick"><span data-i="check"></span></span><div><h3>Speaker or headphones</h3><p id="sndp">Play a short sound. Headphones work best.</p></div><div class="act"><button class="btn" id="play" type="button"><span data-i="play"></span>Play sound</button></div></li>
+        <li id="qt"><span class="tick"><span data-i="check"></span></span><div><h3>A quiet place</h3><p>Noise makes your answers harder to hear.</p></div><div class="act"><button class="btn" id="quiet" type="button">I'm somewhere quiet</button></div></li>
+      </ol>
+      <div class="start"><a class="btn pri lg" href="live.html">Start interview</a><span class="faint">You have one attempt. Finish it in one go.</span></div>
+    </section>
+    <aside class="how"><h2>How it goes</h2><ul>
+      <li><h3>You talk, it listens</h3><p>Answer out loud in English, Urdu or a mix. There is nothing to type or press.</p></li>
+      <li><h3>Expect “why?”</h3><p>Follow-up questions are normal. They don’t mean you were wrong.</p></li>
+      <li><h3>Ask for time</h3><p>Say “give me a moment” or “can you repeat that?” whenever you need to.</p></li></ul></aside>
+  </div>
+</main>
+<script src="shell.js"></script>
+<script>
+const p=document.getElementById("play"),d=(i)=>document.getElementById(i).classList.add("done");
+p.onclick=()=>{if(p.dataset.h){d("snd");document.getElementById("sndp").textContent="You heard the test sound.";p.textContent="Play again";return}p.dataset.h=1;p.textContent="I heard it"};
+document.getElementById("quiet").onclick=e=>{d("qt");e.target.remove()};
+</script>
+</body>
+</html>

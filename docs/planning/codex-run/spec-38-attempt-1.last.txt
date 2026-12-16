@@ -1,0 +1,5 @@
+Implemented [spec 38](/home/shumail/Ai-Interviewer/specs/38-abandoned-attempt-marking.md). Reservation recovery and the worker sweep now queue marking exactly once for expired Viva attempts and repair previously abandoned attempts that have no marking work. Both paths use the worker’s existing two-minute hard-deadline grace.
+
+All 21 focused tests and all 295 server unit tests passed. Server typecheck and build passed. The spec, progress tracker, and inventory are updated.
+
+RESULT: DONE

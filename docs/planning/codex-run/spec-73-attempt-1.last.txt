@@ -1,0 +1,7 @@
+Implemented spec 73 and marked it Done. My interviews now shows all six window states, a deadline countdown, and the right start, retake, or rejoin action. Completed setup checks carry forward to the live screen.
+
+All 19 focused tests and 165 client unit tests passed. Typecheck, lint, and build passed with 17 existing lint warnings and the existing build size advisory. Playwright passed 38 checks with one existing skip. Desktop and mobile snapshots passed in a temporary copy.
+
+Updated the [spec log](/home/shumail/Ai-Interviewer/specs/73-my-interview-round4.md#log), [progress tracker](/home/shumail/Ai-Interviewer/specs/PROGRESS.md), and [inventory](/home/shumail/Ai-Interviewer/specs/inventory/73-my-interview-round4.md).
+
+RESULT: DONE

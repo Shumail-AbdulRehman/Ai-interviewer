@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { apiGet, apiPost, messageFor } from "@/api/platform.api";
-import Feedback from "@/components/product/Feedback";
+import { Bone, Button, Notice, Page, PageTop, Tile } from "@/components/viva/ui";
 
 type Preview = { data: { classroom: { name: string; courseCode?: string | null; description?: string | null }; state: "ALREADY_MEMBER" | "PENDING" | "CAN_REQUEST" } };
 type RequestResult = { data: { status: "PENDING" | "ALREADY_MEMBER" } };
@@ -12,62 +12,76 @@ export default function JoinClassroom() {
   const { classCode = "" } = useParams();
   const queryClient = useQueryClient();
   const accountRole = queryClient.getQueryData<{ data: { accountRole: "TEACHER" | "STUDENT" } }>(["me"])?.data.accountRole;
-  const [preview, setPreview] = useState<Preview["data"]>();
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [invalid, setInvalid] = useState(false);
-  const [retry, setRetry] = useState(0);
+  const previewKey = ["classroom-join-preview", classCode];
+  const invitation = useQuery({
+    queryKey: previewKey,
+    queryFn: async () => (await apiGet<Preview>(`/classrooms/join-preview/${encodeURIComponent(classCode)}`)).data,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const request = useMutation({
+    mutationFn: ({ code, note }: { code: string; note: string }) =>
+      apiPost<RequestResult>("/classrooms/join-requests", { code, note: note.trim() || undefined }),
+    onSuccess: ({ data }, { code }) => {
+      queryClient.setQueryData<Preview["data"]>(["classroom-join-preview", code],
+        current => current && { ...current, state: data.status });
+    },
+  });
+  const preview = invitation.data;
+  const invalid = axios.isAxiosError(invitation.error) && invitation.error.response?.data?.code === "INVALID_JOIN_LINK";
+  const toHome = <Button className="mt-[18px]" to="/">Back to home</Button>;
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError("");
-    setInvalid(false);
-    setPreview(undefined);
-    apiGet<Preview>(`/classrooms/join-preview/${encodeURIComponent(classCode)}`)
-      .then(response => { if (active) setPreview(response.data); })
-      .catch(cause => {
-        if (!active) return;
-        const message = messageFor(cause);
-        setInvalid(axios.isAxiosError(cause) && cause.response?.data?.code === "INVALID_JOIN_LINK");
-        setError(message);
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [classCode, retry]);
-
-  const request = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const response = await apiPost<RequestResult>("/classrooms/join-requests", { code: classCode, note: note.trim() || undefined });
-      setPreview(value => value ? { ...value, state: response.data.status === "ALREADY_MEMBER" ? "ALREADY_MEMBER" : "PENDING" } : value);
-    } catch (cause) {
-      setError(messageFor(cause));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return <main className="ui-page ui-page-narrow">
-    <Link to="/" className="ui-link text-sm">← Back to workspace</Link>
-    <div className="mt-8 border-t border-[var(--ui-rule)] pt-8">
-      <p className="ui-kicker">Class invitation</p>
-      {loading && <div role="status" className="mt-8"><div className="ui-skeleton h-4 w-32" /><div className="ui-skeleton mt-4 h-9 w-3/4" /><p className="ui-meta mt-6">Checking invitation…</p></div>}
-      {preview && <>
-        <p className="ui-meta mt-7 font-semibold uppercase tracking-wide">{preview.classroom.courseCode || "Classroom"}</p>
-        <h1 tabIndex={-1} className="ui-page-title mt-2">{preview.classroom.name}</h1>
-        {preview.classroom.description && <p className="mt-4 max-w-[65ch] whitespace-pre-wrap text-[var(--ui-secondary)]">{preview.classroom.description}</p>}
-        <hr className="ui-rule my-8" />
-        {preview.state === "ALREADY_MEMBER" && <section role="status"><h2 className="ui-section-title">You’re already in this class</h2><p className="ui-meta mt-2">Your assignments are available in your workspace.</p><Link className="ui-button mt-6" to="/student/assignments">View assignments</Link></section>}
-        {preview.state === "PENDING" && <section role="status"><h2 className="ui-section-title">Request sent</h2><p className="ui-meta mt-2">Your teacher needs to approve it before you can access class work.</p><Link className="ui-link mt-6 inline-block" to="/">Back to workspace</Link></section>}
-        {preview.state === "CAN_REQUEST" && (accountRole === "TEACHER" ? <section><h2 className="ui-section-title">Student account required</h2><p className="ui-meta mt-2">Class invitations are for students. You’re signed in with a teacher account.</p><Link className="ui-link mt-6 inline-block" to="/">Return to your workspace</Link></section> : <section><h2 className="ui-section-title">Request access</h2><p className="ui-meta mt-2">Your teacher will review your request before you can see assignments.</p><form onSubmit={request} className="mt-7 max-w-[540px]"><label htmlFor="join-note" className="block text-sm font-semibold">Note to teacher <span className="font-normal text-[var(--ui-muted)]">(optional)</span></label><textarea id="join-note" className="ui-field mt-2" rows={3} maxLength={300} value={note} onChange={event => setNote(event.target.value)} /><p className="ui-meta mt-2">Up to 300 characters.</p>{error && <div className="mt-5"><Feedback error>{error}</Feedback></div>}<button type="submit" disabled={busy} className="ui-button mt-6">{busy ? "Sending request…" : "Request to join"}</button></form></section>)}
-      </>}
-      {!loading && !preview && <section><h1 tabIndex={-1} className="ui-page-title mt-5">{invalid ? "This invitation is unavailable" : "Could not check this invitation"}</h1><p className="ui-meta mt-4">{invalid ? "The link may have expired or your teacher may have replaced it. Ask your teacher for a new invitation." : "Check your connection and try again. Your invitation will stay in the address bar."}</p>{!invalid && <button type="button" className="ui-button mt-6" onClick={() => setRetry(value => value + 1)}>Retry</button>}{invalid && <Link className="ui-link mt-6 inline-block" to="/">Back to workspace</Link>}</section>}
-    </div>
-  </main>;
+  return (
+    <Page busy={invitation.isPending}>
+      <PageTop back={{ label: "Home", to: "/" }} />
+      <div className="max-w-[560px]">
+        {invitation.isPending ? <><h1 tabIndex={-1}>Join a course</h1><p role="status" className="sr">Looking for the course</p>
+          <div className="pan mt-7 grid gap-3" aria-hidden="true"><Bone className="h-5 w-1/2" /><Bone className="h-4 w-24" /><Bone className="mt-3 h-4 w-full" /><Bone className="h-4 w-3/4" /></div></> : !preview ? (
+          <>
+            <h1 tabIndex={-1}>Join a course</h1>
+            <Notice tone="red" title={invalid ? "This invite link does not work any more" : "The course could not be loaded"}
+              actions={!invalid && <Button size="sm" onClick={() => void invitation.refetch()}>Try again</Button>}>
+              {invalid ? "Ask your teacher for a new one." : "Check your connection and try again."}
+            </Notice>
+            {toHome}
+          </>
+        ) : (
+          <>
+            <div className="hd">
+              <Tile name={preview.classroom.name} large active />
+              <div><h1 tabIndex={-1}>{preview.classroom.name}</h1>{preview.classroom.courseCode && <p className="meta">{preview.classroom.courseCode}</p>}</div>
+            </div>
+            {preview.classroom.description && <p className="lead mt-5 whitespace-pre-wrap" dir="auto">{preview.classroom.description}</p>}
+            {preview.state === "ALREADY_MEMBER" ? <><Notice tone="blue" title="You’re already in this course." />{toHome}</>
+              : preview.state === "PENDING" ? (
+                <><Notice tone="blue" title="Request sent.">Interviews for this course show up once your teacher approves it.</Notice>{toHome}</>
+              ) : accountRole === "TEACHER" ? (
+                <><Notice tone="amber" title="You’re signed in as a teacher.">Only student accounts can join a course.</Notice>{toHome}</>
+              ) : (
+                <form className="mt-[26px]" onSubmit={event => {
+                  event.preventDefault();
+                  if (!request.isPending) request.mutate({ code: classCode, note });
+                }}>
+                  <p className="mut mb-5">Your teacher approves each request.</p>
+                  <div className="field">
+                    <label htmlFor="join-note">Note to your teacher <span className="font-normal text-ink-3">(optional)</span></label>
+                    <textarea className="in" id="join-note" maxLength={300} value={note} aria-describedby="join-note-hint"
+                      placeholder="For example, your roll number" onChange={event => setNote(event.target.value)} />
+                    <p id="join-note-hint" className="hint">Up to 300 characters</p>
+                  </div>
+                  {request.isError && request.variables?.code === classCode && (
+                    <Notice tone="red" title="Your request was not sent" className="mb-5">{messageFor(request.error)}</Notice>
+                  )}
+                  <Button type="submit" variant="primary" size="lg" disabled={request.isPending}>{request.isPending ? "Sending…" : "Ask to join"}</Button>
+                </form>
+              )}
+          </>
+        )}
+      </div>
+    </Page>
+  );
 }

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New assignment · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-shell="teacher" data-current="new"></aside>
+  <main class="main">
+    <div class="top"><a class="crumb" href="home.html">← Home</a></div>
+    <h1>New assignment</h1>
+    <div class="sub"><span>Upload it and choose when interviews happen. Viva does the rest.</span></div>
+
+    <div class="form-split">
+      <form onsubmit="return false">
+        <div class="field"><label for="t">Title</label><input class="input" id="t" value="A3 · Hash tables and collision resolution"></div>
+        <div class="field">
+          <span class="label">Assignment PDF</span>
+          <div class="drop filled"><span class="file-ico">PDF</span><div style="flex:1"><b>A3_hash_tables.pdf</b><div class="small faint">6 pages · text is readable</div></div><button class="btn btn-sm btn-ghost" type="button">Replace</button></div>
+          <span class="hint">Students are tested only on what's in this file.</span>
+        </div>
+        <div class="two">
+          <div class="field"><label for="d1">Interviews from</label><input class="input" id="d1" type="date" value="2026-12-15"></div>
+          <div class="field"><label for="d2">Until</label><input class="input" id="d2" type="date" value="2026-12-17"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="h1">Daily hours</label><div style="display:flex;gap:10px;align-items:center"><input class="input" id="h1" type="time" value="09:00"><span class="faint">to</span><input class="input" aria-label="Daily hours end" type="time" value="16:00"></div></div>
+          <div class="field"><span class="label">Students</span><div style="min-height:44px;display:flex;align-items:center;gap:10px">All 42 in CS-212 <a class="small" href="#" style="color:var(--forest);font-weight:650">Change</a></div></div>
+        </div>
+        <div class="estimate"><span class="dot"></span><span>42 interviews of about 6 minutes fit in roughly <b>5 hours</b>. You've given 21, so slots will be spread out with breaks.</span></div>
+        <div class="actions"><button class="btn btn-primary btn-lg" type="submit">Create and schedule</button><a class="btn btn-ghost btn-lg" href="home.html">Cancel</a></div>
+      </form>
+      <aside aria-labelledby="next">
+        <h2 id="next">What happens next</h2>
+        <ol class="steps">
+          <li><div><b>Topics are found in the PDF</b><p>About a minute. You can see exactly what will be tested.</p></div></li>
+          <li><div><b>Each student gets a slot</b><p>Spread across the days and hours you chose.</p></div></li>
+          <li><div><b>A short spoken interview</b><p>Sized to the assignment, usually 4 to 8 minutes. The examiner follows up until it's clear what each student understands.</p></div></li>
+          <li><div><b>You get a mark out of 10</b><p>With every wrong answer quoted, and why it's wrong.</p></div></li>
+        </ol>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="shell.js"></script>
+</body>
+</html>

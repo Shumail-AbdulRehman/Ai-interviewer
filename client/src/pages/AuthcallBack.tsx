@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { safeReturnTo } from "@/lib/returnTo";
 import AuthLayout from "@/layouts/AuthLayout";
-import Feedback from "@/components/product/Feedback";
+import { BrandMark, Button, Notice } from "@/components/viva/ui";
 
 export default function AuthCallback() {
   const [error, setError] = useState("");
@@ -25,8 +25,15 @@ export default function AuthCallback() {
     return () => { active = false; };
   }, [navigate, queryClient]);
   const destination = safeReturnTo(sessionStorage.getItem("auth-return-to"));
-  return <AuthLayout><main>
-    <p className="ui-kicker mb-3">Account access</p>
-    {error ? <><h1 tabIndex={-1}>Sign in needs another try</h1><div className="mt-6"><Feedback error>{error}</Feedback></div><Link className="ui-button mt-6" to={`/login?returnTo=${encodeURIComponent(destination)}`}>Back to sign in</Link></> : <><h1 tabIndex={-1}>Completing sign in</h1><p role="status" className="ui-meta mt-4">Checking your account and opening your workspace…</p></>}
-  </main></AuthLayout>;
+  return (
+    <AuthLayout>
+      {error ? (
+        <>
+          <h1 tabIndex={-1}>That did not work</h1>
+          <Notice tone="red" title="You’re not signed in">{error}</Notice>
+          <Button variant="primary" size="lg" className="mt-6" to={`/login?returnTo=${encodeURIComponent(destination)}`}>Back to sign in</Button>
+        </>
+      ) : <div className="text-center"><span className="joining" aria-hidden="true"><BrandMark /></span><h1 tabIndex={-1}>Signing you in</h1></div>}
+    </AuthLayout>
+  );
 }

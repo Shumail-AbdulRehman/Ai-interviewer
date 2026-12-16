@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="mark">V</span>Viva</a>
+    <button class="course" type="button"><span><small>Course</small>CS-212 Data Structures</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z"/></svg>Assignments<span class="badge red">3</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.7-3.2 3.1-5 6-5s5.3 1.8 6 5M16 5a3.5 3.5 0 0 1 0 7M18.5 14.6c1.4.8 2.2 2.4 2.5 4.9"/></svg>Students</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-label">Assignments</div>
+      <a href="results.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A3 · Hash tables</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A4 · Heaps</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A2 · Linked lists</a>
+    </nav>
+    <div class="me"><span class="avatar">AS</span><span>Dr. Ayesha Siddiqui<small>Professor</small></span></div>
+  </aside>
+  <main class="main">
+
+<div class="page narrow">
+  <h1>States</h1><p class="muted" style="margin-top:6px">Loading, empty, error and interruption states across the product.</p>
+
+  <div class="state-label">Teacher · right after creating an assignment</div>
+  <div class="notice"><span class="spinner" aria-hidden="true"></span><div class="grow"><b>Preparing A3 · Hash tables</b><p>You can leave this page. Students get their slots as soon as this finishes.</p>
+    <ul class="checklist"><li><span class="tick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Read the PDF (6 pages)</li><li><span class="tick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Found 5 topics</li><li><span class="spinner" style="width:16px;height:16px;margin:0"></span>Preparing the opening questions</li><li><span class="tick todo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Schedule 42 students</li></ul></div></div>
+
+  <div class="state-label">Teacher · PDF can't be read</div>
+  <div class="notice red"><span style="color: var(--red)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg></span><div class="grow"><b>This PDF has no readable text</b><p>It looks like a scan. Export the assignment from Word or Google Docs as a PDF and upload that.</p></div><div class="actions"><button class="btn btn-secondary btn-sm" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 15v4.5h15V15"/></svg>Upload another</button></div></div>
+
+  <div class="state-label">Teacher · before the first interview</div>
+  <div class="card empty"><h2>No interviews yet</h2><p>The first slot is Monday 15 December at 09:00. Marks appear here a minute after each student finishes.</p></div>
+
+  <div class="state-label">Teacher · interview finished, still marking</div>
+  <div class="notice"><span class="spinner" aria-hidden="true"></span><div class="grow"><b>Marking Zainab's interview</b><p>Usually under a minute. The transcript is already available.</p></div></div>
+
+  <div class="state-label">Teacher · marking failed</div>
+  <div class="notice red"><span style="color: var(--red)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg></span><div class="grow"><b>We couldn't mark this interview</b><p>The transcript is safe. Try again, or mark it yourself from the transcript.</p></div><div class="actions"><button class="btn btn-secondary btn-sm" type="button">Try again</button></div></div>
+
+  <div class="state-label">Student · microphone blocked</div>
+  <div class="notice red"><span style="color: var(--red)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><div class="grow"><b>Viva can't use your microphone</b><p>Click the lock icon next to the address, allow Microphone, then reload this page.</p></div><div class="actions"><button class="btn btn-secondary btn-sm" type="button">Reload</button></div></div>
+
+  <div class="state-label">Student · connection lost during the interview</div>
+  <div class="notice blue"><span class="spinner" aria-hidden="true"></span><div class="grow"><b>Reconnecting…</b><p>Your answers so far are saved. If it doesn't come back within 2 minutes, you'll be marked on what you've said.</p></div></div>
+
+  <div class="state-label">Student · slot missed</div>
+  <div class="notice"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div class="grow"><b>You missed your slot</b><p>Monday 15 December, 10:20. The join window closed at 10:35. Your teacher has been told and can give you a new slot.</p></div></div>
+
+  <div class="state-label" id="leave">Student · leaving mid-interview</div>
+  <div class="card card-pad" role="alertdialog" aria-labelledby="lv" aria-describedby="lvd"><h2 id="lv">Leave the interview?</h2><p class="muted" id="lvd" style="margin-top:4px">It ends now and you're marked on what you've said so far. You can't rejoin.</p>
+    <div class="row" style="justify-content:flex-end; margin-top: var(--s4)"><a class="btn btn-ghost" href="live.html">Keep going</a><button class="btn btn-danger" type="button">Leave and submit</button></div></div>
+
+  <div class="state-label">Student · finished</div>
+  <div class="card empty"><span class="tick" style="width:36px;height:36px;margin:0 auto var(--s3)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>That's it, thanks Hamza</h2><p>Your interview took 8 minutes 40 seconds. Your teacher will receive the results.</p></div>
+</div>
+  </main>
+</div>
+</body>
+</html>

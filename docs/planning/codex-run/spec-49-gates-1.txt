@@ -1,0 +1,2 @@
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/49-easier-questions-and-openers.md is not marked **Status:** Done

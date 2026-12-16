@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Raza · A3 · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-shell="teacher" data-current="a3"></aside>
+  <main class="main">
+    <div class="top"><a class="crumb" href="results.html">← A3 · Hash tables</a>
+      <div class="actions"><a class="btn btn-ghost" href="#">Previous</a><a class="btn" href="#">Next student →</a></div></div>
+    <div class="report-head">
+      <span class="av lg">HR</span>
+      <div><h1>Hamza Raza</h1><div class="sub" style="margin-top:6px"><span>BSCS-22-041</span><span>Mon 15 Dec, 10:20 am</span><span>6 min 40 s</span><span>Answered in Urdu and English</span></div></div>
+    </div>
+
+    <div class="flag-line"><span class="dot ochre" style="margin-top:0"></span><span class="grow"><b>Worth a look.</b> One answer about resizing was hard to hear. It's quoted below.</span><button class="btn btn-sm" type="button">Mark is fine</button></div>
+
+    <section class="verdict-band" aria-label="Summary">
+      <div><div class="big low">4.5<small> / 10</small></div><div class="big-note">Marked by the examiner</div></div>
+      <div>
+        <p class="verdict">Understands what hashing is for and when to use chaining. <b>Could not reason about deletion or clustering</b>, even when walked through an example.</p>
+        <div class="topic-chips">
+          <span class="vlabel x-t"><i class="x"></i>Deletion</span><span class="vlabel x-t"><i class="x"></i>Clustering</span><span class="vlabel p-t"><i class="p"></i>Resizing</span><span class="vlabel u-t"><i class="u"></i>Chaining vs open addressing</span><span class="vlabel u-t"><i class="u"></i>Hash functions</span>
+        </div>
+      </div>
+      <button class="btn" type="button" id="ov-open" aria-expanded="false" aria-controls="ov">Change mark</button>
+    </section>
+    <form class="override" id="ov" hidden onsubmit="return false">
+      <div class="field"><label for="ns">New mark</label><input class="input" id="ns" inputmode="decimal" value="5.0"></div>
+      <div class="field"><label for="why">Reason, kept with the mark</label><input class="input" id="why" placeholder="e.g. Explained deletion correctly in class"></div>
+      <div class="actions"><button class="btn btn-primary" type="submit">Save</button><button class="btn btn-ghost" type="button" id="ov-cancel">Cancel</button></div>
+      <p>The examiner's 4.5 stays on record next to yours.</p>
+    </form>
+
+    <section class="sec" aria-labelledby="tp">
+      <div class="sec-head"><div><h2 id="tp">Where understanding broke</h2><p>Weakest topic first. Each shows how the examiner followed up.</p></div></div>
+
+      <article class="probe">
+        <div class="probe-side"><h3>Deletion with tombstones</h3><span class="vlabel x-t"><i class="x"></i>Not understood</span>
+          <p>Believes a deleted slot can simply be emptied. Asked to trace a search past it, he still expected the key to be found.</p></div>
+        <div>
+          <ol class="trail">
+            <li><div class="kind">First question</div><div class="q">If you delete a key from a linear-probing table, what do you do with its slot?</div><div class="a">“Us slot ko <mark class="wrong">null kar denge</mark>, phir woh jagah dobara use ho sakti hai.”</div></li>
+            <li><div class="kind">Tested his claim</div><div class="q">Say the slot is empty now. You search for C, which was after it in the same run. Where does the search stop?</div><div class="a">“C mil jayegi, <mark class="wrong">kyun ke hash same hai</mark>.”</div></li>
+            <li class="broke"><div class="kind">Asked why · understanding broke here</div><div class="q">How would the search know to keep looking?</div><div class="a">“Woh… <mark class="wrong">poora table check karegi</mark> shayad.”</div></li>
+          </ol>
+          <dl class="fix"><div><dt>What's wrong</dt><dd>A search stops at the first empty slot. Emptying a slot cuts the run, so C can't be found.</dd></div><div><dt>The right idea</dt><dd>Mark the slot as deleted (a tombstone). Searches continue past it; inserts may reuse it.</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="probe">
+        <div class="probe-side"><h3>Primary clustering</h3><span class="vlabel x-t"><i class="x"></i>Not understood</span>
+          <p>Could describe linear probing, but thinks clusters only appear once the table is nearly full.</p></div>
+        <div>
+          <ol class="trail">
+            <li><div class="kind">First question</div><div class="q">Why do clusters form in linear probing?</div><div class="a">“Jab <mark class="wrong">table full hoti hai tab</mark> clusters bante hain.”</div></li>
+            <li><div class="kind">Tested his claim</div><div class="q">The table is only 30% full and three keys hash to the same index. What happens?</div><div class="a">“Woh agle agle slots mein jayengi… haan, <mark class="right">ek group ban jayega</mark>.”</div></li>
+            <li class="broke"><div class="kind">Asked why it matters · understanding broke here</div><div class="q">What does that group do to the next insert?</div><div class="a">“<mark class="wrong">Koi farq nahi</mark>, slot mil jayega.”</div></li>
+          </ol>
+          <dl class="fix"><div><dt>What's wrong</dt><dd>Any key hashing into a run lands at its end, so runs grow faster the longer they get, at any load.</dd></div><div><dt>The right idea</dt><dd>Clusters form early and slow inserts and searches; that's why load factor is kept low.</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="probe">
+        <div class="probe-side"><h3>Load factor and resizing</h3><span class="vlabel p-t"><i class="p"></i>Partly</span>
+          <p>Knows to resize at a threshold. First said keys keep their old index, then corrected himself when asked why.</p></div>
+        <ol class="trail">
+          <li><div class="kind">First question</div><div class="q">What is the load factor, and when should you resize?</div><div class="a">“Items divided by size. <mark class="right">0.7 ke aas paas</mark> resize kar dete hain.”</div></li>
+          <li><div class="kind">Dug deeper</div><div class="q">After resizing, what happens to the old keys?</div><div class="a">“Nayi array mein <mark class="wrong">same index pe copy</mark> ho jati hain.”</div></li>
+          <li><div class="kind">Asked why</div><div class="q">What does a key's index depend on?</div><div class="a">“Hash mod size… oh, size badal gaya, to <mark class="right">dobara hash karna padega</mark>.”</div></li>
+        </ol>
+      </article>
+
+      <div class="ok-line"><h3>Hash functions</h3><span class="vlabel u-t"><i class="u"></i>Understood</span><span class="muted">Explained uniform spread and why a prime table size helps, with his own example.</span></div>
+      <div class="ok-line"><h3>Chaining vs open addressing</h3><span class="vlabel u-t"><i class="u"></i>Understood</span><span class="muted">Compared memory use and behaviour at high load correctly.</span></div>
+    </section>
+
+    <details class="sec">
+      <summary><h2>Full transcript</h2><span class="faint">12 exchanges</span></summary>
+      <div class="transcript">
+        <div class="tline"><span class="who-l">Examiner</span><span>In your own words, what is the main job of a hash function?</span></div>
+        <div class="tline student"><span class="who-l">Hamza</span><span>Hash function key ko ek index mein convert karta hai, aur keys evenly spread honi chahiye taake collisions kam hon.</span></div>
+        <div class="tline"><span class="who-l">Examiner</span><span>And why do people often keep the table size prime?</span></div>
+        <div class="tline student"><span class="who-l">Hamza</span><span class="urdu" lang="ur">اگر سائز prime ہو تو modulo کے بعد پیٹرن کم بنتے ہیں</span></div>
+      </div>
+    </details>
+  </main>
+</div>
+<script src="shell.js"></script>
+<script>
+  const o = document.getElementById("ov-open"), f = document.getElementById("ov");
+  const t = s => { f.hidden = !s; o.setAttribute("aria-expanded", s); if (s) document.getElementById("ns").focus(); else o.focus(); };
+  o.onclick = () => t(f.hidden); document.getElementById("ov-cancel").onclick = () => t(false);
+</script>
+</body>
+</html>

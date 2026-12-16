@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Raza, Assignment 3 · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="brand-mark">V</span><span class="brand-name">viva</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overview</a>
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Assignments<span class="count">4</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Students<span class="count">42</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-title">CS-212 Data Structures</div>
+      <a href="results.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Assignment 3</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Assignment 2</a>
+    </nav>
+    <div class="sidebar-foot"><span class="avatar">AS</span><span class="who-text">Dr. Ayesha Siddiqui<br><span class="faint small">Professor</span></span></div>
+  </aside>
+  <div class="main">
+
+<main class="page">
+  <div class="crumbs"><a href="results.html">Assignment 3</a><span>/</span><span>Hamza Raza</span></div>
+  <div class="page-head">
+    <div style="display:flex; gap: var(--space-4); align-items:center">
+      <span class="avatar" style="width:56px; height:56px; font-size: var(--text-md)">HR</span>
+      <div><h1>Hamza Raza</h1><div class="meta" style="margin-top: var(--space-2)"><span>BSCS-22-041</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>15 Dec, 10:20</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>8 min 40 s</span><span>Urdu and English</span></div></div>
+    </div>
+    <div style="display:flex; gap: var(--space-2)"><a class="btn btn-ghost" href="#">Previous</a><a class="btn btn-secondary" href="#">Next student</a></div>
+  </div>
+
+  <div class="report">
+    <aside class="report-aside">
+      <div class="panel">
+        <div class="ring-wrap">
+          <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="84" fill="none" stroke="var(--surface-3)" stroke-width="12"/>
+            <circle cx="100" cy="100" r="84" fill="none" stroke="var(--coral)" stroke-width="12" stroke-dasharray="237.5 527.8" transform="rotate(-90 100 100)" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-center"><div class="ring-score">4.5<small>/10</small></div><div class="small" style="color: var(--coral)">Needs support</div></div>
+        </div>
+        <div class="legend">
+          <div><i style="background: var(--teal)"></i>Understood<b>2</b></div>
+          <div><i style="background: var(--gold)"></i>Partly<b>1</b></div>
+          <div><i style="background: var(--coral)"></i>Not understood<b>2</b></div>
+        </div>
+        <button class="btn btn-secondary" type="button" id="override-open" aria-expanded="false" aria-controls="override" style="width:100%; margin-top: var(--space-5)">Change score</button>
+        <form class="override" id="override" hidden onsubmit="return false">
+          <div class="row-2" style="grid-template-columns: 96px 1fr">
+            <div class="field"><label for="new-score">New score</label><input class="input" id="new-score" inputmode="decimal" value="5.5"></div>
+            <div class="field"><label for="reason">Reason</label><input class="input" id="reason" placeholder="Kept with the mark"></div>
+          </div>
+          <p class="small faint" style="margin:0">The AI score of 4.5 stays on record.</p>
+          <div style="display:flex; gap: var(--space-2)"><button class="btn btn-primary" type="submit">Save score</button><button class="btn btn-ghost" type="button" id="override-cancel">Cancel</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="label" style="margin-bottom: var(--space-2)">Summary</div>
+        <p style="margin:0; color: var(--text-2)">Solid on hashing basics and on choosing between chaining and open addressing. Does not understand how deletion and clustering affect probing.</p>
+      </div>
+    </aside>
+
+    <div>
+      <div class="panel-head"><h2 class="h2">Concepts, weakest first</h2><a class="small" href="#transcript" style="color: var(--amber)">Full transcript</a></div>
+
+      <article class="concept">
+        <div class="concept-head"><h3>Deletion with tombstones</h3><span class="pill miss">Not understood</span></div>
+        <div class="concept-body">
+          <p class="why">Thinks a deleted slot can simply be emptied, and did not see that this breaks later searches, even after a hint.</p>
+          <div class="qa">
+            <div class="q"><span class="tag">Asked</span><span>Linear probing table se ek key delete karni ho to aap kya karenge?</span></div>
+            <div class="a"><span class="tag bad">Said</span><span>"Us slot ko <mark class="wrong">null kar denge</mark>, phir woh jagah dobara use ho sakti hai."</span></div>
+            <div class="fix"><span class="tag good">Correct</span><span>Mark the slot as deleted (a tombstone) so searches continue past it. <span class="faint">An empty slot stops the probe sequence, so later keys in the run can't be found.</span></span></div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="tag">Asked</span><span>Agar delete ke baad ek aur key search karein jo usi cluster mein thi?</span></div>
+            <div class="a"><span class="tag bad">Said</span><span>"Woh mil jayegi kyun ke <mark class="wrong">hash same hai</mark>."</span></div>
+            <div class="fix"><span class="tag good">Correct</span><span>It will not be found if an emptied slot lies between its home index and its position. <span class="faint">The search stops at the first empty slot, whatever the hash.</span></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head"><h3>Primary clustering</h3><span class="pill miss">Not understood</span></div>
+        <div class="concept-body">
+          <p class="why">Could describe linear probing but not why long runs form or why they slow inserts.</p>
+          <div class="qa">
+            <div class="q"><span class="tag">Asked</span><span>Linear probing mein clusters kyun bante hain?</span></div>
+            <div class="a"><span class="tag bad">Said</span><span>"Jab <mark class="wrong">table full hoti hai tab</mark> clusters bante hain."</span></div>
+            <div class="fix"><span class="tag good">Correct</span><span>Any key that hashes into a run extends it, so runs grow and merge. <span class="faint">Runs form long before the table is full.</span></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head"><h3>Load factor and resizing</h3><span class="pill partial">Partly</span></div>
+        <div class="concept-body">
+          <p class="why">Knew to resize at a threshold, but said keys keep their old index.</p>
+          <div class="qa">
+            <div class="q"><span class="tag">Asked</span><span>Resize ke baad purani keys ka kya hota hai?</span></div>
+            <div class="a"><span class="tag bad">Said</span><span>"Nayi array mein <mark class="wrong">same index pe copy</mark> ho jati hain."</span></div>
+            <div class="fix"><span class="tag good">Correct</span><span>Every key is rehashed into the new table. <span class="faint">The index depends on the table size.</span></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="concept">
+        <div class="concept-head"><h3>Hash functions</h3><span class="pill ok">Understood</span></div>
+        <div class="concept-body"><p class="why">Explained uniform spread and why a prime table size helps, with a correct example.</p></div>
+      </article>
+      <article class="concept">
+        <div class="concept-head"><h3>Chaining vs open addressing</h3><span class="pill ok">Understood</span></div>
+        <div class="concept-body"><p class="why">Compared memory use and behaviour at high load correctly.</p></div>
+      </article>
+
+      <section id="transcript" class="panel" style="margin-top: var(--space-6)">
+        <div class="panel-head"><h2 class="h2">Transcript</h2><span class="small faint">11 questions</span></div>
+        <div class="transcript">
+          <div class="bubble examiner"><span class="who">Examiner</span>Hash function ka main kaam kya hota hai, apne alfaaz mein bataiye?</div>
+          <div class="bubble student"><span class="who">Hamza</span>Hash function key ko ek index mein convert karta hai, aur keys evenly spread honi chahiye taake collisions kam hon.</div>
+          <div class="bubble examiner"><span class="who">Examiner</span>Aur table ka size prime kyun rakhte hain?</div>
+          <div class="bubble student"><span class="who">Hamza</span><span class="urdu">اگر سائز prime ہو تو modulo کے بعد پیٹرن کم بنتے ہیں</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+  </div>
+</div>
+<script>
+  const open = document.getElementById("override-open"), form = document.getElementById("override");
+  const toggle = (show) => { form.hidden = !show; open.hidden = show; open.setAttribute("aria-expanded", show);
+    if (show) { form.classList.add("reveal"); document.getElementById("new-score").focus(); } else open.focus(); };
+  open.onclick = () => toggle(true);
+  document.getElementById("override-cancel").onclick = () => toggle(false);
+</script>
+</body>
+</html>

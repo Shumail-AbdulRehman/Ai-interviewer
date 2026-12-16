@@ -1,0 +1,7 @@
+Implemented spec 24’s [Viva voice hook](/home/shumail/Ai-Interviewer/client/src/hooks/useVivaVoice.ts:351) with PCM16 microphone capture, ordered MP3 playback and acknowledgements, captions, and automatic reconnect with fresh tickets.
+
+All 12 focused tests and 40 client unit tests passed. Typecheck and build passed. Lint reported zero errors and 27 unchanged warnings.
+
+Topic progress updates on join and resume because the server sends it only in `ready`. The current join API can also end reconnect early when the slot closes. Playback was verified with browser API fakes. These details are recorded in the [spec log](/home/shumail/Ai-Interviewer/specs/24-live-voice-hook.md:55).
+
+RESULT: DONE

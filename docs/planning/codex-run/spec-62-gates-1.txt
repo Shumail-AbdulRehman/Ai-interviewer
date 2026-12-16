@@ -1,0 +1,2 @@
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/62-teacher-read-models-open-window.md is not marked **Status:** Done

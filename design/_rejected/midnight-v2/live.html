@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview in progress · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="live-screen">
+  <header class="live-top">
+    <a class="brand" href="index.html"><span class="brand-mark">V</span></a>
+    <span class="title">Hash tables and collision resolution</span>
+    <div class="progress-dots" aria-label="Progress: concept 3 of 5"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div>
+    <span class="clock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="clock">03:48</span></span>
+  </header>
+
+  <main class="live-main">
+    <div class="who-row" role="status" aria-live="polite">
+      <div class="voice" id="voice" aria-hidden="true"><i style="height:30%"></i><i style="height:60%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:75%"></i><i style="height:40%"></i><i style="height:85%"></i><i style="height:50%"></i><i style="height:65%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:25%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:30%"></i></div>
+      <div class="who-label" id="who">Examiner is asking<small id="who-sub">Listen, then answer out loud</small></div>
+    </div>
+
+    <section class="question-card">
+      <div class="label">Question 6</div>
+      <p class="question" id="question">Linear probing table se ek key delete karni ho to aap kya karenge, aur kyun?</p>
+    </section>
+
+    <section class="answer" id="answer-box">
+      <div class="label">Your answer</div>
+      <div class="answer-text" id="answer"><span class="ph">Your words appear here as you speak.</span></div>
+    </section>
+  </main>
+
+  <footer class="live-bottom">
+    <button class="btn btn-primary btn-lg" type="button" id="finish"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Finish answer</button>
+    <a class="btn btn-ghost btn-lg" href="states.html#leave">Leave</a>
+  </footer>
+</div>
+<script>
+  // Prototype only: cycles the live states so each can be reviewed.
+  const states = [
+    { voice: "", who: "Examiner is asking", sub: "Listen, then answer out loud", box: "", answer: '<span class="ph">Your words appear here as you speak.</span>' },
+    { voice: "idle", who: "Your turn", sub: "Answer when you're ready", box: "", answer: '<span class="ph">Your words appear here as you speak.</span>' },
+    { voice: "student", who: "Listening", sub: "Pause when you're done, or press Finish answer", box: "active", answer: "Us slot ko null kar denge, phir woh jagah dobara use ho sakti hai" },
+    { voice: "thinking", who: "Thinking", sub: "Preparing the next question", box: "", answer: "Us slot ko null kar denge, phir woh jagah dobara use ho sakti hai." },
+  ];
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % states.length; const s = states[i];
+    document.getElementById("voice").className = "voice " + s.voice;
+    document.getElementById("who").firstChild.textContent = s.who;
+    document.getElementById("who-sub").textContent = s.sub;
+    document.getElementById("answer-box").className = "answer " + s.box;
+    document.getElementById("answer").innerHTML = s.answer;
+  }, 2200);
+</script>
+</body>
+</html>

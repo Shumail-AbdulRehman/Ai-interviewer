@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignments · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="mark">V</span>Viva</a>
+    <button class="course" type="button"><span><small>Course</small>CS-212 Data Structures</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z"/></svg>Assignments<span class="badge red">3</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.7-3.2 3.1-5 6-5s5.3 1.8 6 5M16 5a3.5 3.5 0 0 1 0 7M18.5 14.6c1.4.8 2.2 2.4 2.5 4.9"/></svg>Students</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-label">Assignments</div>
+      <a href="results.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A3 · Hash tables</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A4 · Heaps</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A2 · Linked lists</a>
+    </nav>
+    <div class="me"><span class="avatar">AS</span><span>Dr. Ayesha Siddiqui<small>Professor</small></span></div>
+  </aside>
+  <main class="main">
+
+<div class="page">
+  <div class="head">
+    <div><h1>Assignments</h1><div class="sub">CS-212 Data Structures · 42 students</div></div>
+    <div class="actions"><a class="btn btn-primary" href="create.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New assignment</a></div>
+  </div>
+
+  <section aria-labelledby="att">
+    <div class="section-head"><h2 id="att">Needs your attention</h2></div>
+    <div class="card divided attention"><ul>
+      <li><span class="att-icon red"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><strong>2 students missed their slot</strong> <span class="muted">in A3 · Hash tables. Sana Iqbal, Omar Farooq.</span></div><a class="btn btn-secondary btn-sm" href="results.html">Give new slots</a></li>
+      <li><span class="att-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V4.5M5.5 5h11l-2 3.5 2 3.5h-11"/></svg></span><div><strong>3 marks flagged for a quick check</strong> <span class="muted">The AI was less sure about these. Usually under a minute each.</span></div><a class="btn btn-secondary btn-sm" href="report.html">Review</a></li>
+      <li><span class="att-icon blue"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><strong>A4 · Heaps is ready</strong> <span class="muted">5 topics found in the PDF. Interviews start Monday 22 December.</span></div><a class="btn btn-ghost btn-sm" href="plan.html">See topics</a></li>
+    </ul></div>
+  </section>
+
+  <section class="section" aria-labelledby="all">
+    <div class="section-head"><h2 id="all">All assignments</h2></div>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Assignment</th><th>Interviews</th><th style="width:220px">Progress</th><th>Class median</th><th class="num">Status</th></tr></thead>
+        <tbody>
+          <tr><td><a class="person" href="results.html"><span><b>A3 · Hash tables and collision resolution</b><small>5 topics</small></span></a></td><td>15 to 17 Dec</td>
+            <td><div class="progress" aria-label="31 of 42 done"><i style="width:74%; background: var(--blue)"></i><i style="width:5%; background: var(--red)"></i></div><span class="xs faint">31 of 42 done · 2 missed</span></td>
+            <td><span class="score">6.5<small> /10</small></span></td><td class="num"><span class="badge blue"><span class="dot live"></span>Running</span></td></tr>
+          <tr><td><a class="person" href="plan.html"><span><b>A4 · Heaps and priority queues</b><small>5 topics</small></span></a></td><td>22 to 24 Dec</td>
+            <td><div class="progress"><i style="width:0"></i></div><span class="xs faint">Starts Monday</span></td><td><span class="faint">Not yet</span></td><td class="num"><span class="badge">Scheduled</span></td></tr>
+          <tr><td><a class="person" href="#"><span><b>A2 · Linked lists</b><small>4 topics</small></span></a></td><td>24 to 26 Nov</td>
+            <td><div class="progress"><i style="width:95%; background: var(--ink-2)"></i><i style="width:5%; background: var(--red)"></i></div><span class="xs faint">40 of 42 done</span></td>
+            <td><span class="score">7.0<small> /10</small></span></td><td class="num"><span class="badge outline">Finished</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+  </main>
+</div>
+</body>
+</html>

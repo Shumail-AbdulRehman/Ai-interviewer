@@ -1,0 +1,5 @@
+Implemented [spec 30](/home/shumail/Ai-Interviewer/specs/30-my-interview-page.md). The My interviews page shows the next slot in the student’s browser locale and time zone, updates the countdown, and offers Join or Rejoin when the API confirms eligibility. It also shows upcoming, finished, and missed interviews without marks.
+
+All 8 focused tests and all 83 client unit tests passed. Typecheck, lint, and build passed with 27 unchanged lint warnings. The spec, progress log, and inventory are updated. Route wiring remains part of spec 32.
+
+RESULT: DONE

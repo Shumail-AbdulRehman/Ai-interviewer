@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="live-screen">
+  <header class="live-top">
+    <span class="mark">V</span><span class="title">A3 · Hash tables and collision resolution</span>
+    <div class="topic-dots" aria-label="Topic 3 of 5"><span>Topic 3 of 5</span><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div>
+    <a class="btn btn-ghost btn-sm" href="states.html#leave">Leave</a>
+  </header>
+  <main class="stage">
+    <div class="examiner" role="status" aria-live="polite">
+      <span class="orb speaking" id="orb"><span class="bars"><i style="height:40%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:45%"></i></span></span>
+      <div class="who-state"><b id="who">Examiner</b><span id="sub">Asking a question</span></div>
+    </div>
+    <p class="question" id="q">Aap ne kaha slot null kar denge. Ab key C search karein jo usi run mein us slot ke baad thi. Search kahan rukegi?</p>
+    <section class="you" id="you" aria-label="Your answer">
+      <div class="you-head"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="you-label">Your answer will appear here</span></div>
+      <p class="caption" id="cap"><span class="ph">Start speaking when the question ends.</span></p>
+    </section>
+  </main>
+  <footer class="live-bottom"><button class="btn btn-secondary btn-lg" type="button" id="done">Done answering</button></footer>
+</div>
+<script>
+  // Prototype: cycles the live states for review.
+  const S = [
+    { orb: "speaking", who: "Examiner", sub: "Asking a question", you: "", label: "Your answer will appear here", cap: '<span class="ph">Start speaking when the question ends.</span>' },
+    { orb: "", who: "Your turn", sub: "Take your time", you: "listening", label: "Listening", cap: '<span class="ph">Listening…</span>' },
+    { orb: "", who: "Your turn", sub: "Pause when you're done", you: "listening", label: "Listening", cap: "Search C ke home index se shuru hogi, phir null slot pe… haan, wahan ruk jayegi" },
+    { orb: "thinking", who: "Examiner", sub: "Thinking", you: "", label: "Your answer", cap: "Search C ke home index se shuru hogi, phir null slot pe… haan, wahan ruk jayegi." },
+  ];
+  let i = 0; const $ = id => document.getElementById(id);
+  setInterval(() => { i = (i + 1) % S.length; const s = S[i];
+    $("orb").className = "orb " + s.orb; $("who").textContent = s.who; $("sub").textContent = s.sub;
+    $("you").className = "you " + s.you; if (s.orb === "speaking") { const q = $("q"); q.style.animation = "none"; void q.offsetWidth; q.style.animation = ""; } $("you-label").textContent = s.label; $("cap").innerHTML = s.cap; }, 2400);
+</script>
+</body>
+</html>

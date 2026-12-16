@@ -1,0 +1,5 @@
+Implemented [spec 11](/home/shumail/Ai-Interviewer/specs/11-live-judge.md) and marked it Done. The live judge validates the streamed verdict and move, emits speech-ready question chunks, and replays speculative output at commit. Meaningful transcript changes trigger one replacement request. A stalled follow-up has its own deadline.
+
+All 24 focused tests and all 209 server unit tests passed. Server typecheck and build passed. The progress tracker and inventory are updated.
+
+RESULT: DONE

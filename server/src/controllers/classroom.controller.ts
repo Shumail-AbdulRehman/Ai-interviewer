@@ -5,6 +5,7 @@ import { AccountRole, ClassroomRole, JoinRequestStatus, MembershipStatus } from 
 import { createJoinCode, hashJoinCode, joinCodeLast4 } from "../services/classCode.service.js";
 import { createClassroomSchema, parseOrRespond, requestJoinSchema, updateClassroomSchema } from "../schemas/platform.schema.js";
 import { isForbidden, requireClassroomTeacher } from "../middlewares/authorization.middleware.js";
+import { reconcileStudentSlots } from "../viva/schedule/reconcileStudentSlots.default.js";
 
 function userId(req: AuthRequest, res: Response) {
   if (!req.user) { res.status(401).json({ error: "Unauthorized", code: "UNAUTHORIZED" }); return null; }
@@ -142,6 +143,12 @@ export async function reviewJoinRequest(req: AuthRequest, res: Response, status:
       await tx.auditLog.create({ data: { classroomId: current.classroomId, actorId, action: status === JoinRequestStatus.APPROVED ? "JOIN_REQUEST_APPROVED" : "JOIN_REQUEST_REJECTED", targetType: "JOIN_REQUEST", targetId: current.id } });
       return tx.classroomJoinRequest.findUniqueOrThrow({ where: { id: current.id } });
     });
+    if (status === JoinRequestStatus.APPROVED) {
+      // Approval has committed. The worker sweep retries any slot reconciliation that could not finish here.
+      await reconcileStudentSlots({ classroomId: request.classroomId }).catch(() => {
+        console.error("Could not reconcile slots after student approval", { classroomId: request.classroomId });
+      });
+    }
     res.json({ data: result });
   } catch (error) { const conflict = error instanceof Error && error.message === "REQUEST_NOT_PENDING"; res.status(conflict ? 409 : isForbidden(error) ? 403 : 500).json({ error: conflict ? "This request has already been reviewed." : "Could not review request.", code: conflict ? "REQUEST_ALREADY_REVIEWED" : isForbidden(error) ? "FORBIDDEN" : "REVIEW_FAILED" }); }
 }

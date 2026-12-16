@@ -1,0 +1,7 @@
+Spec 63 is marked Done. Slotless original interviews and post-deadline retakes now activate through the existing WebSocket ticket flow. Legacy slots still work, and active interviews can resume after the admission deadline.
+
+The spec’s scope was amended to include the activation adapter and its test fixture. The spec, progress tracker, and inventory record the change.
+
+All 83 focused tests and 519 server unit tests passed. Server typecheck, build, and spec validation also passed.
+
+RESULT: DONE

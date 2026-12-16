@@ -1,0 +1,5 @@
+Marked Spec 58 **Done** and updated the progress tracker and inventory. All 490 server and 114 client unit tests passed, along with both typechecks and builds. Client lint reported 0 errors and 17 existing warnings.
+
+The acceptance report records that the browser’s one-minute cue still uses the ten-minute cap while the spoken notice follows the assignment’s deadline. Playwright execution remains with the independent runner. The live interview, voice audition, and provider-backed checks remain deferred. [Acceptance report](/home/shumail/Ai-Interviewer/docs/research/humanised-interview-acceptance.md)
+
+RESULT: DONE

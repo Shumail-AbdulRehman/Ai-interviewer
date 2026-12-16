@@ -1,0 +1,47 @@
+/* v2 (animate stage). Gate: motion only where it carries state. Nothing decorative loops except the voice bars while audio plays. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 120ms; --dur-hover: 150ms; --dur-state: 220ms; --dur-enter: 280ms;
+}
+.btn, .nav a, .tabs button, .input, .student .name, .table td { transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out); }
+.btn:active { transform: scale(0.97); transition: transform var(--dur-press) var(--ease-out); }
+
+/* Data arrives: bars grow from the baseline once, staggered */
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.dist span { transform-origin: bottom; animation: grow-y 600ms var(--ease-out) both; }
+.dist span:nth-child(1) { animation-delay: 0ms; } .dist span:nth-child(2) { animation-delay: 30ms; } .dist span:nth-child(3) { animation-delay: 60ms; } .dist span:nth-child(4) { animation-delay: 90ms; } .dist span:nth-child(5) { animation-delay: 120ms; } .dist span:nth-child(6) { animation-delay: 150ms; } .dist span:nth-child(7) { animation-delay: 180ms; } .dist span:nth-child(8) { animation-delay: 210ms; } .dist span:nth-child(9) { animation-delay: 240ms; } .dist span:nth-child(10) { animation-delay: 270ms; } .dist span:nth-child(11) { animation-delay: 300ms; } 
+.track i, .stat .bar i { transform-origin: left; animation: grow-x 700ms var(--ease-out) 120ms both; }
+@keyframes ring { from { stroke-dasharray: 0 527.8; } }
+.ring-wrap circle + circle { animation: ring 900ms var(--ease-out) 150ms both; }
+
+/* Live: voice bars react to audio level; idle bars rest */
+@keyframes voice { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.voice i { transform-origin: center; animation: voice 900ms var(--ease-in-out) infinite; transition: background-color var(--dur-state) var(--ease-out); }
+.voice i:nth-child(3n) { animation-duration: 700ms; } .voice i:nth-child(4n) { animation-duration: 1100ms; } .voice i:nth-child(5n) { animation-delay: -300ms; }
+.voice.idle i { animation: none; transform: scaleY(1); }
+.answer { transition: border-color var(--dur-state) var(--ease-out), background-color var(--dur-state) var(--ease-out); }
+.who-label { transition: opacity var(--dur-state) var(--ease-out); }
+.progress-dots i { transition: background-color var(--dur-state) var(--ease-out); }
+
+/* Thinking state: a calm pulse on the label, no spinner in the student's face */
+@keyframes pulse { 50% { opacity: 0.45; } }
+.voice.thinking i { animation: pulse 1200ms var(--ease-in-out) infinite; transform: scaleY(0.3); background: var(--text-3); }
+
+/* Loading */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { animation: spin 800ms linear infinite; }
+
+/* Countdown seconds tick */
+@keyframes tick { from { opacity: 0.4; transform: translateY(-3px); } }
+.countdown .tick { animation: tick var(--dur-state) var(--ease-out); }
+
+/* Inline reveal (score override, leave confirm) */
+.reveal { animation: reveal var(--dur-enter) var(--ease-out) both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .voice i { transform: scaleY(0.6); }
+}

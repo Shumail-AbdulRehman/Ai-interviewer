@@ -1,0 +1,63 @@
+=== GATE FAILED: e2e ===
+    ../../../../tmp/viva-e2e-results/visual-home-visual-baseline-at-390px/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/viva-e2e-results/visual-home-visual-baseline-at-390px/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/visual-home-visual-baseline-at-390px/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/viva-e2e-results/visual-home-visual-baseline-at-390px/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) e2e/visual.spec.ts:18:1 › Viva page headings use the 26px title size (spec 36) ────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('All assignments', { exact: true })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('All assignments', { exact: true }) with timeout 8000ms
+      - waiting for getByText('All assignments', { exact: true })
+
+
+       at fixtures/screens.ts:38
+
+      36 |   await setupWorkspace(page, role);
+      37 |   await page.goto(path);
+    > 38 |   await expect(page.getByText(content, { exact: true })).toBeVisible();
+         |                                                          ^
+      39 | }
+      40 |
+        at openScreen (/home/shumail/Ai-Interviewer/client/e2e/fixtures/screens.ts:38:58)
+        at /home/shumail/Ai-Interviewer/client/e2e/visual.spec.ts:19:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/viva-e2e-results/visual-Viva-page-headings-use-the-26px-title-size-spec-36-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    e2e/a11y.spec.ts:7:3 › home has no serious or critical axe violations ──────────────────────────
+    e2e/teacher-results.spec.ts:8:1 › missed-deadline attention links to the assignment results ────
+    e2e/visual.spec.ts:9:5 › home visual baseline at 1440px ────────────────────────────────────────
+    e2e/visual.spec.ts:9:5 › home visual baseline at 390px ─────────────────────────────────────────
+    e2e/visual.spec.ts:18:1 › Viva page headings use the 26px title size (spec 36) ─────────────────
+  1 skipped
+  32 passed (49.8s)
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/68-teacher-home-round4.md is not marked **Status:** Done

@@ -1,0 +1,63 @@
+=== GATE FAILED: client unit tests ===
+  +   'surface-2'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/shumail/Ai-Interviewer/client/tests/designTokens.test.ts:12:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'blue',        'blue-hover',
+      'blue-soft',   'blue-tint',
+      'canvas',      'hover',
+      'ink',         'ink-2',
+      'ink-3',       'ink-4',
+      'ink-hover',   'line',
+      'line-strong', 'red',
+      'red-soft',    'red-tint',
+      'sidebar',     'surface',
+      'surface-2'
+    ],
+    expected: [
+      'canvas',      'clay',
+      'clay-ink',    'clay-tint',
+      'forest',      'forest-hover',
+      'forest-tint', 'hover',
+      'ink',         'ink-2',
+      'ink-3',       'inset',
+      'line',        'line-strong',
+      'ochre',       'ochre-ink',
+      'ochre-tint',  'sidebar',
+      'surface'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/designTokens.test.ts:15:1
+✖ the stylesheet exposes exactly the approved Tailwind colors and legacy aliases (2.161485ms)
+  AssertionError [ERR_ASSERTION]: --canvas should match the approved color
+  + actual - expected
+  
+  + '#f4f5f7'
+  - '#edf1ec'
+  
+      at TestContext.<anonymous> (file:///home/shumail/Ai-Interviewer/client/tests/designTokens.test.ts:29:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '#f4f5f7',
+    expected: '#edf1ec',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/60-open-window-grants.md is not marked **Status:** Done

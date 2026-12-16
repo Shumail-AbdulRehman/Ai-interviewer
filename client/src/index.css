@@ -1,29 +1,113 @@
 @import "tailwindcss";
-@import "./styles/tokens.css";
-@import "./styles/workspace.css" layer(components);
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource/noto-naskh-arabic/400.css";
+@import "@fontsource/noto-naskh-arabic/500.css";
+@import "@fontsource/noto-naskh-arabic/600.css";
+@import "./styles/viva.css" layer(components);
 
-@font-face { font-family: 'Source Sans 3 Variable'; src: url('@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Source Serif 4 Variable'; src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Noto Sans Arabic'; src: url('@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+/* specs/DESIGN-SYSTEM.md is the source of every value here. */
+:root {
+  --white: #ffffff;
+  --shell: #f5f6f8;
+  --hover: #eef0f3;
+  --line: #e3e6eb;
+  --line-strong: #c6cbd4;
+  --ink: #0c111b;
+  --ink-2: #434a57;
+  --ink-3: #626a78;
+  --blue: #0a3cb0;
+  --blue-press: #072c86;
+  --blue-line: #4168c6;
+  --blue-soft: #dbe6fc;
+  --blue-tint: #eef3fe;
+  --on-blue-2: #cfddfb;
+  --red: #c62a1d;
+  --red-tint: #fdefed;
+  --amber: #e79a1c;
+  --amber-ink: #875000;
+  --amber-tint: #fdf4e2;
+  --tile: #e3e7ee;
+  --mark-mid: #f6f8fc;
+  --mark-high: #d3e0fb;
+  --mark-low: #fbdcd8;
+  --red-press: #8c1a10;
 
-@theme inline {
-  --font-sans: var(--ui-font-sans);
-  --font-serif: var(--ui-font-serif);
-  --color-canvas: var(--ui-canvas);
-  --color-paper: var(--ui-paper);
-  --color-ink: var(--ui-ink);
-  --color-secondary: var(--ui-secondary);
-  --color-accent: var(--ui-accent);
-  --color-rule: var(--ui-rule);
+  --font: "Schibsted Grotesk Variable", "Noto Naskh Arabic", system-ui, sans-serif;
+  --urdu: "Noto Naskh Arabic", serif;
+  --t-sm: 13.5px;
+  --t: 15px;
+  --t-md: 17px;
+  --t-lg: 21px;
+  --t-xl: 32px;
+  --t-2xl: 40px;
+  --t-live: 38px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --r: 7px;
+  --r-lg: 12px;
+  --pop: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 12px 32px -8px color-mix(in srgb, var(--ink) 18%, transparent);
+  --e-out: cubic-bezier(.23, 1, .32, 1);
+  --e-io: cubic-bezier(.77, 0, .175, 1);
+  --d1: 140ms;
+  --d2: 200ms;
+  --d3: 420ms;
 }
 
-html { font-family: var(--ui-font-sans); background: var(--ui-canvas); color: var(--ui-ink); }
-body { min-width: 320px; margin: 0; }
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
-::selection { background: var(--ui-accent-soft); color: var(--ui-ink); }
+@media (max-width: 900px) {
+  :root {
+    --t-xl: 27px;
+    --t-2xl: 32px;
+    --t-live: 27px;
+  }
+}
+
+@theme inline static {
+  --color-*: initial;
+  --color-white: var(--white);
+  --color-shell: var(--shell);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-blue: var(--blue);
+  --color-blue-press: var(--blue-press);
+  --color-blue-line: var(--blue-line);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-tint: var(--blue-tint);
+  --color-on-blue-2: var(--on-blue-2);
+  --color-red: var(--red);
+  --color-red-tint: var(--red-tint);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-amber-tint: var(--amber-tint);
+  --color-tile: var(--tile);
+  --color-mark-mid: var(--mark-mid);
+  --color-mark-high: var(--mark-high);
+  --color-mark-low: var(--mark-low);
+  --color-red-press: var(--red-press);
+  --font-sans: var(--font);
+  --font-urdu: var(--urdu);
+}
+
+html {
+  color-scheme: light;
+  background: var(--white);
+}
+
+body {
+  min-width: 320px;
+}
+
+:where(:lang(ur)) {
+  font-family: var(--urdu);
+  font-size: 1.15em;
+  line-height: 1.9;
+}

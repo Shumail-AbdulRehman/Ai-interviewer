@@ -1,0 +1,7 @@
+Implemented [spec 27](/home/shumail/Ai-Interviewer/specs/27-class-view-page.md) and marked it Done. The class view shows weakest-first topics and common mistakes, score distribution, and a filterable, sortable gradebook with report links and retake actions.
+
+All 7 focused tests and 62 client unit tests passed. Typecheck, lint, and build passed with 27 existing lint warnings and no new ones.
+
+Slot times use the viewer’s local timezone because the API has no assignment timezone. Bulk retakes use the existing per-student endpoint. Route wiring and browser verification belong to specs 32 and 33.
+
+RESULT: DONE

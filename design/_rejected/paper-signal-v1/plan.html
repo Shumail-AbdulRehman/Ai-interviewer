@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topics · A3 · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-shell="teacher" data-current="a3"></aside>
+  <main class="main">
+    <div class="top"><a class="crumb" href="results.html">← A3 · Hash tables</a><div class="actions"><button class="btn" type="button">Edit topics</button></div></div>
+    <h1>What students are tested on</h1>
+    <div class="sub"><span>Found in A3_hash_tables.pdf. Every student is judged against these same points; follow-up questions come from each student's own answers.</span></div>
+    <div class="strip" style="grid-template-columns:repeat(3,1fr);margin-top:26px;border-top:1px solid var(--line)">
+      <div class="m"><label>Topics</label><b>5<small> · 4 core, 1 extra</small></b></div>
+      <div class="m"><label>Interview length</label><b>About 6<small> min</small></b></div>
+      <div class="m"><label>Language</label><b style="font-size:26px;padding-top:8px">English questions<small> · answers in Urdu or English</small></b></div>
+    </div>
+    <div id="topics"></div>
+  </main>
+</div>
+<script src="shell.js"></script>
+<script>
+const P=[["Deletion with tombstones","Core","Section 3, page 4",["Why emptying a slot breaks later searches","What a tombstone is, and how search and insert treat it","Predict what a search returns after a delete"],["Deleting just sets the slot to empty","The search checks the whole table anyway"],"If you delete a key from a linear-probing table, what do you do with its slot?"],
+["Load factor and resizing","Core","Section 2, page 3",["What load factor measures","Why performance drops as it rises","Why every key must be rehashed after resizing"],["Keys keep their index in the bigger array","Resize only when the table is completely full"],"What is the load factor, and when should you resize?"],
+["Chaining vs open addressing","Core","Section 2, page 2",["How each one stores colliding keys","Trade-offs in memory and at high load"],["Open addressing never runs out of space"],"What are the two main ways to handle a collision, and how do they differ?"],
+["Hash functions","Core","Section 1, page 1",["What a good hash function does","Why table size and modulo matter"],["Any function that returns a number is fine"],"In your own words, what is the main job of a hash function?"],
+["Primary clustering","Extra","Section 3, page 5",["Why runs form and grow in linear probing","How it slows inserts and searches"],["Clusters only appear when the table is nearly full"],"Why do clusters form in linear probing?"]];
+const li=a=>a.map(x=>`<li>${x}</li>`).join("");
+document.getElementById("topics").innerHTML=P.map(([n,k,src,can,wrong,q])=>`<article class="basis"><div><h2>${n}</h2><div class="src">${k} topic · ${src}</div></div><div><h4>Can explain</h4><ul>${li(can)}</ul></div><div><h4>Wrong beliefs to listen for</h4><ul>${li(wrong)}</ul></div><div class="opener"><small>First question</small>${q}</div></article>`).join("");
+</script>
+</body>
+</html>

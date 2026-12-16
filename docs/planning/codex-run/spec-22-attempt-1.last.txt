@@ -1,0 +1,7 @@
+Implemented spec 22 on `/ws/interview` and marked it Done. The session streams follow-up audio, saves transcript messages in order, and hands completed attempts to marking. The Viva activation adapter validates single-use tickets and freezes the topic guide.
+
+All 15 focused tests and 333 server unit tests passed. Server typecheck and build passed. The loopback WebSocket test completed eight turns in five virtual minutes.
+
+Real-provider latency verification is deferred pending ElevenLabs and OpenAI keys and PostgreSQL. The existing join API still prevents issuing a resume ticket after the slot closes. That limitation is recorded in the [spec log](/home/shumail/Ai-Interviewer/specs/22-live-socket-session.md:79).
+
+RESULT: DONE

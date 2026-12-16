@@ -1,0 +1,7 @@
+Implemented the teacher class and home read models for open windows and retakes. Class results use each student’s latest ready attempt, and teacher home groups students who missed the deadline. Legacy slots still use their own cutoff.
+
+All 42 focused tests and 507 server unit tests passed. Server typecheck and build passed.
+
+Spec 62 is marked **Blocked**. The report builder can list earlier attempts, but the production query in [teacherActions.ts](/home/shumail/Ai-Interviewer/server/src/viva/results/teacherActions.ts:8) does not load them. That file is outside the spec’s allowed edit scope.
+
+RESULT: BLOCKED report history requires an out-of-scope query change

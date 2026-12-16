@@ -51,10 +51,24 @@ enum AssignmentStatus {
   ARCHIVED
 }
 
+enum AssignmentPrepareStatus {
+  PREPARING
+  READY
+  FAILED
+}
+
+enum AssignmentPrepareStep {
+  READ_PDF
+  BUILD_GUIDE
+  MAKE_AUDIO
+  SCHEDULE
+  PUBLISH
+  DONE
+}
+
 enum AssignmentParticipantStatus {
   UPCOMING
   READY
-  SUBMISSION_REQUIRED
   INTERVIEW_AVAILABLE
   IN_PROGRESS
   COMPLETED
@@ -62,16 +76,8 @@ enum AssignmentParticipantStatus {
   RETAKE_AVAILABLE
 }
 
-enum SubmissionStatus {
-  DRAFT
-  SUBMITTED
-  LOCKED
-  REJECTED
-}
-
 enum AssetOwnerType {
   ASSIGNMENT
-  SUBMISSION
 }
 
 enum InterviewAttemptStatus {
@@ -95,6 +101,11 @@ enum EvaluationStatus {
   PROCESSING
   READY
   FAILED
+}
+
+enum EvaluationScoreStatus {
+  SCORED
+  INCOMPLETE
 }
 
 enum UnderstandingLevel {
@@ -208,21 +219,57 @@ model Assignment {
   dueAt                  DateTime
   targetDurationMinutes  Int              @default(10)
   maxDurationMinutes     Int              @default(15)
+  minDurationMinutes     Int?
+  prepareStatus          AssignmentPrepareStatus?
+  prepareStep            AssignmentPrepareStep?
+  prepareAttempts        Int              @default(0)
+  prepareError           Json?
+  interviewFrom          DateTime?        @db.Date
+  interviewTo            DateTime?        @db.Date
+  dailyStartMinute       Int?
+  dailyEndMinute         Int?
+  timezone               String?
+  topicGuide             Json?
+  guideVersion           Int              @default(0)
+  guideModel             String?
+  guidePromptVersion     String?
   interviewLanguage      String           @default("URDU_MIXED")
-  rubric                 Json             @default("[]")
-  blueprint              Json             @default("{\"schemaVersion\":1,\"learningObjectives\":[],\"rubric\":[],\"questionTracks\":[]}")
-  blueprintVersion       Int              @default(1)
-  rubricReviewedAt       DateTime?
-  rubricReviewedRevision Int?
+  assessmentPlan         Json             @default("{\"objectives\":[]}")
+  planVersion       Int              @default(1)
+  planReviewedAt       DateTime?
+  planReviewedRevision Int?
+  planCacheHash         String?
+  planPromptVersion     String?
+  planModel             String?
   publishedAt            DateTime?
   closedAt               DateTime?
   participants           AssignmentParticipant[]
   assets                 StoredAsset[]
+  preparedAudio          PreparedAudio[]
   createdAt              DateTime         @default(now())
   updatedAt              DateTime         @updatedAt
 
   @@index([classroomId, status])
   @@index([dueAt])
+}
+
+model PreparedAudio {
+  id              String      @id @default(cuid())
+  assignmentId    String?
+  assignment      Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  key             String
+  text            String      @db.Text
+  textHash        String
+  voiceId         String
+  modelId         String
+  format          String      @default("mp3_44100_64")
+  storagePublicId String
+  bytes           Int
+  durationMs      Int
+  createdAt       DateTime    @default(now())
+
+  // The migration also enforces uniqueness for global phrases where assignmentId is null.
+  @@unique([assignmentId, key, textHash, voiceId])
 }
 
 model AssignmentParticipant {
@@ -231,14 +278,12 @@ model AssignmentParticipant {
   assignment         Assignment                  @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   studentId          String                      @db.Uuid
   student            User                        @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  status             AssignmentParticipantStatus @default(SUBMISSION_REQUIRED)
-  submissionRequired Boolean                     @default(true)
+  status             AssignmentParticipantStatus @default(INTERVIEW_AVAILABLE)
   primaryAttemptId   String?                     @unique
   primaryAttempt     AssignmentInterviewAttempt? @relation("PrimaryAttempt", fields: [primaryAttemptId], references: [id], onDelete: SetNull)
   assignedAt         DateTime                    @default(now())
   completedAt        DateTime?
   missedAt           DateTime?
-  submission         AssignmentSubmission?
   grants             InterviewAccessGrant[]
   attempts           AssignmentInterviewAttempt[] @relation("ParticipantAttempts")
   createdAt          DateTime                    @default(now())
@@ -248,27 +293,11 @@ model AssignmentParticipant {
   @@index([studentId, status])
 }
 
-model AssignmentSubmission {
-  id            String           @id @default(cuid())
-  participantId String           @unique
-  participant   AssignmentParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
-  version       Int              @default(1)
-  status        SubmissionStatus @default(DRAFT)
-  repositoryUrl String?          @db.VarChar(2048)
-  submittedAt   DateTime?
-  lockedAt      DateTime?
-  assets        StoredAsset[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-}
-
 model StoredAsset {
   id                String         @id @default(cuid())
   ownerType         AssetOwnerType
   assignmentId      String?
   assignment        Assignment?    @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  submissionId      String?
-  submission        AssignmentSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   cloudinaryPublicId String        @unique
   cloudinaryVersion String?
   resourceType      String         @default("raw")
@@ -284,7 +313,6 @@ model StoredAsset {
   deletedAt         DateTime?
 
   @@index([assignmentId])
-  @@index([submissionId])
 }
 
 enum AssetOperationKind {
@@ -322,6 +350,7 @@ model InterviewAccessGrant {
   type        InterviewAccessGrantType
   opensAt     DateTime
   closesAt    DateTime
+  slotStartsAt DateTime?
   maxAttempts Int                      @default(1)
   createdById String?                  @db.Uuid
   createdBy   User?                    @relation("GrantCreator", fields: [createdById], references: [id], onDelete: SetNull)
@@ -331,6 +360,7 @@ model InterviewAccessGrant {
   createdAt   DateTime                 @default(now())
 
   @@index([participantId, opensAt, closesAt])
+  @@index([slotStartsAt])
 }
 
 model AssignmentInterviewAttempt {
@@ -340,7 +370,6 @@ model AssignmentInterviewAttempt {
   grantId                  String
   grant                    InterviewAccessGrant   @relation(fields: [grantId], references: [id], onDelete: Restrict)
   attemptNumber            Int
-  submissionVersion        Int
   status                   InterviewAttemptStatus @default(CREATED)
   startedAt                DateTime?
   endedAt                  DateTime?
@@ -350,7 +379,6 @@ model AssignmentInterviewAttempt {
   slotRefundedAt           DateTime?
   slotRefundReason         String?
   assignmentSnapshot       Json?
-  submissionSnapshot       Json?
   questionPlan             Json                   @default("{}")
   progress                 Json                   @default("{}")
   currentQuestionSequence  Int                    @default(0)
@@ -403,13 +431,23 @@ model AssignmentInterviewMessage {
   role      MessageRole
   kind      AttemptMessageKind
   content   String                     @db.Text
+  displayContent String?                @db.Text
   turnId    String?
   objectiveId String?
+  conceptId String?
+  questionTemplateId String?
+  questionSource String?
+  topicId   String?
+  move      String?
+  liveVerdict String?
+  timing    Json?
   audioPlayedAt DateTime?
   createdAt DateTime                   @default(now())
 
   @@unique([attemptId, sequence])
   @@index([attemptId, createdAt])
+  @@index([attemptId, conceptId])
+  @@index([attemptId, topicId])
   @@unique([attemptId, turnId, role])
 }
 
@@ -422,10 +460,20 @@ model InterviewEvaluation {
   processingLeaseUntil DateTime?
   retryCount    Int              @default(0)
   failureCode   String?
-  rubricVersion Int
+  planVersion Int @default(1)
   model         String?
   promptVersion String            @default("v1")
   result        Json?
+  aiScore            Decimal?               @db.Decimal(3, 1)
+  teacherScore       Decimal?               @db.Decimal(3, 1)
+  teacherScoreReason String?                @db.VarChar(500)
+  teacherScoredAt    DateTime?
+  teacherScoredById  String?                @db.Uuid
+  needsReview        Boolean                @default(false)
+  reviewReasons      String[]               @default([])
+  reviewResolvedAt   DateTime?
+  reviewResolvedById String?                @db.Uuid
+  scoreStatus        EvaluationScoreStatus?
   evaluatedAt   DateTime?
   failureReason String?           @db.Text
   createdAt     DateTime          @default(now())

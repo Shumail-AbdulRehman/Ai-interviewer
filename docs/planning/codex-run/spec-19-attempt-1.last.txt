@@ -1,0 +1,7 @@
+Implemented spec 19’s resumable preparation job. It reads the assignment PDF, builds the topic guide, prepares fixed audio, schedules students, and publishes in one guarded write. Updated the spec, progress tracker, and inventory.
+
+All 11 focused tests and all 295 server unit tests passed. Server typecheck and build passed.
+
+PDF extraction preserves page numbers. A guide-stage retry rereads the PDF until the guide is saved. The exported pg-boss settings use jittered retry windows of 30–60 and 60–120 seconds. Queue registration remains in spec 23.
+
+RESULT: DONE

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview · Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="live-screen">
+  <header class="live-top">
+    <a class="brand" href="index.html" style="padding:0"><i></i>viva</a>
+    <span class="title">A3 · Hash tables and collision resolution</span>
+    <div class="progress-topics" aria-label="Topic 3 of 5"><span>Topic 3 of 5</span><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div>
+    <a class="btn btn-sm btn-ghost" href="states.html#leave">Leave</a>
+  </header>
+  <main class="stage">
+    <div class="speaker" role="status" aria-live="polite">
+      <span class="voice speaking" id="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <div><b id="who">Examiner</b><span id="sub">Asking a question</span></div>
+    </div>
+    <p class="question" id="q">You said the slot becomes empty. Now search for C, which was after it in the same run. Where does the search stop?</p>
+    <section class="answer" id="ans" aria-label="Your answer">
+      <small id="ans-label">Your answer</small>
+      <p id="cap"><span class="ph">Start speaking when the question ends.</span></p>
+    </section>
+  </main>
+  <footer class="live-bottom">
+    <button class="btn" type="button">Repeat question</button>
+    <button class="btn" type="button">I need a moment</button>
+    <span class="spacer"></span>
+    <span class="time-left" id="tl"></span>
+    <button class="btn btn-primary btn-lg" type="button">Done answering</button>
+  </footer>
+</div>
+<script>
+  // Prototype: cycles the live states for review.
+  const S = [
+    { v: "speaking", who: "Examiner", sub: "Asking a question", on: false, cap: '<span class="ph">Start speaking when the question ends.</span>', tl: "" },
+    { v: "listening", who: "Your turn", sub: "Take your time", on: true, cap: '<span class="ph">Listening…</span>', tl: "" },
+    { v: "listening", who: "Your turn", sub: "Pause when you're done", on: true, cap: "Search C ke home index se shuru hogi, phir empty slot pe… haan, wahan ruk jayegi", tl: "" },
+    { v: "thinking", who: "Examiner", sub: "Thinking about your answer", on: false, cap: "Search C ke home index se shuru hogi, phir empty slot pe… haan, wahan ruk jayegi.", tl: "About 1 minute left" },
+  ];
+  let i = 0; const $ = id => document.getElementById(id);
+  setInterval(() => { i = (i + 1) % S.length; const s = S[i];
+    $("voice").className = "voice " + s.v; $("who").textContent = s.who; $("sub").textContent = s.sub;
+    $("ans").className = "answer" + (s.on ? " on" : ""); $("ans-label").textContent = s.on ? "Listening to you" : "Your answer";
+    $("cap").innerHTML = s.cap; $("tl").textContent = s.tl; }, 2600);
+</script>
+</body>
+</html>

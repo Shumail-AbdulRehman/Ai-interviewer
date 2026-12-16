@@ -1,0 +1,7 @@
+Implemented spec 61 and marked it Done. Teachers can grant retakes in bulk before or after the assignment deadline. Repeat requests renew unused grants, and each successful request records one audit entry. The old new-slot route was removed.
+
+All 24 focused tests and 500 server unit tests passed, along with server typecheck and build.
+
+Valid reservations and finishing interviews count as `in_interview` across assignments. Student access to the new grants is tracked in spec 63, and the client API update is tracked in spec 64. [Spec 61 Log](/home/shumail/Ai-Interviewer/specs/61-retake-api.md:47)
+
+RESULT: DONE

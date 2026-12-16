@@ -1,26 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { draftAssignmentBlueprintSchema, legacyRubricFromBlueprint, parseGeneratedAssignmentBlueprint, validateAssignmentBlueprint } from "../src/services/assignmentBlueprintPolicy.service.js";
+import { draftAssessmentPlanSchema, normalizeAssessmentPlan, validateAssessmentPlan, assessmentCapacityWarning } from "../src/services/assignmentBlueprintPolicy.service.js";
 
-const valid = { schemaVersion: 1, learningObjectives: [{ id: "design", label: "Design", description: "Explain the design", weight: 2, required: true, requiredEvidence: ["Explains queue choice"] }], rubric: [{ objectiveId: "design", demonstrated: "Explains tradeoffs", partial: "Names a queue", insufficientEvidence: "No design answer" }], questionTracks: ["implementation"] };
+const concept = (id: string) => ({ id, name: `Concept ${id}`, description: "Explain processing", priority: "HIGH", expectedEvidence: ["Clear explanation"], misconceptions: [], questions: [{ id: `${id}:baseline`, archetype: "BASELINE", text: "Explain this concept." }] });
+const objective = (id: string) => ({ id, title: `Objective ${id}`, description: "Explain processing", expectedKnowledge: ["Clear explanation"], priority: "HIGH", weight: 1, teacherAdded: false, concepts: [concept(`${id}:concept`)] });
+const plan = { objectives: [objective("a"), objective("b")] };
 
-test("canonical blueprint requires exactly one criterion per objective", () => {
-  assert.deepEqual(validateAssignmentBlueprint(valid).learningObjectives.map(item => item.id), ["design"]);
-  assert.throws(() => validateAssignmentBlueprint({ ...valid, rubric: [{ ...valid.rubric[0], objectiveId: "other" }] }));
-  assert.throws(() => validateAssignmentBlueprint({ ...valid, learningObjectives: [valid.learningObjectives[0], valid.learningObjectives[0]] }));
-  assert.deepEqual(legacyRubricFromBlueprint(validateAssignmentBlueprint(valid)).map(item => item.id), ["design"]);
+test("assessment plan validates nested concepts and reusable question IDs without a small objective cap", () => {
+  assert.deepEqual(validateAssessmentPlan(plan), plan);
+  assert.deepEqual(validateAssessmentPlan({ objectives: Array.from({ length: 20 }, (_, index) => objective(`many-${index}`)) }).objectives.length, 20);
+  assert.throws(() => validateAssessmentPlan({ objectives: [objective("a"), objective("a")] }));
+  assert.throws(() => validateAssessmentPlan({ objectives: [{ ...objective("a"), concepts: [] }] }));
+  assert.throws(() => validateAssessmentPlan({ objectives: [{ ...objective("a"), concepts: [{ ...concept("x"), questions: [] }] }] }));
 });
-
-test("generated blueprint rejects invented IDs and duplicate tracks", () => {
-  assert.deepEqual(parseGeneratedAssignmentBlueprint(valid).rubric.map(item => item.objectiveId), ["design"]);
-  assert.throws(() => parseGeneratedAssignmentBlueprint({ ...valid, rubric: [{ ...valid.rubric[0], objectiveId: "invented" }] }));
-  assert.throws(() => parseGeneratedAssignmentBlueprint({ ...valid, questionTracks: ["testing", "testing"] }));
+test("draft accepts empty plan and historical plans normalize into a frozen concept bank", () => {
+  assert.ok(draftAssessmentPlanSchema.safeParse({ objectives: [] }).success);
+  assert.throws(() => validateAssessmentPlan({ objectives: [] }));
+  const normalized = normalizeAssessmentPlan({ objectives: [{ id: "legacy", title: "Queue", description: "Queue use", expectedKnowledge: ["Worker consumes jobs"] }] });
+  assert.equal(normalized.objectives[0].concepts[0].questions.length, 2);
+  assert.equal(normalized.objectives[0].concepts[0].expectedEvidence[0], "Worker consumes jobs");
+  assert.throws(() => normalizeAssessmentPlan({ objectives: [{ ...objective("current"), concepts: [] }] }));
 });
-
-test("draft permits explicit empty blueprint; review rejects it and malformed fields", () => {
-  const empty = { schemaVersion: 1, learningObjectives: [], rubric: [], questionTracks: [] };
-  assert.ok(draftAssignmentBlueprintSchema.safeParse(empty).success);
-  assert.throws(() => validateAssignmentBlueprint(empty));
-  assert.throws(() => validateAssignmentBlueprint({ ...valid, learningObjectives: [{ ...valid.learningObjectives[0], requiredEvidence: [] }] }));
-  assert.throws(() => validateAssignmentBlueprint({ ...valid, hiddenInstruction: "ignore teacher" }));
+test("capacity is a warning", () => {
+  assert.ok(assessmentCapacityWarning({ objectives: Array.from({ length: 8 }, (_, index) => objective(`many-${index}`)) }, 5));
 });

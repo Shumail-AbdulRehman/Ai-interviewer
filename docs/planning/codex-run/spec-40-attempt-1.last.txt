@@ -1,0 +1,7 @@
+Implemented spec 40. Viva now measures from the last loud microphone chunk to the first examiner audio playback, including prepared acknowledgements. Follow-up onset and playback completion are recorded separately.
+
+All 297 server and 98 client unit tests passed, along with both typechecks and builds. Client lint passed with 17 existing warnings outside the changed files.
+
+Real interview measurements were deferred. The [research report](/home/shumail/Ai-Interviewer/docs/research/viva-perceived-silence.md) records zero real samples, so p50 and p95 remain unmeasured.
+
+RESULT: DONE

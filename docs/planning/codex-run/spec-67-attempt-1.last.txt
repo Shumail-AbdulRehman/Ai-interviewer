@@ -1,0 +1,7 @@
+Implemented and marked spec 67 Done. The teacher sidebar groups Open and Finished assignments, shows progress and status, and keeps the current assignment selected across results, topics, preparation, and reports.
+
+Student Courses opens an enrolled-course list because there is no dedicated route. On mobile, sign-out moves to the footer.
+
+All 4 focused render tests and all 128 client unit tests passed. Typecheck, lint, and build passed. Lint reported 17 existing warnings and zero errors. Updated the spec log, progress tracker, and inventory. [Spec 67](/home/shumail/Ai-Interviewer/specs/67-app-shell-round4.md)
+
+RESULT: DONE

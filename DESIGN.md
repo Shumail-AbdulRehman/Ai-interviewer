@@ -1,54 +1,14 @@
-# AI Interviewer — classroom workspace redesign
+# AI Interviewer — academic viva workspace
 
-Date: 2026-09-24. Status: approved direction for the next implementation; not implemented or visually verified.
+Updated 2026-09-26. Product rules: [PRODUCT.md](PRODUCT.md). Current components and styles are authoritative; this describes the visual system retained through the viva refactor.
 
-Read this with [UI_REDESIGN_IMPLEMENTATION_PLAN.md](UI_REDESIGN_IMPLEMENTATION_PLAN.md).
-This replaces the previous mineral/teal/sidebar UI specification, archived at
-[docs/archive/DESIGN_2026-09-24_pre_redesign.md](docs/archive/DESIGN_2026-09-24_pre_redesign.md).
-PRODUCT.md remains authoritative for assessment rules and access permissions.
-IMPLEMENTATION_PLAN.md remains authoritative for backend behavior. Where either older
-plan prescribes visual styling, navigation composition, or primitive ownership that
-conflicts with this document, this document and the new UI plan take precedence.
+## Intent
 
-## 1. Design intent: an academic working document
+Use an academic working document: classroom registers, authored assignment pages, focused voice interviews and evidence-based result reviews. Paper canvas, ink text, oxblood actions and serif document titles distinguish the workspace without ornamental graphics. Keep the AI Interviewer typographic wordmark.
 
-Build a recognizable teaching and assessment workspace. Teachers should feel that
-classrooms are organized registers, assignments are authored documents, and reviews
-are evidence dossiers. Students should feel that they are submitting coursework and
-having a focused oral interview. These tasks require three different compositions,
-held together by typography, spacing, navigation, and controls.
+No gradients, glass panels, generated illustrations, AI orbs, fake activity, dashboard KPI rows or decorative charts. Avoid nested cards; use spacing and rules. Do not fabricate scores, deadlines, completion states or evidence.
 
-The visual signature is a paper-colored workspace, ink-colored text, a restrained
-oxblood action color, readable serif document titles, and precise sans-serif controls.
-Use course codes as useful identifiers, numbered rubric sections as navigation, and
-message references as evidence links. These are real product objects, not decoration.
-
-Preserve the name **AI Interviewer**. Use a typographic wordmark. Remove the current
-rounded square containing “AI”; do not replace it with a robot, sparkle, graduation
-cap, waveform, or an invented university crest. A small typographic “ai” favicon may
-be drawn as an SVG asset. The visible product wordmark always spells the name out.
-
-Distinctiveness comes from the composition and information hierarchy. A font swap
-and recolored cards do not satisfy this brief. A screen must show what the user is
-working on, what state it is in, and the next useful action within its first viewport.
-
-### Visual exclusions
-
-- No gradient backgrounds, glass panels, glow, decorative noise, stock photography,
-  generated illustrations, fake waveforms, AI orbs, or decorative dashboard charts.
-- No repeated eyebrow/title/description/card-grid template across every route.
-- No giant greeting banners or KPI card rows. Counts belong beside the item counted.
-- No pill-shaped primary buttons, floating ornamental badges, or multicolor course cards.
-- No border plus shadow on routine sections. Use a divider or spacing; a paper surface
-  is justified for a document or table, not every paragraph inside it.
-- No nested panel wrappers around the rubric, evidence list, and each evidence item.
-- No fake activity feeds, invented due dates, grades, elapsed percentages, testimonials,
-  avatar portraits, or “reviewed” states unsupported by the backend.
-- No aesthetic rewrite of the voice protocol, role permissions, or attempt lifecycle.
-- No marketing animations, scroll hijacking, entrance staggering of working data,
-  or typography animation. Screen changes must feel immediate.
-
-## 2. System tokens
+## System tokens
 
 These are implementation values, not a request to invent another palette.
 Verify every actual foreground/background pairing before release. If a pairing fails
@@ -87,8 +47,8 @@ Most of the interface remains canvas, paper, and ink.
 - Self-host **Source Serif 4** at weight 500 for page/document titles only.
 - Preserve bundled **Noto Sans Arabic** for Urdu, with a system fallback. Urdu-heavy
   headings and all interview speech text use sans/Arabic rather than the Latin serif.
-- Add packages `@fontsource-variable/source-sans-3` and
-  `@fontsource-variable/source-serif-4`; keep Noto Sans Arabic. Use `font-display: swap`.
+- Installed packages `@fontsource-variable/source-sans-3` and
+  `@fontsource-variable/source-serif-4`; Noto Sans Arabic remains. Use `font-display: swap`.
   Import only necessary subsets/weights; audit emitted font files. Remove Geist only
   after all active consumers have migrated.
 - Page title: 32px/40px serif, 500; mobile 28px/36px. At most two lines in the normal
@@ -123,363 +83,38 @@ Most of the interface remains canvas, paper, and ink.
 - Shadows only on menus/dialogs: `0 8px 28px rgb(34 35 32 / 12%)`.
 - Z-index tokens: base 0, sticky 10, menu 30, scrim 40, dialog 50, toast 60.
 
-## 3. Navigation and composition
+## Navigation and screens
 
-Replace the permanent 232px sidebar. It currently spends a full column on only two
-global destinations. Use a 64px top bar with the wordmark left, the actual role-specific
-navigation alongside it, and a role/account menu right.
+The top bar contains role-appropriate navigation and account controls. Teachers browse Classrooms; students use Overview and Assignments. Mobile navigation is a named drawer with focus trapping, inert background, Escape support and focus restoration. Classroom pages provide Assignments and Students links. Interview routes use a focused layout.
 
-Teacher: “Classrooms” links to `/`; creating a classroom is an action in that page,
-not a permanent navigation destination. Student: “Overview” links to `/`, and
-“Assignments” links to `/student/assignments`. Do not add dead Inbox, Analytics,
-Settings, or Calendar destinations. Account menu shows email, role, and existing sign out.
+### Classroom directory and roster
 
-Inside teacher classroom pages, show the classroom title followed by local links
-“Assignments” and “Students”. These resolve to existing overview/roster routes.
-Editor/review pages use short breadcrumbs and a route-specific workspace. Active
-links use a quiet underline, readable weight difference, and `aria-current`.
-
-Below 768px: wordmark + named menu button. Open an accessible dialog/drawer containing
-the same links and account actions. Trap focus, make the background inert, support
-Escape, restore focus, and close on navigation. Do not implement a bottom tab bar.
-
-Interview routes retain the focus layout without global navigation. Before starting,
-a visible “Back to assignment” link is safe. During the active session, exiting uses
-the existing incomplete-attempt confirmation; do not add a pause button.
-
-### Screen composition A: teacher classroom directory
-
-```text
-AI Interviewer     Classrooms                              Teacher · Account
-────────────────────────────────────────────────────────────────────────────
-Classrooms                                              [Create classroom]
-Your teaching spaces and assignment interviews.
-
-Course          Classroom                         Students   Assignments
-────────────────────────────────────────────────────────────────────────────
-SE-301          Software engineering lab           28         4          →
-                3 join requests waiting →
-────────────────────────────────────────────────────────────────────────────
-CS-214          Data structures                    31         2          →
-────────────────────────────────────────────────────────────────────────────
-```
-
-Use one register, no collection of cards. Counts are existing API values; absent
-counts show “—”, not zero. A row has a title link and a separate requests link; do
-not wrap nested interactive controls in one giant anchor. Small datasets should
-look intentional through restrained content width and spacing, not filler graphics.
-
-### Screen composition B: assignment authoring
-
-```text
-Classrooms / Software engineering lab / New assignment
-Assignment details                                 Unsaved changes
-────────────────────────────────────────────────────────────────────────────
-1  Details          Title
-2  Materials        [Library service API                         ]
-3  Rubric           Instructions
-4  Schedule         [                                             ]
-5  Review           [                                             ]
-                    Interview language [Urdu with English terms v]
-────────────────────────────────────────────────────────────────────────────
-[Back]                                          [Save draft] [Continue]
-```
-
-At >=1024px use a 180px local step index + 32px gap + flexible document column.
-Below that use a horizontal, scrollable numbered step list with the current step
-visible; the page itself must not scroll sideways. Keep forms in a single main
-column. Footer actions are sticky only if they do not obscure focused content.
-
-The rubric is a numbered document. Each objective has a heading and summary row;
-expand to edit label, description, weight, required evidence, required flag, and
-three evidence levels. Use labeled stacked fields or a clear evidence matrix at
-wide widths. Never wrap each field in its own card. Repeated sections are separated
-by rules. Render one objective expanded initially and preserve expansion while typing.
-An objective has one stable ID even if its label changes.
-
-### Screen composition C: teacher evidence review
-
-```text
-Classrooms / Library service API / Results
-Ayesha Khan                                    Attempt 2 · Primary
-Completed · Submitted solution v3               [Attempt actions v]
-────────────────────────────────────────────────────────────────────────────
-Understanding review                       │ Interview transcript
-Overall level: Partial understanding       │ Interviewer · 01
-Confidence: Medium                         │ Why did you choose ...?
-                                           │
-1. Error handling                          │ Student · 02
-Partial evidence                           │ ... answer text ...
-Explains validation; ...                   │
-Evidence: [Answer 02] [Answer 06]            │ [evidence target highlight]
-────────────────────────────────────────── │
-2. Testing                                 │ ...
-No supporting answer                       │
-                                           │
-Solution files [Show 2 files]               │
-```
-
-At >=1100px: 380px findings column + 32px gap + flexible transcript with at least
-480px. One vertical rule, no two chunky shadowed cards. The transcript uses role,
-sequence, timestamp, and paragraphs; never chat bubbles or decorative avatars.
-Below 1100px use accessible “Review / Transcript / Files” tabs. Clicking a reference
-switches to Transcript, focuses the exact message, and marks it with accent-soft.
-Provide “Back to finding” to restore focus and context. Respect reduced motion.
-No numeric grade, grade gauge, editable teacher note, or review-complete toggle unless
-an actual persisted contract exists. This redesign does not create those contracts.
-
-### Screen composition D: focused interview
-
-```text
-Library service API                          09:42 remaining   [End interview]
-────────────────────────────────────────────────────────────────────────────
-Interviewer speaking · Microphone off
-
-Why did you separate validation from the request handler
-in your submitted solution?
-
-────────────────────────────────────────────────────────────────────────────
-Latest saved answer
-I used a separate validator because ...
-
-                                            [Finish answer]
-Microphone: Headset                          Available while you are speaking
-```
-
-The question is the focal point, typeset directly in the reading area. No enclosing
-white question card and separate answer card stack. The status uses plain words;
-only the actual mic level animates, in a small horizontal meter beside its label.
-The meter must be zero/inactive while the microphone is disabled.
-
-Use a flex column with natural overflow; keep controls visible at 1366×768 for the
-normal question fixture. Long questions, browser zoom, and mobile keyboards scroll
-instead of clipping content. Timer is quiet and never pulses; announce a useful
-threshold once rather than every second. Do not calculate a percentage completed.
-
-## 4. Route-by-route specification
-
-### Authentication, onboarding, and invitations
-
-- `/login`, `/signup`: use an `AuthLayout` with typographic identity above a 400px
-  form. At >=1024px allow a simple left text column (max 320px) explaining “Assignment
-  interviews, grounded in your work.” and three short workflow lines: submit work,
-  explain decisions, teacher reviews evidence. It is actual explanatory copy, not
-  a testimonial or faux dashboard. Hide that extra copy on small screens.
-- Form sits directly on paper/canvas with a rule, not a floating shadow card. Preserve
-  email/password/OAuth and role query/return URL logic. Use appropriate autocomplete.
-- One primary sign-in button, bordered Google action, and simple account links.
-  Do not show password reset or privacy links unless their destinations are implemented.
-- `/onboarding`: two accessible radio choices in a vertical list, “Student” and
-  “Teacher”, with one sentence of role consequences. Continue stays disabled until a
-  choice is made. This is role confirmation, not a switchable role picker in navigation.
-- `/join/:classCode`: classroom identity followed by request form or state notice.
-  Pending is “Request sent. Your teacher needs to approve it.” Already-member links
-  to permitted assignments. Invalid/expired links explain recovery. Preserve the
-  invitation through auth and never display internal code hashes.
-
-### Teacher classrooms and roster
-
-- `/` teacher: directory shown above. Empty state is a heading, one explanatory line,
-  and “Create classroom”. No imaginary student figures or chart silhouette.
-- `/classrooms/new`: single 640px form with existing fields and validation. Visible
-  timezone is a labeled choice. Clear create/cancel actions; preserve typed values
-  after errors. Do not introduce semester or institution fields without a contract.
-- `/classrooms/:id`: course code, classroom title, description, then local navigation.
-  Assignments form the main register: title, state, due date, contextual action. Draft
-  goes to edit; published goes to results with a secondary read-only detail link.
-  Inviting students is a compact secondary disclosure, not the biggest panel.
-- Invite generation must say “Generate new invite link” when it invalidates the old
-  link. After generation, show the real link in a selectable read-only input, copy
-  action, and inline copy result. Never imply that an old full link can be recovered
-  from `joinCodeLast4`.
-- `/classrooms/:id/roster`: local Students link active; join requests appear before
-  active students when nonempty. Use compact request rows with Approve/Reject, then
-  semantic roster rows with name, email, joined date, and an action menu. Surface
-  remove only in the row menu and confirmation. Do not promise bulk approval/export.
-  Show server pagination; never label a current-page count as whole-class total.
+Use compact registers with real course codes, titles, dates and counts. Keep create/join actions visible. Rosters distinguish pending requests from admitted students; approve, reject and remove actions require explicit labels and appropriate confirmations.
 
 ### Teacher assignment editor
 
-Preserve the existing five steps and server review/publication gates.
+Use one document with title, instructions, assignment PDF, start deadline, target duration and maximum duration. Below it show **Assessment Objectives**. Each objective edits a title, description and expected-knowledge list. Show the 4–7 objective and 2–6 knowledge-item constraints clearly. Provide Generate/Regenerate Assessment Plan, Save Draft, Review and Publish actions. Do not display weights, question tracks or a criterion-paragraph editor.
 
-1. Details: title, instructions, language. Put explanations below their corresponding
-   fields. Required fields say required; never rely on placeholder text as a label.
-2. Materials: a compact PDF picker and file rows with extraction result if returned.
-   Explain that changing materials clears rubric review. No fake extraction percentage.
-3. Rubric: numbered objectives and evidence criteria as described above. “Generate
-   draft rubric” is a secondary action with clear loading text. Editing the generated
-   result is the main task. Regeneration requires a destructive-change confirmation.
-   Show errors at the incomplete objective; keep partially edited content in memory.
-   The current API rejects a partial populated blueprint: do not display “Saved”
-   until the canonical blueprint was accepted. No auto-save claim.
-4. Schedule: opening/due date-time, visible classroom timezone, target and maximum
-   interview duration. Display a readable schedule sentence from validated values.
-   Reuse `classroomTime.ts`; never substitute browser timezone for classroom timezone.
-5. Review: readable summary with “Edit” links to actual steps, active student count,
-   material list, rubric-review state, and explicit publication consequences. List
-   blocking issues beside Publish; each issue moves to the relevant field/step.
-   Rubric approval and publishing remain separate server actions.
+Published documents are read-only. Explain that edits require a new assignment. Display local timezone alongside the start deadline. Explain that interviews started before it may finish afterward. Preserve unsaved-change protection.
 
-“Save draft” is secondary; Continue/Publish is primary when available. Save state sits
-near the title: Unsaved changes / Saving… / Saved / Save failed. Published/closed
-assignments render read-only controls or document text; no nonfunctional clone button.
+### Student assignment
+
+Show title, classroom, deadline, instructions and assignment PDF. The next action is microphone preparation/start, resume, view result, or an explicit unavailable reason derived from server eligibility. There is no upload form, repository URL, submission state, solution download or resubmission action. Retake access shows its own explicit start window.
+
+### Interview
+
+Preflight retains microphone calibration, speaker test and confirmation. State clearly that answers can use Urdu, English or both. During the interview display the saved question, current status, recent transcript text, timer and Finish answer control. Microphone state must reflect protocol gating. Reconnecting and finishing states must never falsely show success or invite a second answer. Active exit uses the existing abandonment confirmation.
+
+### Student result
+
+Show processing/failure states or the real final score as **N / 100**. Below, list objective titles and **N / 4**, concise educational reasons, strengths and areas to improve. Do not expose private prompts, hidden reasoning or model debugging metadata. A historic unscored result is not a fabricated numeric zero.
 
 ### Teacher results and attempt review
 
-- `/assignments/:id/results`: assignment title, classroom breadcrumb, counts as inline
-  text. One toolbar contains search and two labeled filters. Preserve URL search/page/
-  interview/evaluation filters. Use only the actual allowed server values.
-- Desktop semantic table: Student / Solution / Interview / Evaluation / Action.
-  “No attempt” is plain text. Mobile rows become labeled definition lists with a clear
-  Review link. Do not turn the mobile version into giant cards.
-- Make selected primary vs latest attempt explicit. If the row has a primary attempt,
-  default its review link to that attempt; otherwise use the latest attempt. A separate
-  attempt selector/list exposes all returned attempts with status and primary label.
-- The server filters participants by ANY matching attempt. State “Filters match any
-  attempt” beside filters; show which attempt supplies each displayed status. Do not
-  silently imply the selected attempt is the one that matched all filters.
-- `/attempts/:id`: composition C. Findings use objective labels from the attempt's
-  frozen blueprint, not the current assignment or raw database IDs. See API task.
-  Confidence is text, never a colored percentage or approval seal.
-- Preserve links to saved student evidence only. Empty evidence says “No supporting
-  answer recorded.” A failed evaluation leaves transcript/files usable.
-- Primary selection, retake, and retry use their existing APIs. Retake form shows the
-  actual chosen closing time, timezone, and consequence. No hidden timezone changes.
-- Queued/processing status offers refresh or bounded polling. Failed offers retry;
-  repeated clicks cannot enqueue duplicate UI requests. Completion never implies a grade.
+Use a student register with latest/primary attempt selection, score and evaluation status. Attempt review shows overall score, objective scores and concise reasons. Evidence links focus the cited student answer with its corresponding question. Keep the complete numbered transcript accessible. Retake controls specify one additional allowance and the student-specific window. Retain historical attempts.
 
-### Student overview, assignment directory, detail, and submission
+## Responsive behavior and accessibility
 
-- `/` student: “Your coursework” with the next actionable assignment section from the
-  existing student assignments endpoint, followed by classroom rows. Order in-progress,
-  available interview/retake, solution needed, upcoming, completed/closed. Use real
-  dates and data; a zero-work view explains joining via the teacher's link.
-- `/student/assignments`: a course-grouped task list. Each row shows title, course,
-  status, explicit date, and one action. Completed/closed entries follow active items
-  behind a labeled disclosure or filter. Search/filter may be local only because
-  this endpoint returns the full list; label this behavior in implementation notes.
-- `/student/assignments/:id`: assignment as a document. Title + compact deadline and
-  duration metadata; instructions and materials on the left; 272px next-step column
-  at >=1024px. Below that, next action appears before long instructions.
-- A three-step “Solution / Audio check / Interview” list explains the sequence using
-  actual server state. It is not an estimated progress percentage.
-- Submitted + interviews disabled: “Solution submitted”, then “Interviews are
-  temporarily unavailable. Your solution is saved; you do not need to upload it again.”
-  Never simultaneously show “Ready to interview” or an enabled start button.
-- In progress + resumable: Resume interview, including rollback mode if server permits
-  resumption. Completed: neutral confirmation. Closed: visible date and next step.
-- `/student/assignments/:id/submission`: one document containing file rows, optional
-  repository link, and submission action. Keep the picker modest. Drag-and-drop is
-  optional and must call the same validation/upload path as the keyboard picker.
-- Display 3 files maximum, 10 MB per file, 25 MB total. Show real upload progress; after
-  upload reaches 100% but before server completion, use “Processing uploaded files…”.
-  Never leave “100% uploading” as a misleading finished state.
-- Show Uploaded draft / Submitted / Locked from the real submission state. Editing
-  files or repository can require resubmission; show that consequence beside actions.
-  Locked keeps downloads usable and explains that the interview has frozen the solution.
-- Confirm removal with a file-specific dialog. Validate server conflict responses and
-  preserve editable values until the user chooses to reload.
+Use semantic tables where useful on desktop and labelled rows on mobile. Keep main actions visible without horizontal overflow. Mixed-language question/answer blocks use `dir="auto"`; numeric technical fragments stay readable. Support keyboard navigation, labelled inputs, associated validation messages, visible focus, loading/error/empty states and reduced motion. Do not communicate eligibility or score solely by color.
 
-### Audio check, active interview, and completion
-
-- `/student/interviews/preflight?assignmentId=…`: a real route convention using the
-  existing `:attemptId` path. Show assignment identity, expected duration, then two
-  numbered rows: Microphone and Speaker. Device selection belongs in those rows.
-- Microphone check shows actual input level and the existing calibrated/detected state.
-  Speaker check plays the existing test tone and requires “I heard it”. Start becomes
-  available only after the existing checks pass. No attempt is consumed by preflight.
-- Active `/student/interviews/:attemptId`: composition D. Preserve current text arriving
-  before synthesized audio. Render that text immediately without unmuting the mic.
-- Latest answer means the latest completed transcription in the current session; do
-  not claim unsent audio is saved. Never add stored transcript/history for students.
-- Completion: a simple receipt-like document with assignment title, confirmed interview
-  submission, and “Your teacher can review your interview.” No confetti, score, praise,
-  trophy, download-recording control, or fake completion timestamp.
-- Terminated/expired/technical failure: distinguish those states using server facts.
-  Offer only valid resume/new reservation/return actions. Never show a Resume action
-  after the resume deadline or hide a still-valid server-authorized resume.
-
-### Utility screens
-
-Use the same typography, width, button system, and navigation context for auth callback,
-role mismatch, missing page, loading failure, and offline states. Show recovery actions
-that actually exist. A route-loading skeleton resembles the destination's geometry.
-No skeleton animation is required under reduced-motion. Keep useful stale content when
-an ordinary background refresh fails; do not replace it with a full-page error.
-
-## 5. Voice state presentation contract
-
-| Existing hook state | Visible message | Mic presentation | Main available action |
-|---|---|---|---|
-| PREFLIGHT / READY | Audio check / Ready to start when all checks pass | Real test input only | Check / Start |
-| CONNECTING | Connecting to your interview… | Off | Wait; recovery on actual failure |
-| THINKING | Preparing the next question… | Off | No finish-answer action |
-| AI_SPEAKING | Interviewer speaking | Off | Playback retry only if failed |
-| LISTENING | Your turn. Take a moment, then answer. | On, real meter | End interview in secondary position |
-| USER_SPEAKING | Listening to your answer | On, real meter | Finish answer |
-| RECONNECTING | Connection interrupted. Previously saved answers are preserved. | Off | Resume if valid |
-| COMPLETING | Saving your interview… | Off | Wait; bounded status recovery |
-| COMPLETED | Your interview was submitted | Off | Back to assignments |
-| ENDED | Interview ended | Off | Back to assignment |
-
-The current THINKING state combines transcription, question generation, persistence,
-and synthesis. Without new server phase events, do not fabricate a timed sequence
-of “Transcribing / Thinking / Speaking” statuses. After 8 seconds in the same pending
-state, optional help can say “This is taking longer than usual. Keep this page open.”
-The timer measures waiting, not remaining work. Reset it on state/session changes.
-Never auto-reconnect, consume a new attempt, unmute, or mark complete to make the UI
-appear faster. A separate future backend performance task can stream audio; this UI
-redesign preserves the existing protocol.
-
-## 6. Accessibility, resilience, and content rules
-
-- Target WCAG 2.2 AA and verify in the browser; do not claim certification from this plan.
-  Check normal text contrast >=4.5:1, large text >=3:1, and meaningful control/focus
-  boundaries >=3:1 on their rendered backgrounds.
-- One main landmark and one primary heading per page. Provide skip-to-content. Route
-  changes update document title and focus the page heading except during the live
-  interview, where state updates preserve focus.
-- Use native form controls where sufficient. Native table semantics for tabular data.
-  No clickable divs, nested links, or icon-only actions without accessible names.
-- Input errors use `aria-invalid` and `aria-describedby`. Error summary links to fields.
-  Reserve space for async status where possible to reduce layout shift.
-- Confirmation dialogs trap/restore focus, prevent background interaction, and support
-  keyboard dismissal appropriately. The early-end dialog defaults to Keep interviewing.
-- Preserve browser `beforeunload` protection for unsaved drafts. Replace application
-  click confirmations with accessible dialogs and cover back/forward navigation with
-  a router-compatible strategy; do not assume the current BrowserRouter supports a
-  blocking hook without configuration changes.
-- Do not announce mic level or countdown every frame/second. Use polite status for
-  meaningful changes, alert for actionable failures, and no repetitive live regions.
-- Mixed-script fixture: “میں نے validation کو middleware میں رکھا تاکہ API errors واضح ہوں۔”
-  Test text selection, wrapping, punctuation, and long English identifiers inside it.
-- Dates include a clear timezone where a decision depends on it. Do not silently mix
-  a classroom schedule, browser-local datetime input, and UTC labels.
-- User names, filenames, titles, and emails can wrap. Truncation requires an accessible
-  full value. Do not depend on hover-only tooltips to reveal critical mobile content.
-- Do not expose HTTP codes, migration flags, provider names, database IDs, or model
-  names in ordinary student flows. Diagnostics remain in developer tools/logs.
-
-## 7. Visual acceptance fixtures
-
-Use synthetic data only in test fixtures, not production fallback arrays.
-
-| Fixture | Required content |
-|---|---|
-| Teacher directory | 3 classrooms, one long title, one missing course code, pending requests |
-| Classroom | 1 draft + 2 published assignments, no invitation link until generated |
-| Roster | pending + rejected request feedback + long email + second results page |
-| Rubric editor | 6 objectives, one incomplete evidence band, duplicate-ID rejection |
-| Results | no attempt, multiple attempts, primary differs from latest, failed evaluation |
-| Review | 24 messages, Urdu/English answers, sparse evidence, 2 snapshot files |
-| Student list | 8 assignments across 3 courses, all main lifecycle statuses |
-| Submission | 0/1/3 files, long filename, upload processing, conflict, locked version |
-| Interview | short and 500-character questions, slow synthesis, playback failure, reconnect |
-| Empty account | no classrooms or assignments, no fabricated counters/activity |
-
-Capture populated and critical state views at 1440×900, 1366×768, 1024×768,
-768×1024, and 390×844. Use 360×800 and 200% zoom for stress checks. The representative
-screens are directory, rubric editor, evidence review, student assignment detail,
-preflight, and active interview. Inspect actual screenshots, not only source code.
-An implementer must attach a short visual review explaining remaining defects and
-changes between first and final captures. A passing build alone is not completion.
+Browser fixture and accessibility checks cover deterministic layouts only. Actual microphone/provider behavior needs a separate live verification; see [implementation status](IMPLEMENTATION_STATUS.md).

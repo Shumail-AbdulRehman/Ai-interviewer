@@ -1,0 +1,4 @@
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/01-latency-spike.md is not marked **Status:** Done
+=== GATE FAILED: spec log ===
+/home/shumail/Ai-Interviewer/specs/01-latency-spike.md has no ## Log section

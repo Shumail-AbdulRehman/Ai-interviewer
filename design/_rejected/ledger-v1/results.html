@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 3 results — Viva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="index.html">Viva <span>/ CS-212</span></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="results.html" aria-current="page">Assignments</a>
+    <a href="#">Students</a>
+  </nav>
+  <div class="who">Dr. Ayesha Siddiqui <span class="avatar" aria-hidden="true">AS</span></div>
+</header>
+
+<main class="page">
+  <p class="crumbs"><a href="#">CS-212 Data Structures</a> / Assignment 3</p>
+  <div class="page-head">
+    <div>
+      <h1>Hash tables and collision resolution</h1>
+      <p class="lede">Interviews 15–17 December · 42 students · <a href="plan.html">View questions</a></p>
+    </div>
+    <div style="display:flex; gap: var(--space-2)">
+      <button class="btn btn-secondary" type="button">Export marks</button>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="summary">
+    <h2 class="h2" id="summary" style="margin-bottom: var(--space-4)">Class so far</h2>
+    <div class="figures">
+      <div class="figure"><div class="label">Interviewed</div><div class="value">31 <small>of 42</small></div></div>
+      <div class="figure"><div class="label">Median score</div><div class="value">6.5 <small>/ 10</small></div></div>
+      <div class="figure"><div class="label">Below 5</div><div class="value">7 <small>students</small></div></div>
+      <div class="figure"><div class="label">Missed slot</div><div class="value">2 <small>students</small></div></div>
+    </div>
+
+    <div style="margin-top: var(--space-6)">
+      <div class="section-head"><h3>Most often not understood</h3><span class="small muted">share of interviewed students</span></div>
+      <ol class="ranked">
+        <li><span>Deletion with tombstones</span><span class="bar"><i style="width:58%"></i></span><span class="num small">58%</span></li>
+        <li><span>Primary clustering in linear probing</span><span class="bar"><i style="width:42%"></i></span><span class="num small">42%</span></li>
+        <li><span>Load factor and resizing</span><span class="bar"><i style="width:29%"></i></span><span class="num small">29%</span></li>
+        <li><span>Chaining vs open addressing</span><span class="bar"><i style="width:16%"></i></span><span class="num small">16%</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="students">
+    <div class="section-head"><h2 class="h2" id="students">Students</h2></div>
+    <div class="toolbar">
+      <input class="input" type="search" placeholder="Search by name or roll number" aria-label="Search students">
+      <div class="seg" role="group" aria-label="Filter by status">
+        <button aria-pressed="true">All 42</button>
+        <button aria-pressed="false">Marked 31</button>
+        <button aria-pressed="false">Upcoming 9</button>
+        <button aria-pressed="false">Missed 2</button>
+      </div>
+    </div>
+    <table class="ledger">
+      <thead>
+        <tr>
+          <th scope="col"><button>Student</button></th>
+          <th scope="col">Slot</th>
+          <th scope="col">Status</th>
+          <th scope="col">Weakest concept</th>
+          <th scope="col" class="num"><button>Score ↓</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a class="name" href="report.html">Hamza Raza</a><span class="sub">BSCS-22-041</span></td>
+          <td>15 Dec, 10:20</td>
+          <td><span class="status done">Marked</span></td>
+          <td><span class="verdict miss">Not understood</span> Deletion with tombstones</td>
+          <td class="num"><span class="score">4.5 <small>/10</small></span></td>
+        </tr>
+        <tr>
+          <td><a class="name" href="report.html">Fatima Noor</a><span class="sub">BSCS-22-017</span></td>
+          <td>15 Dec, 09:00</td>
+          <td><span class="status done">Marked</span></td>
+          <td><span class="verdict partial">Partly</span> Load factor and resizing</td>
+          <td class="num"><span class="score">8.5 <small>/10</small></span></td>
+        </tr>
+        <tr>
+          <td><a class="name" href="report.html">Usman Tariq</a><span class="sub">BSCS-22-063</span></td>
+          <td>15 Dec, 11:40</td>
+          <td><span class="status done">Marked · edited</span></td>
+          <td><span class="verdict miss">Not understood</span> Primary clustering</td>
+          <td class="num"><span class="score">6.0 <small>/10</small></span></td>
+        </tr>
+        <tr>
+          <td><a class="name" href="#">Zainab Ahmed</a><span class="sub">BSCS-22-009</span></td>
+          <td>16 Dec, 13:10</td>
+          <td><span class="status active">In interview</span></td>
+          <td class="muted">—</td>
+          <td class="num muted">—</td>
+        </tr>
+        <tr>
+          <td><a class="name" href="#">Ali Hassan</a><span class="sub">BSCS-22-002</span></td>
+          <td>16 Dec, 14:30</td>
+          <td><span class="status scheduled">Scheduled</span></td>
+          <td class="muted">—</td>
+          <td class="num muted">—</td>
+        </tr>
+        <tr>
+          <td><a class="name" href="#">Sana Iqbal</a><span class="sub">BSCS-22-055</span></td>
+          <td>15 Dec, 12:00</td>
+          <td><span class="status missed">Missed</span></td>
+          <td class="muted">—</td>
+          <td class="num"><button class="btn btn-quiet" style="height:28px">Give new slot</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

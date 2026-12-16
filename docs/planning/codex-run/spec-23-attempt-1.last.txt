@@ -1,0 +1,7 @@
+Implemented spec 23 and marked it Done. Mounted all 14 Viva endpoints, registered preparation and marking jobs, wired the recovery sweep, validated all 11 Viva settings, and removed the retired assignment engine. [Spec log](/home/shumail/Ai-Interviewer/specs/23-backend-wiring-and-cleanup.md)
+
+All 4 focused tests and 283 server unit tests passed, down from 333 before cleanup. Server typecheck and build passed. PostgreSQL integration was deferred.
+
+The log records two compatibility details. Historical evaluation jobs age out without a handler, and the shared reservation recovery can still bypass marking if it closes an expired Viva attempt before the worker sweep.
+
+RESULT: DONE

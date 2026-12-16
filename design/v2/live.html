@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="live" id="live" data-turn="you">
+  <header class="bar"><div style="display:flex;align-items:center"><span data-brand></span><h1 class="title" style="font-size:15px;letter-spacing:0">Hash tables and collision resolution</h1></div>
+    <div class="prog"><span class="cue" id="cue" hidden>About one minute left</span><span>Topic 3 of 5</span><span class="seg5" aria-hidden="true"><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i></span><button class="btn s quiet" type="button">Leave</button></div></header>
+  <main class="stage">
+    <div class="floor" aria-hidden="true"></div>
+    <section class="half exm" aria-label="Examiner"><div class="who" id="ew"></div><p class="q" id="q">You search for C. The slot before it was just emptied. Where does the search stop?</p><div class="ctl"></div></section>
+    <section class="half yo" aria-label="You"><div class="who" id="yw"></div><p class="ans" id="a" aria-live="polite"></p>
+      <div class="ctl"><button class="btn" type="button"><span data-i="repeat"></span>Repeat question</button><button class="btn" type="button"><span data-i="pause"></span>I need a moment</button></div></section>
+  </main>
+</div>
+<main class="end" id="end" hidden><div><span class="bigmark" aria-hidden="true"><i></i><i></i></span><h1 tabindex="-1">That's it, you're done</h1><p>You talked for 7 minutes about 5 topics. Your teacher will receive the results.</p><a class="btn pri lg" href="student-home.html">Back to your interviews</a></div></main>
+<div class="proto"><span>Preview a moment</span><button data-s="examiner">Examiner speaks</button><button data-s="you">Your turn</button><button data-s="talking">You answer</button><button data-s="think">Thinking</button><button data-s="end">Finished</button></div>
+<script src="shell.js"></script>
+<script>
+const $=i=>document.getElementById(i),bars='<i class="talk">'+[.4,.9,.6,1,.5].map(l=>`<i style="--l:${l}"></i>`).join("")+'</i>';
+const S={examiner:["examiner",bars+"Examiner <span>is speaking</span>","You","Your words will appear here.",1],
+you:["you","Examiner",bars+"Your turn <span>just talk</span>","Just talk. I can tell when you've finished.",1],
+talking:["you","Examiner",bars+"You <span>listening</span>","Search wahan ruk jayegi, kyun ke empty slot ka matlab hai ke aage kuch nahi",0],
+think:["think",'<i class="dots"><i></i><i></i><i></i></i>Examiner <span>is thinking about your answer</span>',"You","Search wahan ruk jayegi, kyun ke empty slot ka matlab hai ke aage kuch nahi. To C milegi hi nahi.",0]};
+const set=k=>{const end=k==="end";$("live").hidden=end;$("end").hidden=!end;document.querySelectorAll(".proto button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===k));if(end)return;
+const [t,e,y,a,ph]=S[k];$("live").dataset.turn=t;$("ew").innerHTML=e;$("yw").innerHTML=y;$("a").textContent=a;$("a").className="ans"+(ph?" ph":"");$("cue").hidden=k!=="think"};
+document.querySelectorAll(".proto button").forEach(b=>b.onclick=()=>set(b.dataset.s));set(location.hash.slice(1)||"talking");
+</script>
+</body>
+</html>

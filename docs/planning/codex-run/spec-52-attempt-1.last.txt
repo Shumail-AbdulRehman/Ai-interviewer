@@ -1,0 +1,7 @@
+Implemented spec 52. The voice output now supports English and Urdu phrase rotation, cached personalized greetings and closings, generated acknowledgements with a prepared fallback, and replay of the current question or its easier clip when synthesis fails before playback.
+
+The existing session uses a plain playback status in place of the old generic probe. Spec 53 owns wiring the new audio behavior into the live session. Refreshing clips for published assignments was deferred pending deployment credentials.
+
+All 19 focused tests and 462 server unit tests passed. Server typecheck and build passed. Updated the spec, progress log, and inventory.
+
+RESULT: DONE

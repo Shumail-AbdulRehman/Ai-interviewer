@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topics · A3 · Viva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="mark">V</span>Viva</a>
+    <button class="course" type="button"><span><small>Course</small>CS-212 Data Structures</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z"/></svg>Assignments<span class="badge red">3</span></a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.7-3.2 3.1-5 6-5s5.3 1.8 6 5M16 5a3.5 3.5 0 0 1 0 7M18.5 14.6c1.4.8 2.2 2.4 2.5 4.9"/></svg>Students</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</a>
+      <div class="nav-label">Assignments</div>
+      <a href="results.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A3 · Hash tables</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A4 · Heaps</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg>A2 · Linked lists</a>
+    </nav>
+    <div class="me"><span class="avatar">AS</span><span>Dr. Ayesha Siddiqui<small>Professor</small></span></div>
+  </aside>
+  <main class="main">
+
+<div class="page">
+  <div class="crumbs"><a href="home.html">Assignments</a><span>/</span><a href="results.html">A3</a><span>/</span><span>Topics</span></div>
+  <div class="head"><div><h1>What students are tested on</h1><div class="sub">Found in A3_hash_tables.pdf. Every student is judged against these same points. Follow-up questions are written during each interview, from the student's own answers.</div></div></div>
+  <article class="card topic">
+    <div class="topic-head"><h3>Deletion with tombstones</h3><span class="badge outline">Core</span><span class="xs faint" style="margin-left:auto">From section 3, page 4</span></div>
+    <div class="basis">
+      <div><h4>A student who understands it can explain</h4><ul><li>Why emptying a slot breaks later searches</li><li>What a tombstone is and how search and insert treat it</li><li>Predict what a search returns after a delete</li></ul></div>
+      <div><h4>Common wrong beliefs to listen for</h4><ul><li>Deleting just sets the slot to empty</li><li>The search checks the whole table anyway</li></ul></div>
+      <div class="opener"><span class="xs faint">First question</span><br>Linear probing table se ek key delete karni ho to aap kya karenge?</div>
+    </div>
+  </article>
+  <article class="card topic">
+    <div class="topic-head"><h3>Load factor and resizing</h3><span class="badge outline">Core</span><span class="xs faint" style="margin-left:auto">From section 2, page 3</span></div>
+    <div class="basis">
+      <div><h4>A student who understands it can explain</h4><ul><li>What load factor measures</li><li>Why performance drops as it rises</li><li>Why every key must be rehashed after resizing</li></ul></div>
+      <div><h4>Common wrong beliefs to listen for</h4><ul><li>Keys keep their index in the bigger array</li><li>Resize only when the table is completely full</li></ul></div>
+      <div class="opener"><span class="xs faint">First question</span><br>Load factor kya hai, aur resize kab karna chahiye?</div>
+    </div>
+  </article>
+  <article class="card topic">
+    <div class="topic-head"><h3>Chaining vs open addressing</h3><span class="badge outline">Core</span><span class="xs faint" style="margin-left:auto">From section 2, page 2</span></div>
+    <div class="basis">
+      <div><h4>A student who understands it can explain</h4><ul><li>How each one stores colliding keys</li><li>Trade-offs in memory and at high load</li></ul></div>
+      <div><h4>Common wrong beliefs to listen for</h4><ul><li>Open addressing never runs out of space</li></ul></div>
+      <div class="opener"><span class="xs faint">First question</span><br>Collision handle karne ke do tareeqe kaun se hain, aur farq kya hai?</div>
+    </div>
+  </article>
+  <article class="card topic">
+    <div class="topic-head"><h3>Hash functions</h3><span class="badge outline">Core</span><span class="xs faint" style="margin-left:auto">From section 1, page 1</span></div>
+    <div class="basis">
+      <div><h4>A student who understands it can explain</h4><ul><li>What a good hash function does</li><li>Why table size and modulo matter</li></ul></div>
+      <div><h4>Common wrong beliefs to listen for</h4><ul><li>Any function that returns a number is fine</li></ul></div>
+      <div class="opener"><span class="xs faint">First question</span><br>Hash function ka main kaam kya hota hai?</div>
+    </div>
+  </article>
+  <article class="card topic">
+    <div class="topic-head"><h3>Primary clustering</h3><span class="badge outline">Extra</span><span class="xs faint" style="margin-left:auto">From section 3, page 5</span></div>
+    <div class="basis">
+      <div><h4>A student who understands it can explain</h4><ul><li>Why runs form and grow in linear probing</li><li>How it slows inserts and searches</li></ul></div>
+      <div><h4>Common wrong beliefs to listen for</h4><ul><li>Clusters only appear when the table is nearly full</li></ul></div>
+      <div class="opener"><span class="xs faint">First question</span><br>Linear probing mein clusters kyun bante hain?</div>
+    </div>
+  </article>
+</div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,2 @@
+=== GATE FAILED: spec status ===
+/home/shumail/Ai-Interviewer/specs/63-student-window-and-join.md is not marked **Status:** Done

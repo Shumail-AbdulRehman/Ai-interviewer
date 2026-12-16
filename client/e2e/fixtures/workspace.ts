@@ -1,49 +1,223 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
+import type {
+  ApiError, AssignmentSummary, CreateAssignmentBody, JoinInterviewResponse, GiveRetakesBody, RetakesResponse,
+  PdfUploadResponse, PrepareStatus, SetScoreBody, StudentInterviews, StudentReport,
+} from '../../src/lib/vivaTypes';
+import { secondCourse, teacherCourse, teacherCourses, teacherHome } from './courseData';
+import { assignment, classView, course, preparation, report, studentInterviews, topicGuide } from './vivaData';
+
+export const assignmentPdf = {
+  name: topicGuide.pdfName,
+  mimeType: 'application/pdf',
+  buffer: readFileSync(new URL(topicGuide.pdfName, import.meta.url)),
+};
+
+export const workspaceEnv = {
+  VITE_SUPABASE_URL: 'https://viva-fixture.supabase.co',
+  VITE_SUPABASE_PUBLISHABLE_KEY: 'fixture-publishable-key',
+  VITE_API_URL: '/api',
+  VITE_INTERVIEW_WS_URL: '',
+};
 
 type Role = 'TEACHER' | 'STUDENT';
-const env = readFileSync(resolve(process.cwd(), '.env'), 'utf8');
-const supabaseUrl = env.match(/^VITE_SUPABASE_URL=(.+)$/m)?.[1]?.trim();
-if (!supabaseUrl) throw new Error('VITE_SUPABASE_URL is required for isolated browser fixtures.');
-const projectRef = new URL(supabaseUrl).hostname.split('.')[0];
+type MockResponse = { status?: number; json?: unknown };
+type MockHandler = (request: Request) => MockResponse;
+type WorkspaceOptions = {
+  createError?: Pick<ApiError, 'code' | 'message' | 'details'>;
+  pdfError?: Pick<ApiError, 'code' | 'message'>;
+  initialPreparation?: PrepareStatus;
+  preparationPolls?: readonly PrepareStatus[];
+  emptyClass?: boolean;
+  noCourses?: boolean;
+  markingFailed?: boolean;
+  reviewReasons?: string[];
+  interviews?: () => StudentInterviews;
+  startsInterviewBeforeRetake?: string;
+};
+
+const projectRef = new URL(workspaceEnv.VITE_SUPABASE_URL).hostname.split('.')[0];
 const storageKey = `sb-${projectRef}-auth-token`;
+const userId = '11111111-1111-4111-8111-111111111111';
+const expiresAt = Date.parse('2099-01-01T00:00:00Z') / 1000;
+
 function token(role: Role) {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: '11111111-1111-4111-8111-111111111111', exp: Math.floor(Date.now() / 1000) + 3600, role: 'authenticated', account_role: role })}.signature`;
+  return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
+    sub: userId, exp: expiresAt, role: 'authenticated', account_role: role,
+  })}.signature`;
 }
-export async function setupWorkspace(page: Page, role: Role) {
+
+export function joinTicket(attempt: number): JoinInterviewResponse {
+  return { attemptId: report.attempt.id, ticket: `fixture-ticket-${attempt}` };
+}
+
+export async function setupWorkspace(page: Page, role: Role, options: WorkspaceOptions = {}) {
   const email = role === 'TEACHER' ? 'teacher@example.test' : 'student@example.test';
-  const session = { access_token: token(role), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'fixture-refresh-token', user: { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', role: 'authenticated', email, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, created_at: '2026-01-01T00:00:00.000Z' } };
-  await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: storageKey, value: session });
-  await page.route(url => new URL(url).pathname.startsWith('/api/'), async route => {
-    const { pathname } = new URL(route.request().url());
-    let payload: unknown;
-    if (pathname === '/api/user/me') payload = { data: { accountRole: role, email, onboardingRequired: false } };
-    else if (pathname === '/api/classrooms') payload = { data: role === 'TEACHER' ? [
-      { role, classroom: { id: 'c1', name: 'Software engineering lab', courseCode: 'SE-301', _count: { memberships: 28, joinRequests: 3, assignments: 4 } } },
-      { role, classroom: { id: 'c2', name: 'Data structures and algorithm design', courseCode: 'CS-214', _count: { memberships: 31, joinRequests: 0, assignments: 2 } } },
-      { role, classroom: { id: 'c3', name: 'Final year project studio', _count: { memberships: 18, joinRequests: 1, assignments: 1 } } },
-    ] : [
-      { role, classroom: { id: 'c1', name: 'Software engineering lab', courseCode: 'SE-301' } },
-      { role, classroom: { id: 'c2', name: 'Data structures and algorithm design', courseCode: 'CS-214' } },
-    ] };
-    else if (pathname === '/api/student/assignments') payload = { data: [
-      { id: 'p1', status: 'SUBMISSION_REQUIRED', assignment: { id: 'a1', title: 'Design a reliable library service API', opensAt: '2026-09-20T08:00:00.000Z', dueAt: '2026-09-30T18:00:00.000Z', classroom: { name: 'Software engineering lab', courseCode: 'SE-301' } }, submission: null },
-      { id: 'p2', status: 'INTERVIEW_AVAILABLE', assignment: { id: 'a2', title: 'Implement and test a graph traversal service', opensAt: '2026-09-18T08:00:00.000Z', dueAt: '2026-10-02T18:00:00.000Z', classroom: { name: 'Data structures and algorithm design', courseCode: 'CS-214' } }, submission: { status: 'SUBMITTED' } },
-      { id: 'p3', status: 'COMPLETED', assignment: { id: 'a3', title: 'Explain validation and error handling', opensAt: '2026-09-01T08:00:00.000Z', dueAt: '2026-09-22T18:00:00.000Z', classroom: { name: 'Software engineering lab', courseCode: 'SE-301' } }, submission: { status: 'LOCKED' } },
-    ] };
-    else if (pathname === '/api/student/assignments/a1' || pathname === '/api/student/assignments/a2') payload = { data: { id: 'p1', status: pathname.endsWith('/a1') ? 'SUBMISSION_REQUIRED' : 'INTERVIEW_AVAILABLE', activeAttemptId: null, interviewsAvailable: false, assignment: { id: pathname.endsWith('/a1') ? 'a1' : 'a2', title: pathname.endsWith('/a1') ? 'Design a reliable library service API' : 'Implement and test a graph traversal service', instructions: 'Implement the assigned service and explain the design decisions behind your solution. Include tests for invalid input and failure cases.', opensAt: '2026-09-20T08:00:00.000Z', dueAt: '2026-09-30T18:00:00.000Z', targetDurationMinutes: 10, maxDurationMinutes: 15, materials: [{ id: 'f1', originalFilename: 'library-service-assignment.pdf', byteSize: 123456 }] }, submission: pathname.endsWith('/a1') ? null : { status: 'SUBMITTED', version: 2, repositoryUrl: null, assets: [{ id: 'sf1', originalFilename: 'library-service.zip', byteSize: 256000, mimeType: 'application/zip' }] } } };
-    else if (pathname === '/api/student/assignments/a4') payload = { data: { id: 'p4', status: 'INTERVIEW_AVAILABLE', activeAttemptId: null, interviewsAvailable: true, assignment: { id: 'a4', title: 'Reliable library service API', instructions: 'Explain your solution.', opensAt: '2026-09-20T08:00:00.000Z', dueAt: '2026-09-30T18:00:00.000Z', targetDurationMinutes: 10, maxDurationMinutes: 15, materials: [] }, submission: { status: 'SUBMITTED', version: 1, repositoryUrl: null, assets: [{ id: 'sf4', originalFilename: 'solution.zip', byteSize: 256000, mimeType: 'application/zip' }] } } };
-    else if (pathname === '/api/assignments/a2/results') payload = { data: [{ id: 'p1', student: { id: 's1', email: 'ayesha@example.test', fullName: 'Ayesha Khan' }, status: 'COMPLETED', submission: { status: 'LOCKED' }, primaryAttemptId: 'at1', attempts: [{ id: 'at2', attemptNumber: 2, status: 'TECHNICAL_FAILURE', evaluation: { status: 'FAILED' } }, { id: 'at1', attemptNumber: 1, status: 'COMPLETED', evaluation: { status: 'READY' } }] }, { id: 'p2', student: { id: 's2', email: 'bilal@example.test', fullName: 'Bilal Siddiqi' }, status: 'SUBMISSION_REQUIRED', submission: null, primaryAttemptId: null, attempts: [] }], assignment: { id: 'a2', title: 'Implement and test a graph traversal service', classroomId: 'c1', dueAt: '2026-10-02T18:00:00.000Z' }, pagination: { page: 1, pageSize: 25, total: 2 } };
-    else if (pathname === '/api/attempts/at1') payload = { data: { id: 'at1', attemptNumber: 1, status: 'COMPLETED', startedAt: '2026-09-23T10:00:00.000Z', endedAt: '2026-09-23T10:12:00.000Z', submissionVersion: 3, participantId: 'p1', primaryAttemptId: 'at1', student: { email: 'ayesha@example.test', fullName: 'Ayesha Khan' }, assignment: { id: 'a2', title: 'Implement and test a graph traversal service' }, snapshotFiles: [{ id: 'sf1', name: 'graph-service.zip', bytes: 256000 }], evaluationStatus: 'READY', objectives: [{ id: 'obj-1', label: 'Input validation' }, { id: 'obj-2', label: 'Testing failure cases' }] } };
-    else if (pathname === '/api/attempts/at1/transcript') payload = { data: { messages: [{ id: 'm1', sequence: 1, role: 'ASSISTANT', kind: 'OPENING', content: 'Why did you separate validation from the request handler?', createdAt: '2026-09-23T10:00:20.000Z' }, { id: 'm2', sequence: 2, role: 'USER', kind: 'ANSWER', content: 'میں نے validation کو middleware میں رکھا تاکہ API errors واضح ہوں۔', createdAt: '2026-09-23T10:01:14.000Z' }, { id: 'm3', sequence: 3, role: 'ASSISTANT', kind: 'QUESTION', content: 'How did you test an invalid graph input?', createdAt: '2026-09-23T10:01:45.000Z' }, { id: 'm4', sequence: 4, role: 'USER', kind: 'ANSWER', content: 'I wrote a test for missing nodes and checked the returned status.', createdAt: '2026-09-23T10:02:10.000Z' }] } };
-    else if (pathname === '/api/attempts/at1/evaluation') payload = { data: { status: 'READY', failureCode: null, result: { overallLevel: 'PARTIAL_UNDERSTANDING', confidence: 'MEDIUM', dimensions: [{ objectiveId: 'obj-1', level: 'DEMONSTRATED', summary: 'Explains a clear validation boundary.', evidenceSequences: [2] }, { objectiveId: 'obj-2', level: 'PARTIAL', summary: 'Describes one failure test.', evidenceSequences: [4] }], strengths: ['Separates validation from request handling.'], missingConcepts: ['More failure cases are needed.'], misconceptions: [], manualReviewFlags: [] } } };
-    else if (pathname === '/api/classrooms/c1') payload = { data: { role, classroom: { id: 'c1', name: 'Software engineering lab', courseCode: 'SE-301', description: 'Backend service design and technical explanation.', timezone: 'Asia/Karachi', _count: { memberships: 28, joinRequests: 3 }, assignments: [{ id: 'a1', title: 'Design a reliable library service API', status: 'DRAFT', dueAt: '2026-09-30T18:00:00.000Z' }, { id: 'a2', title: 'Implement and test a graph traversal service', status: 'PUBLISHED', dueAt: '2026-10-02T18:00:00.000Z' }] } } };
-    else if (pathname === '/api/classrooms/c1/members') payload = { data: [], pagination: { page: 1, pageSize: 1, total: 28 } };
-    else if (pathname === '/api/assignments/a1') payload = { data: { id: 'a1', classroomId: 'c1', classroom: { name: 'Software engineering lab', timezone: 'Asia/Karachi' }, title: 'Design a reliable library service API', instructions: 'Build the API and explain your validation choices.', interviewLanguage: 'URDU_MIXED', opensAt: '2026-09-20T08:00:00.000Z', dueAt: '2026-09-30T18:00:00.000Z', targetDurationMinutes: 10, maxDurationMinutes: 15, blueprint: { schemaVersion: 1, learningObjectives: [{ id: 'obj-1', label: 'Input validation', description: 'Explain validation boundaries', weight: 5, required: true, requiredEvidence: ['Show a valid and invalid request'] }], rubric: [{ objectiveId: 'obj-1', demonstrated: 'Explains clear validation boundaries', partial: 'Describes some validation rules', insufficientEvidence: 'No answer establishes validation design' }], questionTracks: ['implementation', 'testing'] }, version: 2, status: 'DRAFT', rubricReviewedRevision: null, assets: [{ id: 'af1', originalFilename: 'library-service-assignment.pdf', byteSize: 123456 }], _count: { participants: 28 } } };
-    else throw new Error(`Unmocked API request: ${route.request().method()} ${pathname}`);
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(payload) });
+  const accessToken = token(role);
+  const session = {
+    access_token: accessToken,
+    token_type: 'bearer',
+    expires_at: expiresAt,
+    refresh_token: 'fixture-refresh-token',
+    user: {
+      id: userId, aud: 'authenticated', role: 'authenticated', email,
+      app_metadata: { provider: 'email', providers: ['email'] },
+      user_metadata: {}, created_at: '2026-01-01T00:00:00.000Z',
+    },
+  };
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), {
+    key: storageKey, value: session,
   });
-  await page.route('https://**/*', async route => { throw new Error(`Unexpected remote request: ${new URL(route.request().url()).hostname}`); });
+
+  const requests: Request[] = [];
+  const currentClass = structuredClone(classView);
+  if (options.emptyClass) {
+    Object.assign(currentClass, { students: [], total: 0, interviewed: 0 });
+    Object.assign(currentClass.header, { total: 0, missed: 0, done: 0, participants: 0, taken: 0, notTaken: 0, belowFive: 0, toCheck: 0 });
+  }
+  const currentReport: StudentReport = structuredClone(report);
+  if (options.reviewReasons) currentReport.reviewReasons = options.reviewReasons;
+  if (options.markingFailed) {
+    currentReport.attempt.markingStatus = 'marking_failed';
+    Object.assign(currentReport, {
+      aiScore: null, scoreStatus: null, summary: null, topics: [], needsReview: false, reviewReasons: [],
+    } satisfies Partial<StudentReport>);
+  }
+
+  let prepare = options.initialPreparation ?? preparation('DONE');
+  const polls = [...options.preparationPolls ?? [preparation('DONE')]];
+  function prepareResponse(): PrepareStatus {
+    return {
+      ...prepare,
+      classroomId: course.id,
+      studentCount: currentClass.total,
+      steps: prepare.steps.map(item => item.key === 'BUILD_GUIDE' && item.state === 'done'
+        ? { ...item, detail: `Found ${topicGuide.topics.length} topics` } : item),
+    };
+  }
+  let joinCount = 0;
+  const joinRequest = {
+    id: 'request-1', status: 'PENDING', requestedAt: '2030-12-10T09:00:00.000Z',
+    student: { id: 'late-student', email: 'late@example.test', fullName: 'Amina Tariq' },
+  };
+
+  const assignmentPath = `/api/viva-assignments/${assignment.id}`;
+  const attemptPath = `/api/viva-attempts/${report.attempt.id}`;
+  const mocks: Record<string, MockHandler> = {
+    'GET /api/user/me': () => ({ json: { data: { accountRole: role, email, fullName: role === 'TEACHER' ? 'Dr. Sana Malik' : 'Hamza Raza', onboardingRequired: false } } }),
+    'GET /api/classrooms': () => ({ json: { data: options.noCourses ? [] : [course, secondCourse].map(classroom => ({ role, classroom })) } }),
+    [`GET /api/classrooms/${course.id}/join-requests`]: () => ({ json: { data: options.emptyClass && joinRequest.status === 'PENDING' ? [joinRequest] : [] } }),
+    [`POST /api/classrooms/${course.id}/join-code/rotate`]: () => ({ json: { data: { invitePath: '/join/fixture-code' } } }),
+    [`POST /api/classrooms/join-requests/${joinRequest.id}/approve`]: () => {
+      joinRequest.status = 'APPROVED';
+      return { json: { data: joinRequest } };
+    },
+    'GET /api/teacher/home': () => ({ json: teacherHome(currentClass, currentReport.needsReview) }),
+    'GET /api/teacher/courses': () => ({ json: options.noCourses ? { courses: [], interviewsPerDay: [] }
+      : teacherCourses(currentClass, currentReport.needsReview, options.emptyClass && joinRequest.status === 'PENDING' ? 1 : 0) }),
+    [`GET /api/teacher/courses/${course.id}`]: () => {
+      const json = teacherCourse(currentClass);
+      if (options.emptyClass) {
+        if (joinRequest.status === 'PENDING') json.course.joinRequests = 1;
+        else json.students = [{ userId: 'late-student', membershipId: 'late-member', name: 'Amina Tariq', email: 'late@example.test', joinedAt: joinRequest.requestedAt, marks: [] }];
+      }
+      return { json };
+    },
+    [`DELETE /api/classrooms/${course.id}/members/member-p4`]: () => {
+      currentClass.students = currentClass.students.filter(({ participantId }) => participantId !== 'p4');
+      currentClass.total -= 1;
+      return { status: 204 };
+    },
+    [`POST /api/classrooms/${course.id}/viva-assignments`]: request => {
+      if (options.createError) return {
+        status: options.createError.code === 'ASSIGNMENT_CHANGED' ? 409 : 422,
+        json: { code: options.createError.code, error: options.createError.message, details: options.createError.details },
+      };
+      const { title, deadline }: CreateAssignmentBody = request.postDataJSON();
+      const json: AssignmentSummary = {
+        id: assignment.id, classroomId: course.id, title,
+        interviewFrom: new Date().toISOString().slice(0, 10),
+        interviewTo: new Date(deadline).toISOString().slice(0, 10),
+        topicCount: 0, prepareStatus: null, total: course._count.memberships,
+        done: 0, missed: 0, median: null, state: 'preparing',
+      };
+      return { status: 201, json };
+    },
+    [`POST ${assignmentPath}/pdf`]: () => options.pdfError
+      ? { status: 422, json: { code: options.pdfError.code, error: options.pdfError.message } }
+      : { status: 201, json: { pages: 5, ok: true } satisfies PdfUploadResponse },
+    [`POST ${assignmentPath}/prepare`]: () => {
+      prepare = preparation(prepare.status === 'FAILED' && prepare.step && prepare.step !== 'DONE' ? prepare.step : 'READ_PDF');
+      return { status: 202, json: prepareResponse() };
+    },
+    [`GET ${assignmentPath}/prepare`]: () => {
+      if (prepare.status === 'PREPARING') prepare = polls.shift() ?? prepare;
+      return { json: prepareResponse() };
+    },
+    [`GET ${assignmentPath}/class`]: () => ({ json: currentClass }),
+    [`GET ${assignmentPath}/topics`]: () => ({ json: topicGuide }),
+    [`GET ${attemptPath}/report`]: () => ({ json: currentReport }),
+    [`POST ${attemptPath}/score`]: request => {
+      const { score, reason }: SetScoreBody = request.postDataJSON();
+      currentReport.teacherScore = score;
+      currentReport.teacherReason = reason;
+      return { status: 204 };
+    },
+    [`POST ${attemptPath}/review/resolve`]: () => {
+      currentReport.needsReview = false;
+      return { status: 204 };
+    },
+    [`POST ${attemptPath}/mark/retry`]: () => {
+      currentReport.attempt.markingStatus = 'marking';
+      return { status: 204 };
+    },
+    'GET /api/student/viva': () => ({ json: options.interviews?.() ?? studentInterviews }),
+    [`POST /api/student/viva/${assignment.id}/join`]: () => ({ json: joinTicket(++joinCount) }),
+    [`POST ${assignmentPath}/retakes`]: request => {
+      const { participantIds, closesAt }: GiveRetakesBody = request.postDataJSON();
+      const json: RetakesResponse = { granted: [], skipped: [] };
+      for (const participantId of new Set(participantIds)) {
+        const student = currentClass.students.find(row => row.participantId === participantId);
+        if (student?.status === 'missed_deadline' && participantId === options.startsInterviewBeforeRetake) {
+          // The roster still showed a missed deadline when the teacher selected this student.
+          student.status = 'in_interview';
+          currentClass.header.missed -= 1;
+          currentClass.header.notTaken -= 1;
+          currentClass.header.inInterview += 1;
+        }
+        if (!student || student.status === 'in_interview') {
+          json.skipped.push({ participantId, reason: student ? 'in_interview' : 'not_in_assignment' });
+          continue;
+        }
+        if (student.status === 'missed_deadline') currentClass.header.missed -= 1;
+        student.status = 'retake_open';
+        student.retakeClosesAt = closesAt;
+        json.granted.push({ participantId, closesAt });
+      }
+      return { json };
+    },
+  };
+
+  await page.route(url => url.pathname.startsWith('/api/'), async route => {
+    const request = route.request();
+    const key = requestKey(request);
+    const respond = mocks[key];
+    if (!respond || request.headers().authorization !== `Bearer ${accessToken}`) {
+      await route.abort();
+      throw new Error(`Unexpected or unauthenticated API request: ${key}`);
+    }
+    requests.push(request);
+    await route.fulfill(respond(request));
+  });
+
+  await page.route(url => url.hostname !== '127.0.0.1' && /^https?:$/.test(url.protocol), async route => {
+    await route.abort();
+    throw new Error(`Unexpected remote request: ${new URL(route.request().url()).hostname}`);
+  });
+  return { requests };
+}
+
+export function requestKey(request: Request) {
+  return `${request.method()} ${new URL(request.url()).pathname}`;
 }

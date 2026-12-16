@@ -1,0 +1,7 @@
+Spec 49 is marked Done. Assignment preparation now caches Urdu and English openers and easier questions, reuses unchanged clips on retry, and supports older guides.
+
+I corrected the spec’s file list to include the prepared-audio store, which shares clip selection between preparation and loading.
+
+All 42 focused tests and 425 server unit tests passed. Server typecheck and build passed. Review of questions from a real one-page PDF remains deferred pending an OpenAI API key and a reviewer. Live pronunciation remains unverified.
+
+RESULT: DONE

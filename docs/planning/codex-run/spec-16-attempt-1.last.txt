@@ -1,0 +1,5 @@
+Implemented spec 16. The teacher home, class results, and topics endpoints enforce classroom ownership. The class view uses teacher score overrides and orders topics weakest first. The topics endpoint returns `409 TOPICS_UNAVAILABLE` until both the guide and PDF are available. Router mounting is assigned to spec 23.
+
+All 11 focused tests and all 260 server unit tests passed. Server typecheck and build passed. Updated the [spec log](/home/shumail/Ai-Interviewer/specs/16-teacher-read-api.md:58), progress tracker, and inventory.
+
+RESULT: DONE

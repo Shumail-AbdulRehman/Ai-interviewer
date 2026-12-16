@@ -1,11 +1,17 @@
-import { Link, Outlet } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { Outlet } from "react-router-dom";
+import { useAccount } from "@/api/account";
+import { Button, Page } from "@/components/viva/ui";
+import type { ShellRole } from "@/lib/shellModel";
 
-type Role = "TEACHER" | "STUDENT";
-type Me = { data: { accountRole: Role } };
-export default function RoleRoute({ role }: { role: Role }) {
-  const queryClient = useQueryClient();
-  const accountRole = queryClient.getQueryData<Me>(["me"])?.data.accountRole;
-  if (accountRole === role) return <Outlet />;
-  return <main className="ui-page ui-page-narrow"><p className="ui-kicker">Access limited</p><h1 tabIndex={-1} className="ui-page-title mt-3">This page is for {role === "TEACHER" ? "teachers" : "students"}</h1><p className="ui-meta mt-4">{accountRole ? `Your account is set up as a ${accountRole === "TEACHER" ? "teacher" : "student"}.` : "Your account does not have access to this page."}</p><Link to="/" className="ui-button mt-7">Return to workspace</Link></main>;
+export default function RoleRoute({ role }: { role: ShellRole }) {
+  const { data } = useAccount();
+  if (data?.accountRole === role) return <Outlet />;
+  return (
+    <Page>
+      <div className="top" />
+      <h1 tabIndex={-1}>This page is for {role === "TEACHER" ? "teachers" : "students"}</h1>
+      {data && <p className="lead">You’re signed in as a {data.accountRole === "TEACHER" ? "teacher" : "student"}.</p>}
+      <Button to="/" className="mt-6">Go home</Button>
+    </Page>
+  );
 }

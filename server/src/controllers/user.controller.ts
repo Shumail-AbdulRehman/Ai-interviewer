@@ -1,4 +1,4 @@
-import type{ Request,Response } from "express";
+import type { Response } from "express";
 import { AuthRequest } from "../middlewares/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
 import { AccountRole } from "../generated/prisma/enums.js";

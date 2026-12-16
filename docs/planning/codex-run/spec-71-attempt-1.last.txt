@@ -1,0 +1,5 @@
+Implemented and marked Done the round-4 student report. It includes adjacent student navigation, inline mark editing, verified probe evidence, earlier interview links, and an Urdu-aware transcript. The header shows detected scripts because the report API supplies no spoken-language metadata. [Spec 71](/home/shumail/Ai-Interviewer/specs/71-student-report-round4.md)
+
+All 13 focused tests and 152 client unit tests passed. Typecheck, lint, and build passed. Playwright passed 38 checks with one existing skip, and both report screenshots passed against the refreshed baselines.
+
+RESULT: DONE

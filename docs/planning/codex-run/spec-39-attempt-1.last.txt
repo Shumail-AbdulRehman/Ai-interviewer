@@ -1,0 +1,5 @@
+Implemented [spec 39](/home/shumail/Ai-Interviewer/specs/39-workspace-colour-tokens.md) and marked it Done. The workspace overlays use the approved ink token at their original opacities. The menus use `shadow-lg`, and the confirmation dialog uses the standard `shadow`. Removed the unused token stylesheet and both unreferenced starter SVGs.
+
+Both new regression checks and all 97 client unit tests passed. Typecheck and build passed. Lint reported zero errors and 17 existing warnings.
+
+RESULT: DONE

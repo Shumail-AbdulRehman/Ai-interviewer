@@ -1,0 +1,7 @@
+Implemented spec 47 and marked it Done. Viva now defaults to `eleven_v3_conversational` for Urdu speech. The first audio chunk waits for sentence punctuation or 12 words, and prepared clips are regenerated when the model or voice settings change. Style and speed apply to the classic TTS endpoints. [ElevenLabs WebSocket comparison](https://elevenlabs.io/docs/eleven-api/guides/how-to/websockets/tts-vs-ttd-websockets)
+
+All 28 focused tests and all 414 server unit tests passed. Server typecheck and build passed.
+
+Live Urdu playback remains unverified. Already-published assignments need a clip refresh before rollout. Both deferrals are recorded in the [spec log](/home/shumail/Ai-Interviewer/specs/47-tts-model-and-voice-settings.md:49).
+
+RESULT: DONE

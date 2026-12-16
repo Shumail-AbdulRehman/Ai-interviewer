@@ -1,0 +1,7 @@
+Spec 68 remains **Blocked**. “Give retake” reaches class results with `filter=not_taken`, but the class page still selects All. Spec 70 owns applying that filter. Five Playwright checks still expect the old Home headings, and spec 76 owns those assertions and baselines.
+
+All 10 focused tests and 131 client unit tests passed. Typecheck, lint, and build passed with 17 existing lint warnings. A direct Chromium check found zero serious or critical axe violations at both viewport sizes. The full Playwright suite had 32 passes, 5 failures, and 1 skip.
+
+Updated the [spec log](/home/shumail/Ai-Interviewer/specs/68-teacher-home-round4.md:41), [progress](/home/shumail/Ai-Interviewer/specs/PROGRESS.md:77), and [inventory](/home/shumail/Ai-Interviewer/specs/inventory/68-teacher-home-round4.md). Application code, tests, and snapshots were preserved.
+
+RESULT: BLOCKED Class filter handling and round-4 browser assertions are outside spec 68's permitted scope.
