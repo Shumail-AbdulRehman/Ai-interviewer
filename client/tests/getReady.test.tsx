@@ -42,6 +42,8 @@ test("an open interview shows both checks, how it goes, and a Start that is stil
   const text = textOf(html);
   assert.match(text, /Check your sound first Then you’ll start a1 \..*Microphone , not checked yet.*Speaker or headphones , not checked yet.*You have one attempt/);
   assert.match(text, /How it goes You talk, it listens/);
+  assert.match(text, /It takes up to 15 minutes Most are shorter\./);
+  assert.match(text, /Question not clear\? Just say so, in your own words and language\./);
 });
 
 test("an interview that cannot be started says why and offers no Start", () => {

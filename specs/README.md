@@ -171,6 +171,21 @@ run once, in spec 33. `Model` is the tier; per-provider ids are on each spec's `
 | 139 | [What the teacher sees](./139-what-the-teacher-sees.md) | J3 | Standard | The reason, the disconnections and a retake button. |
 | 140 | [Rejoin browser flows](./140-rejoin-browser-flows.md) | J4 | Heavy | Dropping, returning, the limit and the retake. |
 | 141 | [Rejoin verification pass](./141-rejoin-verification-pass.md) | J5 | Heavy | All checks on the finished feature, locally. |
+| 142 | [Decisions for a more conversational examiner](./142-conversation-style-decisions.md) | K0 | Heavy | How the examiner should talk, and who decided it. |
+| 143 | [Contracts and settings for the new style](./143-conversation-contracts.md) | K1 | Standard | Stored details, message fields, voice speed setting. |
+| 144 | [Check for one short question](./144-one-question-check.md) | K1 | Standard | Finds double, long and turned-around questions. |
+| 145 | [Different questions for each student](./145-question-variety.md) | K1 | Standard | Topic order, first question, kind of follow-up and examples differ. |
+| 146 | [Recognise by meaning that a student did not understand](./146-not-understood-phrases.md) | K1 | Standard | The model decides by meaning, in any language; the list is only a shortcut. |
+| 147 | [The same question in easier words](./147-simplify-question.md) | K2 | Heavy | Easier words, then an example, then small parts. |
+| 148 | [The examiner talks more naturally](./148-examiner-talks-naturally.md) | K2 | Heavy | Short, one thing, fewer "You said". |
+| 149 | [Easier prepared questions, and more of them](./149-easier-and-more-questions.md) | K2 | Standard | Five first questions for each topic, easier words. |
+| 150 | [Three steps before moving on](./150-three-steps-policy.md) | K2 | Heavy | Counts the steps; asking costs nothing. |
+| 151 | [Up to 15 minutes when it is needed](./151-up-to-fifteen-minutes.md) | K3 | Heavy | More time only while core points are open. |
+| 152 | [Slower voice and moving end time in the browser](./152-browser-slower-voice.md) | K2 | Standard | 0.9 speed with the same pitch; the cue follows more time. |
+| 153 | [Friendly short lines](./153-friendly-lines.md) | K1 | Standard | Reacts at once; students learn they may ask. |
+| 154 | [Use it all in the live interview](./154-use-it-in-the-interview.md) | K4 | Heavy | Wires everything into the live interview. |
+| 155 | [Browser flows for the new style](./155-conversation-browser-flows.md) | K5 | Heavy | Rewording, more time, speed and the Get ready text. |
+| 156 | [Verification pass for the new style](./156-conversation-verification-pass.md) | K6 | Heavy | All checks on the finished change, locally and free. |
 
 ## Waves
 
@@ -352,6 +367,21 @@ Two steps need real calls and a person, so run the set in three parts:
 | 139 | 134, 135 |
 | 140 | 130-139 |
 | 141 | 130-140 |
+| 142 | 141 |
+| 143 | 142 |
+| 144 | 142 |
+| 145 | 142 |
+| 146 | 142 |
+| 147 | 143, 144, 145 |
+| 148 | 144, 145 |
+| 149 | 144 |
+| 150 | 143 |
+| 151 | 150 |
+| 152 | 143 |
+| 153 | 142 |
+| 154 | 146, 147, 148, 151, 153 |
+| 155 | 142-154 |
+| 156 | 142-155 |
 
 ## Status shorthand
 
@@ -381,6 +411,9 @@ Two steps need real calls and a person, so run the set in three parts:
 
 ## Known gaps
 
+- **Validator, conversation specs 142–156 (2026-12-17):** the errors about a second browser spec (155) and verification pass (156) are accepted, as for 140 and 141.
+- **Real quality of the rewording** is not proven by any spec, because the user wants no paid test runs.
+- **Open question:** may the examiner explain a question in Urdu when the student asks in Urdu? It speaks English today.
 - **Validator, rejoin specs 130–141 (2026-12-17):** 4 errors accepted. The validator expects one browser spec and one verification pass in the whole set; 140 and 141 are the ones of this feature, as 128/129 and 118/119 were of theirs.
 
 - **Validator, round 5:** 16 errors accepted after the build, listed in `docs/planning/validator.md`. Five are finished specs that cite files the redesign replaced.

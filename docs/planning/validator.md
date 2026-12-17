@@ -332,3 +332,11 @@ Restore point before the build: git tree `127c4ef7c38139aa4663619cd36dc460781b40
 Schedule: 130 → 131 132 → 133 134 135 136 → 137 138 139 → 140 → 141.
 
 Checked by hand: no two specs of one wave edit the same file; every new field has a reader (`ready.offline` → 136, limits in the account answer → 138, report fields and `connection_lost` → 139).
+
+## Specs 142–156, a more conversational examiner (2026-12-17)
+
+152 specs · 27 error(s) · 248 warning(s). New errors: only the ones about a second browser spec (155) and a second verification pass (156), accepted as before.
+
+Waves: 142 → 143 144 145 146 153 → 147 148 149 150 152 → 151 → 154 → 155 → 156.
+
+Checked by hand: no two specs of one wave edit the same file. `session.ts` is edited by 143 (types only) and 154; `policy.ts` by 150 and then 151. Every new part has a reader: the one-question check (148, 149), variety, simpler wording, steps, more time and friendly lines (154), the new message fields (152).

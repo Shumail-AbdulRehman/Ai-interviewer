@@ -2,7 +2,7 @@ import { normalizeText, ttsError, type TtsError, type TtsProvider, type TtsStrea
 
 const ENDPOINT = "https://tts.eu.assemblyai.com/v1/speech";
 const FORMAT = "mp3_44100_64";
-export const ASSEMBLY_TTS_MODEL = "assemblyai-tts-1-1";
+export const DEFAULT_ASSEMBLY_TTS_MODEL = "assemblyai-tts-1-1";
 const FIRST_AUDIO_TIMEOUT_MS = 4_000;
 const MAX_RETRY_WAIT_S = 60;
 const SENTENCE_END = /[.!?۔؟]["'”’\])]*(?:\s+|$)/u;
@@ -14,6 +14,7 @@ const MIN_PIECE_LENGTH = 25;
 export type AssemblyTtsDeps = {
   apiKey: string;
   voiceId: string;
+  modelId?: string;
   language: "english" | "urdu";
   fetch: typeof fetch;
   now(): Date;
@@ -27,13 +28,13 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
   signal?.addEventListener("abort", stop, { once: true });
 });
 
-export function createAssemblyTtsProvider({ apiKey, voiceId, language, fetch, now, logger, wait = sleep }: AssemblyTtsDeps): TtsProvider {
+export function createAssemblyTtsProvider({ apiKey, voiceId, modelId = DEFAULT_ASSEMBLY_TTS_MODEL, language, fetch, now, logger, wait = sleep }: AssemblyTtsDeps): TtsProvider {
   if (!apiKey.trim()) throw ttsError("TTS_NOT_CONFIGURED", "Set ASSEMBLYAI_API_KEY to use Viva text to speech.");
 
   const request = (text: string, stream: boolean, signal?: AbortSignal) => fetch(ENDPOINT, {
     method: "POST",
     headers: { Authorization: apiKey, "content-type": "application/json" },
-    body: JSON.stringify({ text, voice_id: voiceId, model_id: ASSEMBLY_TTS_MODEL, language, encoding: "mp3", sample_rate: 44_100, bit_rate: 64_000, stream }),
+    body: JSON.stringify({ text, voice_id: voiceId, model_id: modelId, language, encoding: "mp3", sample_rate: 44_100, bit_rate: 64_000, stream }),
     signal,
   });
 

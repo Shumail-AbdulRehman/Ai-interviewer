@@ -3,7 +3,7 @@ import { z } from "zod";
 const text = z.string().trim().min(1);
 
 /** How many extra first questions each topic gets, so that students do not all hear the same one. */
-export const OTHER_OPENERS = 2;
+export const OTHER_OPENERS = 4;
 
 const generatedPointSchema = z.strictObject({ id: text, text, followUp: text, followUpEnglish: text });
 const generatedTopicSchema = z.strictObject({

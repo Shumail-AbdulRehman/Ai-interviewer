@@ -315,9 +315,9 @@ function level(pcm: Buffer): number {
 export async function runSpeech(
   { guide }: Fixture, source: Manifest["source"], samples: readonly Sample[], examine: ExaminerTurn, maxMinutes: number,
 ): Promise<SpeechResult> {
-  const [{ warmUp }, { openContinuousStt }, { ttsProvider }, { createSession, createSessionVoiceOutput }, policy, { config }] = await Promise.all([
+  const [{ warmUp }, { openContinuousStt }, { ttsProvider }, { createSession, createSessionVoiceOutput }, policy, { config }, { simplify }] = await Promise.all([
     import("../src/viva/live/examinerTurn.default.js"), import("../src/services/elevenLabsRealtimeStt.service.js"), import("../src/viva/audio/ttsProvider.default.js"),
-    import("../src/viva/live/session.js"), import("../src/viva/live/policy.js"), import("../src/config/env.js"),
+    import("../src/viva/live/session.js"), import("../src/viva/live/policy.js"), import("../src/config/env.js"), import("../src/viva/live/simplify.default.js"),
   ]);
   const result: SpeechResult = { source, trials: [], audioMinutes: 0, skipped: [] };
   const clips = new Map([...Object.keys(PHRASES), ...guide.topics.flatMap(({ id, understandingPoints }) => [
@@ -348,7 +348,7 @@ export async function runSpeech(
       },
     });
     const session = createSession({ attemptId: "conversation-eval", sampleRate: SAMPLE_RATE, startedAt: now(), disconnections: [], guide, resumed: false, messages: [] }, {
-      voice, policy, now, examine, openTranscript: openContinuousStt, close() {},
+      voice, policy, now, examine, simplify, openTranscript: openContinuousStt, close() {},
       schedule(callback, delay) { const timer = setTimeout(callback, delay); return () => clearTimeout(timer); },
       waits: {
         finishedMs: config.VIVA_WAIT_FINISHED_MS, unsureMs: config.VIVA_WAIT_UNSURE_MS,

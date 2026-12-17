@@ -37,11 +37,16 @@ export function readPointUpdates(value: unknown, pointIds: Iterable<string>): Po
 export const questionSourceSchema = z.enum(["opener", "live", "prepared", "easier", "repeat"]);
 export type QuestionSource = z.infer<typeof questionSourceSchema>;
 
+/** How far a question was made easier to understand: easier words, then an example, then its first small part. */
+export const simplerStepSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export type SimplerStep = z.infer<typeof simplerStepSchema>;
+
 /** Stored in an examiner question's `timing` JSON. */
 export type QuestionDetails = {
   targetPointId?: string;
   source: QuestionSource;
   revisit?: true;
+  simplified?: SimplerStep;
 };
 
 export const answerEndingSchema = z.enum(["finished", "unsure", "unfinished", "maximum", "silence", "control", "manual"]);
@@ -63,6 +68,8 @@ export type AnswerDetails = {
   gap?: string;
   replyFailure?: ReplyFailure;
   topicEnd?: TopicEndReason;
+  /** The interview had been given more time by then. */
+  extended?: true;
 };
 
 const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
@@ -70,6 +77,7 @@ const questionDetailsSchema = z.object({
   targetPointId: optional(z.string().min(1)),
   source: optional(questionSourceSchema),
   revisit: optional(z.literal(true)),
+  simplified: optional(simplerStepSchema),
 });
 const answerDetailsSchema = z.object({
   endedBy: optional(answerEndingSchema),
@@ -78,6 +86,7 @@ const answerDetailsSchema = z.object({
   gap: optional(z.string()),
   replyFailure: optional(replyFailureSchema),
   topicEnd: optional(topicEndReasonSchema),
+  extended: optional(z.literal(true)),
 });
 
 // Interviews stored before these details existed have null or unrelated timing values.

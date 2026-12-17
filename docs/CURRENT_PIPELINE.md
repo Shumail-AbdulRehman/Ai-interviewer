@@ -22,12 +22,14 @@ ticket for `/ws/interview`. The session freezes the topic guide on activation an
 to control which connection can write to the attempt. The server saves the transcript as turns finish.
 
 The examiner plays prepared openers and acknowledgements. For each answer that needs judging,
-ElevenLabs or AssemblyAI (`VIVA_SPEECH_PROVIDER`) supplies the live transcript and the examiner's voice. There is no
+ElevenLabs or AssemblyAI supplies the live transcript (`VIVA_LISTENING_PROVIDER`) and the examiner's voice
+(`VIVA_VOICE_PROVIDER`). They can be different services. There is no
 paid fallback: after several failed reconnects, or when its credits run out, the interview stops with an error. The streamed judge compares the answer against the guide and proposes a follow-up in the
-student's context. Interview policy controls which topics to cover and when to close, with a five-minute
-minimum for normal completion and a ten-minute limit. Follow-up text streams into ElevenLabs TTS.
+student's context. Interview policy controls which topics to cover and when to close, with a plan of
+5 to 11 minutes and up to 15 while important points are still open. A question the student does not understand is asked
+again in easier words, then with an example, then in small parts. Each student gets another mix of questions. Follow-up text streams into the voice service.
 The examiner probes the student's reasoning without revealing verdicts or teaching the answer.
-A disconnect gives the student up to two minutes to resume, subject to the slot and interview deadlines.
+A disconnect gives the student up to five minutes in total, over at most three returns. The clock stops meanwhile.
 [Student routes](../server/src/routes/studentViva.route.ts) · [Live session](../server/src/viva/live/session.ts)
 
 ## Mark and review

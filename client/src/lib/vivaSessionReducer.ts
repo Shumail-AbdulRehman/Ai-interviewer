@@ -9,7 +9,7 @@ type ClosingNotice = { startSec: number; softCloseSec: number };
 export type OfflineAllowance = { returnWithinSec: number; returnsLeft: number };
 export type VivaControl = "control.repeat" | "control.need_time";
 
-const actionCaptions = {
+export const actionCaptions = {
   easier: "Here is an easier one",
   reassure_next: "Moving to the next topic",
   repeat: "Repeating the question",
@@ -23,8 +23,9 @@ const actionCaptions = {
 type VivaExaminerAction = keyof typeof actionCaptions;
 
 export type VivaServerFrame =
-  | { type: "ready"; resumed: boolean; elapsedSec: number; topicIndex: number; topicCount: number; closingNotice?: ClosingNotice; offline?: OfflineAllowance }
-  | { type: "topic.progress"; topicIndex: number }
+  | { type: "ready"; resumed: boolean; elapsedSec: number; topicIndex: number; topicCount: number; closingNotice?: ClosingNotice; offline?: OfflineAllowance; speechRate?: number }
+  /** Also sent when the interview gets more time, with the new end. */
+  | { type: "topic.progress"; topicIndex: number; closingNotice?: ClosingNotice }
   | { type: "state"; value: VivaServerState; action?: VivaExaminerAction }
   | { type: "question"; id: string; text: string; final: boolean }
   | { type: "caption"; text: string; final: boolean }
@@ -99,7 +100,8 @@ export function vivaSessionReducer(state: VivaSessionState, event: VivaSessionEv
         questionId: null, question: "", questionFinal: false, caption: "", captionFinal: false, error: null,
       };
     case "topic.progress":
-      return event.topicIndex <= state.topicCount ? { ...state, topicIndex: event.topicIndex - 1 } : state;
+      if (event.topicIndex > state.topicCount) return state;
+      return { ...state, topicIndex: event.topicIndex - 1, closingNotice: event.closingNotice ?? state.closingNotice };
     case "state": {
       const action = event.action ?? null;
       if (state.phase === event.value) return state.action === action ? state : { ...state, action };
@@ -174,6 +176,12 @@ function nonnegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+function readClosingNotice(value: unknown): ClosingNotice | undefined {
+  if (!value || typeof value !== "object" || !("startSec" in value) || !("softCloseSec" in value)) return undefined;
+  const { startSec, softCloseSec } = value;
+  if (nonnegativeInteger(startSec) && nonnegativeInteger(softCloseSec) && startSec < softCloseSec) return { startSec, softCloseSec };
+}
+
 export function parseVivaFrame(json: string): VivaServerFrame | null {
   let value: unknown;
   try { value = JSON.parse(json); } catch { return null; }
@@ -182,17 +190,13 @@ export function parseVivaFrame(json: string): VivaServerFrame | null {
 
   switch (frame.type) {
     case "ready": {
-      const { resumed, elapsedSec, topicIndex, topicCount, closingNotice, offline } = frame;
+      const { resumed, elapsedSec, topicIndex, topicCount, offline, speechRate } = frame;
       if (typeof resumed === "boolean" && nonnegativeInteger(elapsedSec)
         && nonnegativeInteger(topicIndex) && nonnegativeInteger(topicCount) && topicIndex <= topicCount) {
         const ready: Extract<VivaServerFrame, { type: "ready" }> = { type: "ready", resumed, elapsedSec, topicIndex, topicCount };
-        if (closingNotice && typeof closingNotice === "object"
-          && "startSec" in closingNotice && "softCloseSec" in closingNotice) {
-          const { startSec, softCloseSec } = closingNotice;
-          if (nonnegativeInteger(startSec) && nonnegativeInteger(softCloseSec) && startSec < softCloseSec) {
-            ready.closingNotice = { startSec, softCloseSec };
-          }
-        }
+        const closingNotice = readClosingNotice(frame.closingNotice);
+        if (closingNotice) ready.closingNotice = closingNotice;
+        if (typeof speechRate === "number") ready.speechRate = speechRate;
         if (offline && typeof offline === "object" && "returnWithinSec" in offline && "returnsLeft" in offline) {
           const { returnWithinSec, returnsLeft } = offline;
           if (nonnegativeInteger(returnWithinSec) && nonnegativeInteger(returnsLeft)) ready.offline = { returnWithinSec, returnsLeft };
@@ -203,7 +207,10 @@ export function parseVivaFrame(json: string): VivaServerFrame | null {
     }
     case "topic.progress": {
       const { topicIndex } = frame;
-      if (nonnegativeInteger(topicIndex) && topicIndex > 0) return { type: "topic.progress", topicIndex };
+      if (nonnegativeInteger(topicIndex) && topicIndex > 0) {
+        const closingNotice = readClosingNotice(frame.closingNotice);
+        return { type: "topic.progress", topicIndex, ...(closingNotice && { closingNotice }) };
+      }
       break;
     }
     case "state": {

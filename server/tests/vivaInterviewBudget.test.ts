@@ -8,8 +8,8 @@ const guideOf = (cores: number, extras: number) => ({
   topics: [...Array(cores).fill(topics[0]), ...Array(extras).fill(topics[4])].map((topic, index) => ({ ...topic, id: `topic-${index}` })),
 });
 
-test("three core topics plan 495 seconds, with a minute to finish and a 720-second hard stop", () => {
-  assert.deepEqual(interviewBudget(guideOf(3, 0)), { targetSec: 495, softCloseSec: 555, hardCloseSec: 720 });
+test("three core topics plan 495 seconds, with a minute to finish and a 15-minute hard stop", () => {
+  assert.deepEqual(interviewBudget(guideOf(3, 0)), { targetSec: 495, softCloseSec: 555, hardCloseSec: 900 });
 });
 
 test("every guide stays between 5 and 11 planned minutes", () => {
@@ -19,7 +19,7 @@ test("every guide stays between 5 and 11 planned minutes", () => {
       assert.ok(targetSec >= 300 && targetSec <= 660, `${cores} core and ${extras} extra topics plan ${targetSec} s`);
       assert.equal(softCloseSec, targetSec + 60);
       assert.ok(softCloseSec <= hardCloseSec);
-      assert.equal(hardCloseSec, 720);
+      assert.equal(hardCloseSec, 900);
     }
   }
 });

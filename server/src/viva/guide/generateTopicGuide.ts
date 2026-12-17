@@ -3,10 +3,12 @@ import { z } from "zod";
 import { config } from "../../config/env.js";
 import { generatedTopicGuideSchema, type TopicGuide } from "../contracts/topicGuide.js";
 import { revealsPoint } from "../live/hints.js";
+import { isDouble } from "../live/oneQuestion.js";
 import { isNeutralExaminerQuestion } from "../live/wording.js";
 import {
-  buildGuideInstructions, GUIDE_PROMPT_VERSION, MAX_PREPARED_QUESTION_WORDS, preparedQuestionRule, type GuideSpeechScript,
+  buildGuideInstructions, GUIDE_PROMPT_VERSION, MAX_ENGLISH_QUESTION_WORDS, MAX_PREPARED_QUESTION_WORDS, preparedQuestionRule, type GuideSpeechScript,
 } from "./guidePrompt.js";
+import { easierWords, hardWords } from "./hardWords.js";
 import type { PdfSections } from "./pdfSections.js";
 
 export type TopicGuideInput = PdfSections & {
@@ -57,6 +59,17 @@ function isPreparedQuestion(text: string, language: GuideSpeechScript | "english
     && isNeutralExaminerQuestion(text);
 }
 
+/** What to change in a prepared question, or undefined when it is fine. Style alone must never cost a guide, so it only counts while there is a repair left. */
+function questionFault(text: string, language: GuideSpeechScript | "english", topicName: string, strict: boolean): string | undefined {
+  if (!isPreparedQuestion(text, language)) return preparedQuestionRule(language);
+  if (!strict) return undefined;
+  if (isDouble(text)) return "This asks two things. Ask only one of them.";
+  if (language !== "english") return undefined;
+  if (text.split(/\s+/u).length > MAX_ENGLISH_QUESTION_WORDS) return `Use at most ${MAX_ENGLISH_QUESTION_WORDS} words.`;
+  const formal = hardWords(text, topicName);
+  return formal.length ? `Use easier words: ${easierWords(formal)}.` : undefined;
+}
+
 const foldText = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
 
 /** A citation is a supplied section label on its page, or a heading that really appears in that page's text
@@ -72,7 +85,7 @@ function citesSuppliedSection({ page, section }: { page: number; section: string
 const MAX_MISSING_FOLLOW_UPS = 0.25;
 
 /** Remove prepared follow-ups that fail their checks. The points themselves always stay. */
-function checkFollowUps(guide: TopicGuide, speechScript: GuideSpeechScript) {
+function checkFollowUps(guide: TopicGuide, speechScript: GuideSpeechScript, strict: boolean) {
   const errors: string[] = [];
   let points = 0;
   const topics = guide.topics.map((topic, topicIndex) => {
@@ -84,9 +97,8 @@ function checkFollowUps(guide: TopicGuide, speechScript: GuideSpeechScript) {
         const checked = { ...point };
         for (const [field, language] of [["followUp", speechScript], ["followUpEnglish", "english"]] as const) {
           const question = point[field];
-          const problem = !question || !isPreparedQuestion(question, language) ? preparedQuestionRule(language)
-            : revealsPoint(question, point.text, known) ? "Do not give away the understanding point. Ask for it without its key wording."
-              : undefined;
+          const problem = !question ? preparedQuestionRule(language) : questionFault(question, language, topic.name, strict)
+            ?? (revealsPoint(question, point.text, known) ? "Do not give away the understanding point. Ask for it without its key wording." : undefined);
           if (!problem) continue;
           errors.push(`topics.${topicIndex}.understandingPoints.${pointIndex}.${field}: ${problem}`);
           delete checked[field];
@@ -109,7 +121,7 @@ function checkOpeners(guide: TopicGuide, speechScript: GuideSpeechScript): Topic
         ...topic,
         otherOpeners: topic.otherOpeners?.filter(({ text, english }) => {
           const repeated = [text, english].some(question => seen.has(foldText(question)));
-          if (repeated || !isPreparedQuestion(text, speechScript) || !isPreparedQuestion(english, "english") || !fair(text) || !fair(english)) return false;
+          if (repeated || questionFault(text, speechScript, topic.name, true) || questionFault(english, "english", topic.name, true) || !fair(text) || !fair(english)) return false;
           seen.add(foldText(text)).add(foldText(english));
           return true;
         }),
@@ -179,8 +191,9 @@ function validateGuide(
         ["easierQuestionEnglish", "english"],
       ] as const) {
         const question = topic[field];
-        if (question !== undefined && !isPreparedQuestion(question, language)) {
-          questionErrors.push(`topics.${index}.${field}: ${preparedQuestionRule(language)}`);
+        const fault = question === undefined ? undefined : questionFault(question, language, topic.name, !lastTry);
+        if (fault) {
+          questionErrors.push(`topics.${index}.${field}: ${fault}`);
           clean = false;
         }
       }
@@ -218,7 +231,7 @@ export function generateTopicGuide({ ai, model, speechScript = config.VIVA_SPEEC
       });
       const result = validateGuide(response.output_text, input.sections, speechScript, attempt === 1);
       if ("guide" in result) {
-        const checked = checkFollowUps(checkOpeners(result.guide, speechScript), speechScript);
+        const checked = checkFollowUps(checkOpeners(result.guide, speechScript), speechScript, attempt === 0);
         if (!checked.repair || attempt === 1) return complete(checked.guide);
         usable = checked.guide;
         validationIssues.push(checked.errors);

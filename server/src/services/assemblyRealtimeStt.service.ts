@@ -2,7 +2,7 @@ import { WebSocket } from "ws";
 import type { ContinuousTranscriptCallbacks, ContinuousTranscriptStream } from "./elevenLabsRealtimeStt.service.js";
 
 const DEFAULT_ENDPOINT = "wss://streaming.eu.assemblyai.com/v3/ws";
-const MODEL = "assemblyai-stt-3-7-realtime-agent";
+export const DEFAULT_ASSEMBLY_STT_MODEL = "assemblyai-stt-3-7-realtime-agent";
 const MAX_PROVIDER_BUFFER = 1024 * 1024;
 const CHUNK_MS = 100;
 // The service refuses shorter pieces of audio.
@@ -42,7 +42,7 @@ export async function openAssemblyStt(
   const about = hints.topics.slice(0, 7).join(", ").slice(0, 300);
   const url = new URL(endpoint);
   url.search = new URLSearchParams({
-    sample_rate: String(sampleRate), encoding: "pcm_s16le", speech_model: MODEL, mode: "manual",
+    sample_rate: String(sampleRate), encoding: "pcm_s16le", speech_model: process.env.ASSEMBLYAI_STT_MODEL?.trim() || DEFAULT_ASSEMBLY_STT_MODEL, mode: "manual",
     language_codes: JSON.stringify(["ur", "en"]),
     prompt: `Spoken university exam in Urdu and English${about ? ` about ${about}` : ""}.`,
     ...(terms.length ? { keyterms_prompt: JSON.stringify(terms) } : {}),

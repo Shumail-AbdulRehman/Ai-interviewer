@@ -143,6 +143,21 @@ spec file.
 | 139 | [What the teacher sees](./139-what-the-teacher-sees.md) | Done | 134, 135 | Standard | — | Built by Claude 2026-12-17. |
 | 140 | [Rejoin browser flows](./140-rejoin-browser-flows.md) | Done | 130-139 | Heavy | — | Built by Claude 2026-12-17. |
 | 141 | [Rejoin verification pass](./141-rejoin-verification-pass.md) | Done | 130-140 | Heavy | — | Built by Claude 2026-12-17. |
+| 142 | [Decisions for a more conversational examiner](./142-conversation-style-decisions.md) | Done | 141 | Heavy | — | Decision record, 2026-12-17. |
+| 143 | [Contracts and settings for the new style](./143-conversation-contracts.md) | Done | 142 | Standard | — | 2026-12-17. |
+| 144 | [Check for one short question](./144-one-question-check.md) | Done | 142 | Standard | — | 2026-12-17. |
+| 145 | [Different questions for each student](./145-question-variety.md) | Done | 142 | Standard | — | 2026-12-17. |
+| 146 | [Recognise by meaning that a student did not understand](./146-not-understood-phrases.md) | Done | 142 | Standard | — | 2026-12-17. |
+| 147 | [The same question in easier words](./147-simplify-question.md) | Done | 143, 144, 145 | Heavy | — | 2026-12-17. |
+| 148 | [The examiner talks more naturally](./148-examiner-talks-naturally.md) | Done | 144, 145 | Heavy | — | 2026-12-17. |
+| 149 | [Easier prepared questions, and more of them](./149-easier-and-more-questions.md) | Done | 144 | Standard | — | 2026-12-17. |
+| 150 | [Three steps before moving on](./150-three-steps-policy.md) | Done | 143 | Heavy | — | 2026-12-17. |
+| 151 | [Up to 15 minutes when it is needed](./151-up-to-fifteen-minutes.md) | Done | 150 | Heavy | — | 2026-12-17. |
+| 152 | [Slower voice and moving end time in the browser](./152-browser-slower-voice.md) | Done | 143 | Standard | — | 2026-12-17. |
+| 153 | [Friendly short lines](./153-friendly-lines.md) | Done | 142 | Standard | — | 2026-12-17. |
+| 154 | [Use it all in the live interview](./154-use-it-in-the-interview.md) | Done | 146, 147, 148, 151, 153 | Heavy | — | 2026-12-17. |
+| 155 | [Browser flows for the new style](./155-conversation-browser-flows.md) | Done | 142-154 | Heavy | — | 2026-12-17. |
+| 156 | [Verification pass for the new style](./156-conversation-verification-pass.md) | Done | 142-155 | Heavy | — | 2026-12-17. |
 
 `Notes` is a one-line pointer, not a summary; the detail lives in each spec's own Log.
 
@@ -267,3 +282,5 @@ Not started · In progress · Blocked · Done
 - **2026-12-17** (Claude) — Recording went live at the user's request: migration on the shared database, new server version with `VIVA_RECORD_AUDIO=true`, then the website.
 - **2026-12-17** (Claude, planner) — Planned specs 130–141: a student continues after a lost connection, within limits. The user chose the limits. Nothing is built yet.
 - **2026-12-17** (Claude) — Built specs 131–141 and removed the limit of 4 interviews per network. All tests and a trial on the local database pass. Not committed, not live.
+- **2026-12-17** (Claude, planner) — Planned specs 142–156: a more conversational examiner. The user chose the three steps, the waiting times and no paid tests. Nothing is built yet.
+- **2026-12-17** (Claude, at the user's request) — Built specs 143–156 on the laptop. Not committed and not live. Real rewording quality waits for the user's own interview.

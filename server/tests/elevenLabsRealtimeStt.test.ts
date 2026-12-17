@@ -8,17 +8,17 @@ const ignore: ContinuousTranscriptCallbacks = { onPartial() {}, onCommitted() {}
 const signal = () => new AbortController().signal;
 
 function configure(t: TestContext, values: Record<string, string | undefined> = {}) {
-  for (const [key, value] of Object.entries({ ELEVENLABS_API_KEY: "test-key", ELEVENLABS_STT_LANGUAGE: undefined, ...values })) {
+  for (const [key, value] of Object.entries({ ELEVENLABS_API_KEY: "test-key", ELEVENLABS_STT_API_KEY: undefined, ELEVENLABS_STT_LANGUAGE: undefined, ...values })) {
     const previous = process.env[key];
     if (value === undefined) delete process.env[key]; else process.env[key] = value;
     t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
   }
 }
 
-async function provider(t: TestContext, onConnection: (socket: WebSocket, query: URLSearchParams) => void) {
+async function provider(t: TestContext, onConnection: (socket: WebSocket, query: URLSearchParams, key: unknown) => void) {
   const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   t.after(() => { for (const socket of server.clients) socket.terminate(); server.close(); });
-  server.on("connection", (socket, request) => onConnection(socket, new URL(request.url!, "ws://x").searchParams));
+  server.on("connection", (socket, request) => onConnection(socket, new URL(request.url!, "ws://x").searchParams, request.headers["xi-api-key"]));
   await once(server, "listening");
   const address = server.address();
   assert.ok(address && typeof address !== "string");
@@ -76,4 +76,24 @@ test("an unsupported sample rate or a missing key is refused before connecting",
   await assert.rejects(openContinuousStt(32_000, ignore, signal()), { code: "BAD_AUDIO_RATE" });
   delete process.env.ELEVENLABS_API_KEY;
   await assert.rejects(openContinuousStt(16_000, ignore, signal()), { code: "STT_NOT_CONFIGURED" });
+});
+
+test("the listening model can be changed in the settings", { timeout: 2_000 }, async t => {
+  const models: (string | null)[] = [];
+  const url = await provider(t, (socket, query) => { models.push(query.get("model_id")); event(socket, "session_started"); });
+  for (const model of ["", "another-listening-model"]) {
+    configure(t, { ELEVENLABS_STT_MODEL: model });
+    (await openContinuousStt(16_000, ignore, signal(), url)).close();
+  }
+  assert.deepEqual(models, ["scribe_v3_live", "another-listening-model"]);
+});
+
+test("listening uses its own key when there is one", { timeout: 2_000 }, async t => {
+  const keys: unknown[] = [];
+  const url = await provider(t, (socket, _query, key) => { keys.push(key); event(socket, "session_started"); });
+  for (const own of ["", "only-listening"]) {
+    configure(t, { ELEVENLABS_STT_API_KEY: own });
+    (await openContinuousStt(16_000, ignore, signal(), url)).close();
+  }
+  assert.deepEqual(keys, ["test-key", "only-listening"]);
 });

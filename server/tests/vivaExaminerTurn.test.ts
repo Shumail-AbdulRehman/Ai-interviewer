@@ -12,7 +12,7 @@ const [topic] = buildTopicGuide().topics;
 const points = startTopic(topic).points;
 const input: ExaminerInput = {
   topic, exchanges: [], currentQuestion: "What is the purpose of a tombstone?", latestAnswer: "The slot has to be marked.",
-  points, targets: Object.keys(points), mayFollowUp: true, lastChance: false, revisiting: false, earlierTopics: [], secondsLeft: 300,
+  points, targets: Object.keys(points), mayFollowUp: true, lastChance: false, revisiting: false, earlierTopics: [], secondsLeft: 300, recentLines: [], angle: "ask_why", scene: "a small shop",
   outputLanguage: "en", speechScript: "roman", examinerGender: "neutral",
 };
 const decision = '{"intent":"answer","verdict":"partly","move":"target_gap","target":"p2","gap":"why"}';
@@ -180,11 +180,11 @@ test("nothing is spoken when the topic is finished or no follow-up is allowed", 
   });
 });
 
-test("a request to clarify is reworded even when no follow-up is allowed", async t => {
-  const { push, done, seen } = setup(t, { mayFollowUp: false });
+test("a student who did not understand is only reported, because another call rewords the question", async t => {
+  const { push, done, seen } = setup(t);
   await push(`${decision.replace('"answer"', '"clarify_request"')}\nWhat job does a tombstone do in the table?\n[]`);
   await done();
-  assert.deepEqual(seen.replies, [{ line: "What job does a tombstone do in the table?" }]);
+  assert.deepEqual([seen.speech, seen.replies, seen.updates], [[], [{}], [[]]]);
 });
 
 test("a cancelled run says nothing more", async t => {

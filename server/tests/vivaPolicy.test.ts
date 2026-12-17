@@ -88,7 +88,7 @@ test("extra time is granted once per question, and a new question can have it ag
   assert.ok(next.action === "grant_time" && next.silenceWindowSec === 30);
 });
 
-test("a third repeat, a second unclear answer or a second confusion moves on from a struggling student", () => {
+test("a third repeat, or a second unclear answer moves on from a struggling student", () => {
   let state = opened();
   for (const expected of ["repeat", "repeat", "reassure_next"]) {
     const decision = decide(state, "repeat_request");
@@ -98,7 +98,6 @@ test("a third repeat, a second unclear answer or a second confusion moves on fro
   const unclear = decide(opened(), "unclear");
   assert.equal(decide(unclear.state, "unclear").action, "reassure_next");
   assert.equal(decide(decide(unclear.state, "think_time").state, "unclear").action, "ask_again");
-  assert.equal(decide(decide(opened(), "clarify_request").state, "clarify_request").action, "easier");
 });
 
 test("after the easier question, another I don't know moves on", () => {

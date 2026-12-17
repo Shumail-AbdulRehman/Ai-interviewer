@@ -59,3 +59,9 @@ test("no screen mentions the removed button, the old length or slots", () => {
     assert.doesNotMatch(readFileSync(new URL(file, root), "utf8"), /Done answering|2 to 10|check your slot|answer\.done/, file);
   }
 });
+
+test("while a question is made easier, the student sees that", () => {
+  const simpler = { type: "state", value: "examiner", action: "rephrase" } as const;
+  assert.equal(words(simpler).examinerDetail, "is asking it in easier words");
+  assert.notEqual(words(state("examiner")).examinerDetail, "is asking it in easier words");
+});

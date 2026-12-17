@@ -147,7 +147,7 @@ async function activate(
           where: { id: attempt.participantId }, data: { status: "IN_PROGRESS" },
         });
         const studentFirstName = attempt.participant.student.fullName?.trim().split(/\s+/u)[0] || undefined;
-        return { id: attempt.id, epoch: ticket.expectedEpoch + 1, assignmentId: assignment.id, startedAt, claimedAt: at, disconnections, resumed, guide, studentFirstName };
+        return { id: attempt.id, variety: { seed: attempt.participantId, round: attempt.attemptNumber - 1 }, epoch: ticket.expectedEpoch + 1, assignmentId: assignment.id, startedAt, claimedAt: at, disconnections, resumed, guide, studentFirstName };
       }, { isolationLevel: "Serializable", timeout: 10_000 });
     } catch (error) {
       if (!(error && typeof error === "object" && "code" in error && error.code === "P2034")) throw error;
@@ -174,10 +174,11 @@ type DefaultDeps = {
   makeVoice: (send: SessionDeps["send"], clips: ReadonlyMap<string, Buffer>) => SessionDeps["voice"];
   openTranscript(...input: [...Parameters<SessionDeps["openTranscript"]>, hints: SpeechHints]): ReturnType<SessionDeps["openTranscript"]>;
   examine: SessionDeps["examine"];
+  simplify: SessionDeps["simplify"];
   logger: SessionDeps["logger"];
   /** Left out when recording is off. */
   record?(input: { attemptId: string; sampleRate: number; startedAt: Date }): InterviewRecorder;
-} & Pick<SessionDeps, "waits" | "examinerLanguage" | "examinerGender" | "speechScript">;
+} & Pick<SessionDeps, "waits" | "examinerLanguage" | "examinerGender" | "speechScript" | "speechRate">;
 
 export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices {
   const { db, now } = deps;
@@ -260,11 +261,12 @@ export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices
           return createSession({
             attemptId: active.id, guide: active.guide, startedAt: active.startedAt, disconnections: active.disconnections,
             resumed: active.resumed, sampleRate: input.sampleRate, messages, studentFirstName: active.studentFirstName,
+            variety: active.variety,
           }, {
             send, close, recorder, voice: deps.makeVoice(speak, clips), append, complete: finish, release,
             openTranscript: (sampleRate, callbacks, signal) => deps.openTranscript(sampleRate, callbacks, signal, hints),
-            examine: deps.examine, policy, now, logger: deps.logger,
-            waits: deps.waits, examinerLanguage: deps.examinerLanguage, examinerGender: deps.examinerGender, speechScript: deps.speechScript,
+            examine: deps.examine, simplify: deps.simplify, policy, now, logger: deps.logger,
+            waits: deps.waits, examinerLanguage: deps.examinerLanguage, examinerGender: deps.examinerGender, speechScript: deps.speechScript, speechRate: deps.speechRate,
             schedule(callback, delayMs) {
               const timer = setTimeout(callback, delayMs);
               return () => clearTimeout(timer);
@@ -281,22 +283,23 @@ export const vivaSocketServices: VivaSocketServices = {
   now,
   logger: console,
   async activate(input) {
-    const [{ prisma }, { openContinuousStt }, { openAssemblyStt }, { examinerTurn, warmUp }, { loadAssignmentAudio }, { ttsProvider }, recording] =
+    const [{ prisma }, { openContinuousStt }, { openAssemblyStt }, { examinerTurn, warmUp }, { simplify }, { loadAssignmentAudio }, { ttsProvider }, recording] =
       await Promise.all([
         import("../../lib/prisma.js"), import("../../services/elevenLabsRealtimeStt.service.js"),
         import("../../services/assemblyRealtimeStt.service.js"),
-        import("./examinerTurn.default.js"), import("../audio/preparedAudio.default.js"), import("../audio/ttsProvider.default.js"),
+        import("./examinerTurn.default.js"), import("./simplify.default.js"), import("../audio/preparedAudio.default.js"), import("../audio/ttsProvider.default.js"),
         config.VIVA_RECORD_AUDIO ? import("../recording/recordingStore.default.js") : undefined,
       ]);
     void warmUp();
     return createVivaSessionServices({
       db: prisma, now, enabled: config.ASSIGNMENT_INTERVIEWS_ENABLED, logger: console,
-      loadAudio: loadAssignmentAudio, examine: examinerTurn, record: recording?.recordInterview,
-      openTranscript: (sampleRate, callbacks, signal, hints) => config.VIVA_SPEECH_PROVIDER === "assemblyai"
+      loadAudio: loadAssignmentAudio, examine: examinerTurn, simplify, speechRate: config.VIVA_SPEECH_RATE, record: recording?.recordInterview,
+      openTranscript: (sampleRate, callbacks, signal, hints) => config.VIVA_LISTENING_PROVIDER === "assemblyai"
         ? openAssemblyStt(sampleRate, callbacks, signal, hints) : openContinuousStt(sampleRate, callbacks, signal),
       makeVoice: (send, clips) => createSessionVoiceOutput({
         send, clips, tts: ttsProvider, now, logger: console,
         examinerLanguage: config.VIVA_EXAMINER_LANGUAGE, gender: config.VIVA_EXAMINER_GENDER, script: config.VIVA_SPEECH_SCRIPT,
+        speechRate: config.VIVA_SPEECH_RATE,
       }),
       waits: {
         finishedMs: config.VIVA_WAIT_FINISHED_MS, unsureMs: config.VIVA_WAIT_UNSURE_MS,

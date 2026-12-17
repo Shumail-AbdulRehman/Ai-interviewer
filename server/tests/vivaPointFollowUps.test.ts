@@ -17,6 +17,8 @@ function fullGuide() {
       otherOpeners: [
         { text: "Dost ko hash table ke baare mein kya batayenge?", english: "What would you tell a friend about a hash table?" },
         { text: "Hash table kab use karenge?", english: "When would you use a hash table?" },
+        { text: "Hash table bhar jaye to kya hoga?", english: "If a hash table gets full, what happens?" },
+        { text: "List ki jagah hash table kyun lenge?", english: "Why would you pick a hash table over a list?" },
       ],
     })),
   };

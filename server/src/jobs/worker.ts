@@ -12,6 +12,7 @@ import { markAttemptJob, markAttemptRetryOptions } from "../viva/jobs/markAttemp
 import { sweepAbandoned } from "../viva/jobs/sweepAbandoned.js";
 import { sweepStalledPreparation } from "../viva/jobs/sweepStalledPreparation.js";
 import { markAttempt } from "../viva/marking/markAttempt.default.js";
+import { logSpeechSetup } from "../viva/audio/speechSetup.js";
 import { VIVA_MARK_QUEUE, VIVA_PREPARE_QUEUE } from "../viva/queues.js";
 import { reconcileStudentSlots } from "../viva/schedule/reconcileStudentSlots.default.js";
 
@@ -23,6 +24,9 @@ const deleteOldRecordings = createRecordingCleanup({
   db: prisma, deleteFile: deletePrivateRawAsset, keepDays: config.VIVA_RECORDING_DAYS, now: () => new Date(),
 });
 let preparingVoice = false;
+// A service without credits refuses every request, so leave it alone for a while after a failure.
+const VOICE_RETRY_MS = 5 * 60_000;
+let voiceRetryAt = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 let voiceTimer: ReturnType<typeof setInterval> | undefined;
 let running: Promise<void> | undefined;
@@ -54,9 +58,14 @@ function tick() {
 
 /** It can take minutes, so it must not hold up the other sweeps. */
 function prepareVoice() {
-  if (preparingVoice || stopping) return;
+  if (preparingVoice || stopping || Date.now() < voiceRetryAt) return;
   preparingVoice = true;
-  void reconcile("voice", prepareOtherVoice, count => count > 0).finally(() => { preparingVoice = false; });
+  voiceRetryAt = Date.now() + VOICE_RETRY_MS;
+  void reconcile("voice", async () => {
+    const count = await prepareOtherVoice();
+    voiceRetryAt = 0;
+    return count;
+  }, count => count > 0).finally(() => { preparingVoice = false; });
 }
 
 async function shutdown() {
@@ -90,10 +99,9 @@ async function main() {
   await tick();
   if (stopping) return;
   timer = setInterval(() => { void tick(); }, 30_000);
-  if (config.VIVA_SPEECH_PROVIDER === "assemblyai") {
-    voiceTimer = setInterval(prepareVoice, 10_000);
-    prepareVoice();
-  }
+  voiceTimer = setInterval(prepareVoice, 10_000);
+  prepareVoice();
+  logSpeechSetup(config, process.env, console);
   console.info("Viva worker ready");
 }
 

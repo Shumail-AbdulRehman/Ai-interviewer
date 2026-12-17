@@ -10,10 +10,12 @@ const PROVIDER_ERRORS = new Set([
 const unavailable = (message: string, reason: string) =>
   Object.assign(new Error(message), { code: "STT_UNAVAILABLE", reason });
 
+export const DEFAULT_ELEVENLABS_STT_MODEL = "scribe_v3_live";
 const DEFAULT_ENDPOINT = "wss://api.elevenlabs.io/v1/speech-to-text/realtime";
 
 function readApiKey(): string {
-  const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
+  // A key of its own can be limited to listening.
+  const apiKey = process.env.ELEVENLABS_STT_API_KEY?.trim() || process.env.ELEVENLABS_API_KEY?.trim();
   if (!apiKey) throw Object.assign(new Error("Realtime transcription is not configured."), { code: "STT_NOT_CONFIGURED" });
   return apiKey;
 }
@@ -53,7 +55,7 @@ export async function openContinuousStt(
   if (signal.aborted) throw unavailable("Realtime transcription was cancelled.", "aborted");
   const url = new URL(endpoint);
   url.search = new URLSearchParams({
-    model_id: process.env.ELEVENLABS_STT_MODEL?.trim() || "scribe_v3_live",
+    model_id: process.env.ELEVENLABS_STT_MODEL?.trim() || DEFAULT_ELEVENLABS_STT_MODEL,
     audio_format: `pcm_${sampleRate}`,
     commit_strategy: "manual",
     ...LANGUAGES[process.env.ELEVENLABS_STT_LANGUAGE?.trim() || "ur"] ?? LANGUAGES.ur,

@@ -40,7 +40,8 @@ test("after four minutes offline the same question goes on with the same time", 
 });
 
 test("the closing time moves by the offline time, also after two drops", async () => {
-  const smaller = { topics: guide.topics.slice(0, 2) };
+  // Without core topics there is nothing important left to ask, so it ends on time.
+  const smaller = { topics: guide.topics.slice(0, 2).map(topic => ({ ...topic, kind: "extra" as const })) };
   const softCloseSec = ready(await (async () => {
     const h = setup({ context: { guide: smaller } });
     await h.startAndListen();

@@ -9,7 +9,7 @@ const points = startTopic(topic).points;
 export function examinerInput(overrides: Partial<ExaminerInput> = {}): ExaminerInput {
   return {
     topic, exchanges: [], currentQuestion: "What is the purpose of a tombstone?", latestAnswer: "The slot can't just be empty, it has to be marked.",
-    points, targets: Object.keys(points), mayFollowUp: true, lastChance: false, revisiting: false, earlierTopics: [], secondsLeft: 300,
+    points, targets: Object.keys(points), mayFollowUp: true, lastChance: false, revisiting: false, earlierTopics: [], secondsLeft: 300, recentLines: [], angle: "ask_why", scene: "a small shop",
     outputLanguage: "en", speechScript: "roman", examinerGender: "neutral", ...overrides,
   };
 }
@@ -60,7 +60,6 @@ test("a bad question is named as the failing part while its clause survives", ()
   for (const [line, problem] of [
     ["You said it has to be marked. Is it right that you were wrong?", "wording"],
     ["You said it has to be marked. Tell me more.", "wording"],
-    ["You said it has to be marked. Why? And how does a lookup use it?", "wording"],
     ["You said it has to be marked. What is the purpose of a tombstone?", "repeated"],
     ["You said it has to be marked. Does emptying it break later searches?", "hint"],
   ] as const) {

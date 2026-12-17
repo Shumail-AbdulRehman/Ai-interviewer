@@ -2,7 +2,7 @@ import type { ExaminerGender, ExaminerLanguageMode, PhraseFamily, SpokenLanguage
 import { createVoiceOutput, type PlaybackOnset, type SpeechAhead, type VoiceOutputDeps, type VoiceOutputFrame } from "../audio/voiceOutput.js";
 import {
   readAnswerDetails, readQuestionDetails,
-  type AnswerDetails, type AnswerEnding, type PointUpdate, type QuestionDetails, type ReplyFailure,
+  type AnswerDetails, type AnswerEnding, type PointUpdate, type QuestionDetails, type ReplyFailure, type SimplerStep,
 } from "../contracts/coverage.js";
 import {
   liveMoveSchema, liveVerdictSchema, turnIntentSchema,
@@ -21,9 +21,11 @@ import { closingNoticeStartSec, interviewBudget } from "./interviewBudget.js";
 import { offlineAllowance, runningMs, type Disconnection } from "./offlineTime.js";
 import type * as interviewPolicy from "./policy.js";
 import { createPreparedQuestions } from "./preparedQuestions.js";
+import type { Simplify } from "./simplify.js";
 import { canReuse } from "./speculativeJudge.js";
 import { createTranscriptSession, type OpenContinuousTranscript } from "./transcriptSession.js";
 import { matchTurnIntent } from "./turnIntent.js";
+import { angleFor, sceneFor, topicOrder, type VarietySeed } from "./variety.js";
 
 // A long answer with many pauses should not pay for a new reply at each one.
 const MAX_EARLY_STARTS = 2;
@@ -36,8 +38,11 @@ export type SessionFrame = VoiceOutputFrame
     closingNotice: { startSec: number; softCloseSec: number };
     /** What the student has left if the connection drops now. */
     offline: { returnWithinSec: number; returnsLeft: number };
+    /** How fast to play the examiner's voice. */
+    speechRate?: number;
   }
-  | { type: "topic.progress"; topicIndex: number }
+  /** Also sent when the interview gets more time. Old tabs ignore the second field, but would stop at an unknown message. */
+  | { type: "topic.progress"; topicIndex: number; closingNotice?: { startSec: number; softCloseSec: number } }
   | { type: "state"; value: State; action?: LiveExaminerAction }
   | { type: "question"; id: string; text: string; final: boolean }
   | { type: "caption"; text: string; final: boolean }
@@ -85,6 +90,8 @@ export type SessionContext = {
   sampleRate: number;
   messages: readonly StoredSessionMessage[];
   studentFirstName?: string;
+  /** Gives each student their own mix of questions. Without it the topics keep the guide's order. */
+  variety?: VarietySeed;
 };
 
 export type SessionDeps = {
@@ -93,11 +100,15 @@ export type SessionDeps = {
   voice: ReturnType<typeof createSessionVoiceOutput>;
   openTranscript: OpenContinuousTranscript;
   examine: ExaminerTurn;
+  /** Puts a question the student did not understand in easier words. */
+  simplify: Simplify;
   policy: typeof interviewPolicy;
   waits?: EndpointWaits;
   examinerLanguage?: ExaminerLanguageMode;
   examinerGender?: ExaminerGender;
   speechScript?: GuideSpeechScript;
+  /** How fast the browser plays the examiner's voice. */
+  speechRate?: number;
   append(message: SessionMessage): Promise<void>;
   complete(reason: EndReason): Promise<void>;
   /** The student was last heard at this moment. Null when the interview is over but could not be saved. */
@@ -113,6 +124,8 @@ type Question = {
   sequence: number; topic: Topic; text: string; move: LiveMove | "opening"; clipKey?: string; details: QuestionDetails;
   /** A stored live line that passed its checks before it was first spoken. */
   checked?: boolean;
+  /** Every wording of this question so far, the original first. Set once it has been made simpler. */
+  wordings?: readonly string[];
 };
 type NewQuestion = Omit<Question, "sequence">;
 type Decision = interviewPolicy.TurnDecision;
@@ -212,14 +225,16 @@ const leavesTopic = (move: LiveMove | null) => move === "next_topic" || move ===
 
 export function createSession(context: SessionContext, deps: SessionDeps) {
   const { attemptId, guide, startedAt, disconnections, resumed, messages, sampleRate, studentFirstName } = context;
+  const variety = context.variety ?? { seed: attemptId, round: 0 };
   const { voice, send, now, schedule, policy, recorder, examinerLanguage = "english", speechScript = "roman", examinerGender = "neutral" } = deps;
   const topics = new Map(guide.topics.map(topic => [topic.id, topic]));
-  const prepared = createPreparedQuestions({ hasClip: voice.hasClip, speechScript, seed: attemptId });
+  const prepared = createPreparedQuestions({ hasClip: voice.hasClip, speechScript, variety });
   const exchanges = new Map<string, Exchange[]>();
   const asked = new Set<string>();
   const startMs = startedAt.getTime();
-  const budget = interviewBudget(guide);
-  let interview = policy.initialState(guide, budget);
+  /** Everything the examiner asked, newest last. */
+  const askedLines: string[] = [];
+  let interview = policy.initialState(guide, interviewBudget(guide), context.variety && topicOrder(guide, variety));
   if (examinerLanguage === "english") interview = { ...interview, language: "en" };
   const stopped = new AbortController();
   const hearsSound = createSoundDetector();
@@ -249,6 +264,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
   let phaseAction: LiveExaminerAction | undefined;
   let cancelHardClose: (() => void) | undefined;
   let cancelSoftClose: (() => void) | undefined;
+  let cancelMoreTime: (() => void) | undefined;
   let closingAudio: string | undefined;
   /** Set while the examiner says goodbye. Saves the last line and ends the interview. */
   let conclude: (() => void) | undefined;
@@ -268,6 +284,11 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
   const openTurn = () => alive() && !closingAudio && current && !current.heard ? current : undefined;
   const detectedLanguage = (text: string) => examinerLanguage === "english" ? "en" : transcriptLanguage(text);
 
+  function noteAsked(text: string) {
+    asked.add(text);
+    askedLines.push(text);
+  }
+
   function remember(question: Question, answer: string) {
     const exchange = { question: question.text, answer };
     exchanges.set(question.topic.id, [...exchanges.get(question.topic.id) ?? [], exchange]);
@@ -283,10 +304,11 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     if (message.kind === "QUESTION") {
       const details = readQuestionDetails(message.timing);
       interview = policy.recordQuestion(interview, topic.id, details, secondsIn(message.createdAt.getTime()));
-      asked.add(message.content);
+      noteAsked(message.content);
+      const wordings = details.simplified && unanswered ? [...unanswered.wordings ?? [unanswered.text], message.content] : undefined;
       unanswered = {
         sequence: message.sequence, topic, text: message.content, move: move ?? "opening",
-        details: { source: "live", ...details }, checked: details.source !== undefined,
+        details: { source: "live", ...details }, checked: details.source !== undefined, wordings,
       };
     } else if (message.kind === "ANSWER" && unanswered?.topic.id === topic.id) {
       const timing = message.timing as Partial<AnswerTiming> | null | undefined;
@@ -436,17 +458,25 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     });
   }
 
-  function examine(turn: Turn, latestAnswer: string): ExaminerRun {
-    const { topic, text: currentQuestion } = turn.question;
-    const elapsed = elapsedSec();
-    return deps.examine({
+  /** What any model call needs to know about the conversation. */
+  function conversation({ topic, text: currentQuestion }: Question, latestAnswer: string) {
+    return {
       topic, currentQuestion, latestAnswer, exchanges: exchanges.get(topic.id) ?? [],
-      points: interview.topics[topic.id].record.points, ...policy.planReply(interview, topic.id, elapsed),
-      revisiting: interview.revisiting,
+      points: interview.topics[topic.id].record.points,
       earlierTopics: interview.topicOrder.filter(id => id !== topic.id)
         .flatMap(id => summarizeTopic(topics.get(id)!, interview.topics[id].record) ?? []),
-      secondsLeft: Math.max(0, budget.softCloseSec - elapsed),
+      scene: sceneFor(variety, topic.id),
       outputLanguage: detectedLanguage(latestAnswer) ?? interview.language, speechScript, examinerGender,
+    };
+  }
+
+  function examine({ question }: Turn, latestAnswer: string): ExaminerRun {
+    const topicId = question.topic.id;
+    const elapsed = elapsedSec();
+    return deps.examine({
+      ...conversation(question, latestAnswer), ...policy.planReply(interview, topicId, elapsed),
+      revisiting: interview.revisiting, secondsLeft: Math.max(0, interview.budget.softCloseSec - elapsed),
+      recentLines: askedLines.slice(-2), angle: angleFor(variety, topicId, interview.topics[topicId].questionsAsked),
     });
   }
 
@@ -487,9 +517,9 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
   }
 
   function reply(turn: Turn, explicitIntent?: TurnIntent) {
+    // Common requests are known at once. Everything else is for the model, which decides by meaning and in any language.
     const matched = explicitIntent ?? matchTurnIntent(turn.text);
-    // Only the model can put a question in simpler words, so a clarification still goes through it.
-    if (matched && matched !== "clarify_request") return respond(turn, matched);
+    if (matched) return respond(turn, matched);
 
     const mine: Reply = { updates: deferred() };
     turn.reply = mine;
@@ -524,21 +554,16 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       if (!live()) return;
       decision = made;
       mine.gap = made.gap || undefined;
-      if (matched || made.intent !== "answer") {
-        const intent = matched ?? made.intent;
-        const chosen = decide(turn, intent);
-        if (made.speaks && made.intent === "clarify_request" && chosen.action === "rephrase") speak(turn, mine, run, chosen, intent);
-        else respond(turn, intent);
-      } else if (made.speaks) {
+      if (made.intent !== "answer") respond(turn, made.intent);
+      else if (made.speaks) {
         const chosen = judged();
         // Time can run out between planning the reply and hearing the decision. Then only the judgement counts.
-        if ("step" in chosen && chosen.step.kind === "follow_up") speak(turn, mine, run, chosen, "answer");
+        if ("step" in chosen && chosen.step.kind === "follow_up") speak(turn, mine, run, chosen);
       }
     });
     run.onReply(({ problem }) => {
       if (!live() || decision) return;
       mine.failure = problem;
-      if (matched) return respond(turn, matched);
       turn.timing.fallbackUsed = true;
       move(turn, judged(), "answer");
     });
@@ -547,7 +572,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       if (alive() && turn.outcome) applyUpdates(turn, mine);
       mine.updates.resolve(updates);
       // Nothing was spoken, so the next question depends on what this answer covered.
-      if (live() && decision?.intent === "answer" && !matched && !turn.outcome && !mine.stream) {
+      if (live() && decision?.intent === "answer" && !turn.outcome && !mine.stream) {
         mine.applied = true;
         move(turn, judged(updates ?? undefined), "answer");
       }
@@ -571,6 +596,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     if (intent !== "answer") timing.intent = intent;
     if (intent === "answer" || intent === "dont_know") remember(turn.question, turn.text || "(no answer)");
     if (decision.topicEnd) timing.topicEnd = decision.topicEnd;
+    if (interview.extended) timing.extended = true;
     turn.outcome = decision.action === "judge_answer" ? { verdict: decision.verdict, move: decision.move }
       : { verdict: null, move: decision.action === "reassure_next" ? "next_topic" : decision.action === "close" ? "close" : null };
     if (intent === "answer" && turn.reply) applyUpdates(turn, turn.reply);
@@ -621,7 +647,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
   function ask(next: NewQuestion, turn?: Turn) {
     if (!next.clipKey) return fail("QUESTION_AUDIO_UNAVAILABLE");
     interview = policy.recordQuestion(interview, next.topic.id, next.details, elapsedSec());
-    asked.add(next.text);
+    noteAsked(next.text);
     const question: Question = { ...next, sequence: nextSequence + Number(turn !== undefined && !turn.saved) };
     showQuestion(question);
     const audioId = voice.playClip(next.clipKey);
@@ -693,25 +719,22 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     if (!("step" in decision)) return;
     accept(turn, decision, intent);
     setState("examiner", decision.action === "reassure_next" ? decision.action : undefined);
-    if (decision.step.kind === "open_topic") preface(turn, "transition", decision.language);
+    const gaveUp = intent === "clarify_request" && decision.step.kind !== "close";
+    if (gaveUp) preface(turn, "move_on", decision.language);
+    else if (decision.step.kind === "open_topic") preface(turn, "transition", decision.language);
     if (decision.step.kind === "revisit") preface(turn, "revisit", decision.language);
     advance(decision.step, turn);
   }
 
   /** Speak the model's own line as it arrives. */
-  function speak(turn: Turn, reply: Reply, run: ExaminerRun, decision: Decision, intent: TurnIntent) {
+  function speak(turn: Turn, reply: Reply, run: ExaminerRun, decision: Decision) {
     const { topic } = turn.question;
     const live = () => alive() && !closingAudio && turn.reply === reply;
-    const followUp = "step" in decision;
-    const step = followUp && decision.step.kind === "follow_up" ? decision.step : undefined;
-    const targetPointId = followUp ? step?.targetPointId : turn.question.details.targetPointId;
-    const fallback = followUp ? aboutPoint(topic, targetPointId, decision.language, { previous: turn.question, revisit: interview.revisiting }) : { ...turn.question };
+    const targetPointId = "step" in decision && decision.step.kind === "follow_up" ? decision.step.targetPointId : undefined;
+    const fallback = aboutPoint(topic, targetPointId, decision.language, { previous: turn.question, revisit: interview.revisiting });
     const question: Question = {
       sequence: 0, topic, text: "", move: decision.action === "judge_answer" ? decision.move : turn.question.move,
-      details: {
-        ...(targetPointId && { targetPointId }), source: followUp ? "live" : "repeat",
-        ...(interview.revisiting && { revisit: true }),
-      },
+      details: { ...(targetPointId && { targetPointId }), source: "live", ...(interview.revisiting && { revisit: true }) },
     };
     const written = deferred<void>();
     let complete = false;
@@ -721,7 +744,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       turn.timing.fallbackUsed = true;
       question.text = text;
       question.clipKey = fallback?.clipKey;
-      if (followUp && fallback) {
+      if (fallback) {
         question.move = fallback.move;
         question.details.source = fallback.details.source;
       }
@@ -732,9 +755,8 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       if (!live() || turn.outcome) return;
       const source = voice.getTiming(audioId)?.fallbackSource;
       if (source && fallback) usePrepared(fallback.text);
-      if (followUp) setState("examiner");
-      else setState("examiner", "rephrase");
-      accept(turn, decision, intent);
+      setState("examiner");
+      accept(turn, decision, "answer");
       interview = policy.recordQuestion(interview, topic.id, question.details, elapsedSec());
       save(turn, audioId);
       question.sequence = nextSequence;
@@ -745,7 +767,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     };
 
     const done = (audioId: string) => {
-      asked.add(question.text);
+      noteAsked(question.text);
       showQuestion(question);
       written.resolve();
       waitToListen(question, audioId);
@@ -772,9 +794,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
         stream.cancel();
         reply.stream = undefined;
         turn.timing.fallbackUsed = true;
-        if (followUp) move(turn, decision, intent);
-        else respond(turn, intent);
-        return;
+        return move(turn, decision, "answer");
       }
       if (problem && !complete) {
         // The opening clause is already being spoken, so finish the thought with a recorded question.
@@ -792,7 +812,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
         if (timing.firstAudioSentAt === undefined) {
           // Speech failed and there was no recording to take its place.
           reply.failure ??= "provider";
-          return followUp ? move(turn, decision, intent) : respond(turn, intent);
+          return move(turn, decision, "answer");
         }
         if (!timing.fallbackUsed) question.clipKey = voice.retainQuestion(stream.audioId);
         done(stream.audioId);
@@ -811,6 +831,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     const { question } = turn;
     const { action, language } = decision;
     setState("examiner", action);
+    if (decision.action === "rephrase") return makeSimpler(turn, decision.simplerStep, language);
     if (action === "easier") {
       const easier = prepared.easier(question.topic, language);
       if (easier) {
@@ -831,10 +852,68 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       return;
     }
     preface(turn, action === "decline_and_reask" ? "decline" : action === "process_reply" ? processReply(turn.text) ?? "decline" : "repeat", language);
-    const audioId = repeat(question);
+    askAgain(turn);
+  }
+
+  function askAgain(turn: Turn) {
+    const audioId = repeat(turn.question);
     save(turn, audioId);
     if (!audioId) return fail("QUESTION_AUDIO_UNAVAILABLE");
-    waitToListen(question, audioId);
+    waitToListen(turn.question, audioId);
+  }
+
+  /** The student did not understand. Ask the same question again in easier words, then with an example, then in small parts. */
+  function makeSimpler(turn: Turn, step: SimplerStep, language: SpokenLanguage) {
+    const { topic, details: { targetPointId, revisit }, move } = turn.question;
+    const wordings = turn.question.wordings ?? [turn.question.text];
+    const live = () => alive() && !closingAudio && current === turn;
+    const writing = deps.simplify({ ...conversation(turn.question, turn.text), step, wordings, targetPointId }, stopped.signal);
+    const ahead = voice.prepareSpeech();
+    ahead.open();
+    preface(turn, "simpler", language);
+
+    void writing.then(written => {
+      if (!live()) return ahead.cancel();
+      const recorded = prepared.followUp(topic, targetPointId, language);
+      const spare = recorded && !asked.has(recorded.text) ? recorded : undefined;
+      const question: Question = {
+        sequence: 0, topic, text: "text" in written ? written.text : "", move,
+        details: { ...(targetPointId && { targetPointId }), ...(revisit && { revisit }), source: "repeat", simplified: step },
+      };
+      if (!("text" in written)) {
+        ahead.cancel();
+        turn.timing.fallbackUsed = true;
+        turn.timing.replyFailure = written.problem;
+        if (!spare) return askAgain(turn);
+        return ask({ ...question, ...spare, wordings: [...wordings, spare.text] }, turn);
+      }
+
+      let used = false;
+      const stream = voice.startStream({ currentClipKey: spare?.clipKey, ahead, onStart(audioId) {
+        if (!live()) return;
+        used = true;
+        if (spare && voice.getTiming(audioId)?.fallbackSource) Object.assign(question, spare);
+        question.wordings = [...wordings, question.text];
+        interview = policy.recordQuestion(interview, topic.id, question.details, elapsedSec());
+        noteAsked(question.text);
+        save(turn, audioId);
+        question.sequence = nextSequence;
+        recorder?.line(question.sequence, audioId);
+        showQuestion(question);
+        append(examinerRow("QUESTION", question.text, question));
+      } });
+      ahead.pushText(written.text);
+      ahead.finish();
+      void stream.finish().then(timing => {
+        if (!live()) return;
+        if (!used) {
+          turn.timing.fallbackUsed = true;
+          return askAgain(turn);
+        }
+        if (!timing.fallbackUsed) question.clipKey = voice.retainQuestion(stream.audioId);
+        waitToListen(question, stream.audioId);
+      });
+    });
   }
 
   function repeat(question: Question) {
@@ -905,6 +984,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     stopped.abort();
     cancelHardClose?.();
     cancelSoftClose?.();
+    cancelMoreTime?.();
     if (pending) cancelReply(pending.turn);
     const turn = current;
     if (turn) {
@@ -953,6 +1033,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
 
   function beginClosing(reason: "completed" | "time", interrupt = false) {
     cancelSoftClose?.();
+    cancelMoreTime?.();
     if (interrupt) {
       stopped.abort();
       if (pending) cancelReply(pending.turn);
@@ -984,15 +1065,17 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     const languages: SpokenLanguage[] = examinerLanguage === "english" ? ["en"] : [language, language === "en" ? "ur" : "en"];
     // A live line was checked when it was first spoken. Interviews from before that check have no source.
     const readable = languages.some(code => speaksLanguage(question.text, code, speechScript));
-    const canReplay = readable || (question.move !== "opening" && question.checked);
+    // A simpler wording of a first question is a live line too.
+    const opens = question.move === "opening" && !question.details.simplified;
+    const canReplay = readable || (!opens && question.checked);
     const recorded = prepared.all(topic).find(({ text }) => text === question.text)
-      ?? (question.move === "opening" || !canReplay ? prepared.opener(topic, language) : undefined);
+      ?? (opens || !canReplay ? prepared.opener(topic, language) : undefined);
     setState("examiner");
     if (recorded) {
       const again = { ...question, ...recorded };
       return waitToListen(again, repeat(again)!);
     }
-    if (question.move === "opening" || !canReplay) return fail("QUESTION_AUDIO_UNAVAILABLE");
+    if (opens || !canReplay) return fail("QUESTION_AUDIO_UNAVAILABLE");
     showQuestion(question);
     const stream = voice.startStream({});
     stream.pushText(question.text);
@@ -1004,10 +1087,32 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     });
   }
 
+  const closingNotice = ({ budget } = interview) => ({ startSec: closingNoticeStartSec(budget), softCloseSec: budget.softCloseSec });
+
+  function planSoftClose() {
+    cancelSoftClose?.();
+    const { softCloseSec, hardCloseSec } = interview.budget;
+    if (softCloseSec >= hardCloseSec) return;
+    cancelSoftClose = schedule(() => { if (alive() && !closingAudio) beginClosing("completed", true).finish(); }, untilSec(softCloseSec));
+  }
+
+  /** Just before the last minute starts: go on when important points are still open. */
+  function considerMoreTime() {
+    if (!alive() || closingAudio) return;
+    const longer = policy.giveMoreTime(interview, elapsedSec());
+    if (longer === interview) return;
+    interview = longer;
+    planSoftClose();
+    send({ type: "topic.progress", topicIndex: announcedTopicIndex, closingNotice: closingNotice() });
+  }
+
   function start() {
     if (started || !alive()) return;
     started = true;
     const elapsed = elapsedSec();
+    // The time may have run out in the moment the connection was lost.
+    interview = policy.giveMoreTime(interview, elapsed);
+    const { budget } = interview;
     const { returnWithinMs, returnsLeft } = offlineAllowance(disconnections);
     const step = policy.nextStep(interview, elapsed);
     const topicId = unanswered?.topic.id ?? ("topicId" in step ? step.topicId : interview.activeTopicId);
@@ -1017,16 +1122,17 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       type: "ready", resumed, elapsedSec: elapsed,
       topicIndex: announcedTopicIndex,
       topicCount: interview.topicOrder.length,
-      closingNotice: { startSec: closingNoticeStartSec(budget), softCloseSec: budget.softCloseSec },
+      closingNotice: closingNotice(),
       offline: { returnWithinSec: Math.floor(returnWithinMs / 1_000), returnsLeft },
+      ...(deps.speechRate !== undefined && { speechRate: deps.speechRate }),
     });
     const hardClose = () => { if (alive() && !closingAudio) beginClosing("time", true).finish(); };
     if (elapsed >= budget.hardCloseSec) return hardClose();
     cancelHardClose = schedule(hardClose, untilSec(budget.hardCloseSec));
     if (budget.softCloseSec < budget.hardCloseSec) {
-      const softClose = () => { if (alive() && !closingAudio) beginClosing("completed", true).finish(); };
-      if (elapsed >= budget.softCloseSec) return softClose();
-      cancelSoftClose = schedule(softClose, untilSec(budget.softCloseSec));
+      if (elapsed >= budget.softCloseSec) return beginClosing("completed", true).finish();
+      planSoftClose();
+      if (elapsed < closingNoticeStartSec(budget)) cancelMoreTime = schedule(considerMoreTime, untilSec(closingNoticeStartSec(budget)));
     }
     transcript.connect();
 

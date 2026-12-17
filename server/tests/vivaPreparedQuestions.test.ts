@@ -13,7 +13,7 @@ const topics = buildTopicGuide().topics.map(topic => ({
 }));
 const [topic] = topics;
 const questions = (seed: string, hasClip: (key: string) => boolean = () => true) =>
-  createPreparedQuestions({ hasClip, speechScript: "roman", seed });
+  createPreparedQuestions({ hasClip, speechScript: "roman", variety: { seed, round: 0 } });
 
 test("students are spread over all first questions, and each keeps the same one after a reconnect", () => {
   const counts = new Map<string, number>();

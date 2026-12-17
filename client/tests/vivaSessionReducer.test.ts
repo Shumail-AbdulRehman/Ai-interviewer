@@ -138,6 +138,23 @@ test("topic progress rejects invalid indices and ignores positions beyond the re
   assert.equal(vivaSessionReducer(initialVivaSession, progress), initialVivaSession);
 });
 
+test("more time moves the closing cue and leaves the topic alone", () => {
+  const closingNotice = { startSec: 840, softCloseSec: 900 };
+  const before = reduce({ ...ready, closingNotice: { startSec: 270, softCloseSec: 330 } }, progress);
+  const longer = parseVivaFrame(JSON.stringify({ ...progress, closingNotice }));
+  assert(longer);
+  assert.deepEqual(vivaSessionReducer(before, longer), { ...before, closingNotice });
+  assert.deepEqual(vivaSessionReducer(before, progress), before);
+  for (const broken of [null, "late", { startSec: 900, softCloseSec: 840 }, { startSec: 1 }]) {
+    assert.deepEqual(parseVivaFrame(JSON.stringify({ ...progress, closingNotice: broken })), progress);
+  }
+});
+
+test("ready may say how fast to play", () => {
+  assert.deepEqual(parseVivaFrame(JSON.stringify({ ...ready, speechRate: 0.9 })), { ...ready, speechRate: 0.9 });
+  assert.deepEqual(parseVivaFrame(JSON.stringify({ ...ready, speechRate: "fast" })), ready);
+});
+
 test("closing the socket while listening reconnects and resumed ready restores topic progress", () => {
   const disconnected = reduce(ready, question("Previous question", true), listening, caption, { type: "mic.level", level: 3 }, closed);
   assert.equal(disconnected.phase, "reconnecting");

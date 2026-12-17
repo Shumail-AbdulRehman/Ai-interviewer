@@ -1,6 +1,6 @@
 import { WebSocket } from "ws";
 import { readConfig } from "../../config/env.js";
-import { ASSEMBLY_TTS_MODEL, createAssemblyTtsProvider } from "./assemblyTtsProvider.js";
+import { createAssemblyTtsProvider } from "./assemblyTtsProvider.js";
 import { createTtsProvider, DEFAULT_TTS_VOICE_SETTINGS, type TtsProvider, type TtsVoiceProfile } from "./ttsProvider.js";
 
 let provider: TtsProvider | undefined;
@@ -9,9 +9,9 @@ let voiceProfile: TtsVoiceProfile | undefined;
 function getVoiceProfile(): TtsVoiceProfile {
   if (voiceProfile) return voiceProfile;
   const config = readConfig(process.env);
-  if (config.VIVA_SPEECH_PROVIDER === "assemblyai") return voiceProfile = {
+  if (config.VIVA_VOICE_PROVIDER === "assemblyai") return voiceProfile = {
     voiceId: config.ASSEMBLYAI_VOICE_ID,
-    modelId: ASSEMBLY_TTS_MODEL,
+    modelId: config.ASSEMBLYAI_TTS_MODEL,
     languageCode: config.VIVA_EXAMINER_LANGUAGE === "english" ? "en" : "ur",
     // This service has no such settings. The values only keep its recordings apart from the others.
     voiceSettings: DEFAULT_TTS_VOICE_SETTINGS,
@@ -32,9 +32,10 @@ function getVoiceProfile(): TtsVoiceProfile {
 function getProvider(): TtsProvider {
   if (provider) return provider;
   const config = readConfig(process.env);
-  if (config.VIVA_SPEECH_PROVIDER === "assemblyai") return provider = createAssemblyTtsProvider({
+  if (config.VIVA_VOICE_PROVIDER === "assemblyai") return provider = createAssemblyTtsProvider({
     apiKey: process.env.ASSEMBLYAI_API_KEY?.trim() ?? "",
     voiceId: config.ASSEMBLYAI_VOICE_ID,
+    modelId: config.ASSEMBLYAI_TTS_MODEL,
     language: config.VIVA_EXAMINER_LANGUAGE === "english" ? "english" : "urdu",
     fetch: globalThis.fetch,
     now: () => new Date(),

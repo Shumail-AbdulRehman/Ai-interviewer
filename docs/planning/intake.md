@@ -85,3 +85,15 @@ Not asked: no new design round, because the player is one bar inside an approved
 - What happens at the limit? **Mark it and warn the teacher.** Marked as incomplete; the teacher can give a retake.
 
 Chosen by the planner, not by the user: "a few seconds" means under 30 seconds; a lost connection is noticed within 20 seconds. The planned 60 connections for one network were rejected by the user: "rmeve this limittaion".
+
+## A more conversational examiner (2026-12-17), verbatim from chat
+
+- "Now tell me i wnat to make the inetrview more conversational mnaing if studnet syas i dont udnertand your quetsion it simplifies the question and go step by step alos currently it sometimes ask 2-3 things at one time it shouldnt do that it should ask one by one if the things he aksing are small things then we can ask them in oen quetsion alos when ai ask a quetsion give some time for studnet to think so he can asnwer the quetsion and alos it shoudlbt be too long and alos thw quetions ai aksing please make it use eays english alos the itevriew can go to 15 mnutes if there are soem things ai need to quetsio for studnet regaridg  topi etc"
+- "i wnat the intevriew to felel more converstaional and use easy english and speak a litle bt slow"
+- "alos add random ness menaing the goal is to chekc cncept of a topic so ther ecan be differnent varioation of questios to tets the knwolede of that topic"
+- How long to stay quiet so the student can think? "current impmentation is correct"
+- How many times should the AI make a question simpler? **3 steps.**
+- Should asking for a simpler question change the marks? "look the goal is to tets stdnet conecept not answer quetsion so when i said simpler quetsions i meanst smae quetsion but easy working and maybe an example for him to undetand thwe qutsion not an easy quetsion"
+- Practice interviews with the OpenAI key? **No, only free checks.**
+
+Read by the planner: the third step was offered as "the easiest question on the topic", but the answer about marks rules that out, so step 3 is the same question in small parts. "It shouldn't be too long" is taken as the questions. Chosen by the planner: 16 words, speed 0.9, five first questions.

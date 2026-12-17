@@ -8,6 +8,7 @@ import type { TopicGuide } from "../src/viva/contracts/topicGuide.js";
 import { checkSpokenLine, type ExaminerInput } from "../src/viva/live/examinerPrompt.js";
 import type { ExaminerReply, ExaminerRun, RunDecision } from "../src/viva/live/examinerTurn.js";
 import * as policy from "../src/viva/live/policy.js";
+import type { SimplerQuestion, SimplifyInput } from "../src/viva/live/simplify.js";
 import { replayEvent } from "../src/viva/live/replayEvent.js";
 import {
   createSession, createSessionVoiceOutput, type AnswerTiming, type SessionContext, type SessionDeps, type SessionFrame,
@@ -189,6 +190,8 @@ export function setup({ offset = 0, messages = [], automaticPlayback = true, mis
   const synthesized: string[] = [];
   const stt: { callbacks: ContinuousTranscriptCallbacks; signal: AbortSignal; frames: Buffer[]; commits: number; heard: string }[] = [];
   const runs: FakeRun[] = [];
+  /** Requests for easier words. The test answers them. */
+  const simpler: { input: SimplifyInput; say(result: SimplerQuestion): Promise<void> }[] = [];
   const writes: SessionMessage[] = [];
   const logs: string[] = [];
   const errors: unknown[] = [];
@@ -248,6 +251,11 @@ export function setup({ offset = 0, messages = [], automaticPlayback = true, mis
       runs.push(run);
       return run.run;
     },
+    simplify(input) {
+      return new Promise(resolve => {
+        simpler.push({ input, async say(result) { resolve(result); await setImmediate(); await setImmediate(); } });
+      });
+    },
     ...overrides,
     send(frame) {
       assert(!Buffer.isBuffer(frame));
@@ -290,7 +298,7 @@ export function setup({ offset = 0, messages = [], automaticPlayback = true, mis
   const answers = () => writes.filter(row => row.kind === "ANSWER") as (SessionMessage & { timing: AnswerTiming })[];
   const questions = () => writes.filter(row => row.kind === "QUESTION");
   return {
-    audio, frames, speech, synthesized, stt, runs, writes, logs, errors, completions, releases, session, voice, clock, final,
+    audio, frames, speech, synthesized, stt, runs, simpler, writes, logs, errors, completions, releases, session, voice, clock, final,
     played, startAndListen, speak, answer, answers, questions, isListening,
   };
 }

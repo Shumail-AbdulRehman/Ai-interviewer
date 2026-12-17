@@ -30,7 +30,7 @@ export function NextInterview({ card, now }: { card: StudentInterviewCard; now: 
       <div className="row">
         <Button variant="inverse" size="lg" to={startPath(card)}>{rejoin ? "Rejoin" : "Get ready"}</Button>
         <dl>
-          <div><dt>Length</dt><dd>{estimatedDurationSec === undefined ? "5 to 12 min" : `About ${minutesText(estimatedDurationSec)}`}</dd></div>
+          <div><dt>Length</dt><dd>{estimatedDurationSec === undefined ? "5 to 15 min" : `About ${minutesText(estimatedDurationSec)}`}</dd></div>
           <div><dt>Attempts</dt><dd>One</dd></div>
           <div><dt>Answer in</dt><dd>English or Urdu</dd></div>
         </dl>

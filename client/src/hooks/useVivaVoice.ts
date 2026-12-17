@@ -296,6 +296,7 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
       clearTimeout(resumeExpiry);
       resumeExpiry = undefined;
       retryDelay = 1_000;
+      playback.setSpeed(frame.speechRate);
       clockStart = performance.now() - frame.elapsedSec * 1_000;
       clockTimer ??= setInterval(() => {
         if (clockStart !== undefined) update({ type: "clock", elapsedSec: Math.floor((performance.now() - clockStart) / 1_000) });

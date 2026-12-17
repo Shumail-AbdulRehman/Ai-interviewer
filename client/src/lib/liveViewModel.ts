@@ -1,5 +1,6 @@
 import { resultsMessage } from "./myInterviewModel.ts";
 import { plural } from "./shellModel.ts";
+import { actionCaptions } from "./vivaSessionReducer.ts";
 import type { vivaSessionFlags, VivaEndReason, VivaPhase, VivaSessionState } from "./vivaSessionReducer.ts";
 
 export type Speaker = "examiner" | "you" | "think";
@@ -44,7 +45,8 @@ export function liveGuidance({
     inConversation,
     canRequestRepeat,
     canRequestTime,
-    examinerDetail: turn === "examiner" ? "is speaking" : turn === "you" ? null
+    examinerDetail: turn !== "you" && phase === "examiner" && action === actionCaptions.rephrase ? "is asking it in easier words"
+      : turn === "examiner" ? "is speaking" : turn === "you" ? null
       : phase === "closing" ? "is finishing the interview" : said ? "is thinking about your answer" : "is getting the next question",
     yourDetail: turn !== "you" ? null : action ?? (said ? "listening" : null),
     placeholder: turn === "you" ? "Just talk. I can tell when you’ve finished." : resumed && !said ? "You’re back. The interview goes on where you left off." : "Your words will appear here.",

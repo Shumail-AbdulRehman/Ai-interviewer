@@ -9,10 +9,12 @@ import { buildTopicGuide as buildLegacyGuide, withFollowUps } from "./vivaFixtur
 const otherOpeners = () => [
   { text: "Ek dost hash table use kar raha ho to aap use kya batayenge?", english: "What would you tell a friend who is using a hash table?" },
   { text: "Hash table banate waqt aap yahan kya faisla karenge?", english: "What would you decide here when building a hash table?" },
+  { text: "Agar hash table bohat bhar jaye to aap kya karenge?", english: "If your hash table gets very full, what would you do?" },
+  { text: "Aap hash table ki jagah list kab use karenge?", english: "When would you pick a list and not a hash table?" },
 ];
 
 /** Leaves a topic without another first question to fall back on. */
-const noSpares = () => [{ text: "Explain karein.", english: "Explain it." }, { text: "Wazahat karein.", english: "Describe it." }];
+const noSpares = () => ["Explain", "Describe", "Discuss", "Define"].map(word => ({ text: `${word} karein.`, english: `${word} it.` }));
 
 function buildTopicGuide() {
   const easierQuestions = [
@@ -253,11 +255,11 @@ test("other first questions that repeat, break the rules or give a point away ar
   guide.topics[1].otherOpeners[1].text = "Hash table ke baare mein batayein.";
   guide.topics[2].otherOpeners[0] = guide.topics[2].otherOpeners[1];
   guide.topics[3].otherOpeners[0].english = `Could you say ${guide.topics[3].understandingPoints[1].text.toLowerCase()}?`;
-  const [first, second] = otherOpeners();
+  const [first, second, ...rest] = otherOpeners();
   const { generate, requests } = fakeGenerator(JSON.stringify(guide));
   const { topics } = (await generate(input)).guide;
   assert.equal(requests.length, 1);
-  assert.deepEqual(topics.map(topic => topic.otherOpeners), [[second], [first], [second], [second], [first, second]]);
+  assert.deepEqual(topics.map(topic => topic.otherOpeners), [[second, ...rest], [first, ...rest], [second, ...rest], [second, ...rest], [first, second, ...rest]]);
 });
 
 test("one badly worded question after a repair does not cost the guide or its topic", async () => {
@@ -273,8 +275,8 @@ test("one badly worded question after a repair does not cost the guide or its to
   assert.equal(topics[0].easierQuestion, undefined);
   assert.equal(topics[0].easierQuestionEnglish, undefined);
   assert.equal(topics[0].openingQuestion, guide.topics[0].openingQuestion);
-  const [first, second] = otherOpeners();
-  assert.deepEqual([topics[1].openingQuestion, topics[1].openerEnglish, topics[1].otherOpeners], [first.text, first.english, [second]]);
+  const [first, ...rest] = otherOpeners();
+  assert.deepEqual([topics[1].openingQuestion, topics[1].openerEnglish, topics[1].otherOpeners], [first.text, first.english, rest]);
 });
 
 test("requires all new questions in generated guides and accepts legacy frozen snapshots", async () => {
@@ -318,7 +320,7 @@ test("prompts for self-contained short questions and selects the configured Urdu
         topic.openingQuestion = openers[index];
         topic.easierQuestion = easierQuestions[index];
         topic.otherOpeners.forEach((version, other) => {
-          version.text = ["دوست کو hash table کے بارے میں کیا بتائیں گے؟", "Hash table بناتے وقت آپ کیا فیصلہ کریں گے؟"][other];
+          version.text = ["دوست کو hash table کے بارے میں کیا بتائیں گے؟", "Hash table بناتے وقت آپ کیا فیصلہ کریں گے؟", "Hash table بھر جائے تو آپ کیا کریں گے؟", "آپ list کب چنیں گے؟"][other];
         });
         for (const point of topic.understandingPoints) point.followUp = "اس صورت میں hash table کیا کرے گا؟";
       });
@@ -328,7 +330,7 @@ test("prompts for self-contained short questions and selects the configured Urdu
     assert.equal(requests.length, 1);
     const instructions = requests[0].instructions ?? "";
     assert.match(instructions, /self-contained/);
-    assert.match(instructions, /at most 20 words/);
+    assert.match(instructions, /at most 16 in English and 20 in Urdu/);
     assert.match(instructions, /name the concept explicitly/);
     assert.match(instructions, /same core idea/);
     assert.match(instructions, /openerEnglish and easierQuestionEnglish/);

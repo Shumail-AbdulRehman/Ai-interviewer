@@ -1,10 +1,11 @@
-import { createHash } from "node:crypto";
 import type { SpokenLanguage } from "../audio/phrases.js";
 import type { QuestionSource } from "../contracts/coverage.js";
 import type { LiveMove } from "../contracts/liveTurn.js";
 import type { Topic } from "../contracts/topicGuide.js";
 import type { GuideSpeechScript } from "../guide/guidePrompt.js";
 import { speaksLanguage } from "./examinerPrompt.js";
+import { isDouble } from "./oneQuestion.js";
+import { openerIndex, type VarietySeed } from "./variety.js";
 
 export type PreparedQuestion = { text: string; clipKey: string };
 type Choice = PreparedQuestion & { source: QuestionSource; move: LiveMove | "opening" };
@@ -12,12 +13,12 @@ type Choice = PreparedQuestion & { source: QuestionSource; move: LiveMove | "ope
 type Deps = {
   hasClip(key: string): boolean;
   speechScript: GuideSpeechScript;
-  /** Decides which first questions this student gets. The same value always gives the same ones, so a reconnect changes nothing. */
-  seed: string;
+  /** Decides which first questions this student gets. */
+  variety: VarietySeed;
 };
 
 /** Picks questions that were written and recorded when the assignment was published. Only ones with audio are offered. */
-export function createPreparedQuestions({ hasClip, speechScript, seed }: Deps) {
+export function createPreparedQuestions({ hasClip, speechScript, variety }: Deps) {
   type Candidate = [text: string | undefined, clipKey: string];
 
   function pick(original: Candidate, english: Candidate, language: SpokenLanguage): PreparedQuestion | undefined {
@@ -30,9 +31,11 @@ export function createPreparedQuestions({ hasClip, speechScript, seed }: Deps) {
   function openings(topic: Topic, language: SpokenLanguage): PreparedQuestion[] {
     const versions = [{ text: topic.openingQuestion, english: topic.openerEnglish, key: topic.id },
       ...(topic.otherOpeners ?? []).map((version, index) => ({ ...version, key: `${topic.id}:${index + 1}` }))];
-    const drawn = createHash("sha256").update(`${seed}:${topic.id}`).digest().readUInt32BE() % versions.length;
-    return [...versions.slice(drawn), ...versions.slice(0, drawn)].flatMap(({ text, english, key }) =>
+    const drawn = openerIndex(variety, topic.id, versions.length);
+    const playable = [...versions.slice(drawn), ...versions.slice(0, drawn)].flatMap(({ text, english, key }) =>
       pick([text, `topic_opener:${key}`], [english, `topic_opener_en:${key}`], language) ?? []);
+    // Some older guides have a version that asks two things at once.
+    return playable.sort((a, b) => Number(isDouble(a.text)) - Number(isDouble(b.text)));
   }
   const opening = (topic: Topic, language: SpokenLanguage) => openings(topic, language).at(0);
   const easier = (topic: Topic, language: SpokenLanguage) => pick(
@@ -45,6 +48,8 @@ export function createPreparedQuestions({ hasClip, speechScript, seed }: Deps) {
 
   return {
     easier,
+    /** The recorded question about one point. */
+    followUp,
     /** A topic's first question. An older guide can have an opener that fails today's wording checks. */
     opener: (topic: Topic, language: SpokenLanguage) => opening(topic, language) ?? easier(topic, language)
       ?? (language === "ur" ? opening(topic, "en") : undefined),

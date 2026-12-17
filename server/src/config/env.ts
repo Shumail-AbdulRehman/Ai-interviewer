@@ -1,5 +1,8 @@
 import "dotenv/config";
 import { z } from "zod";
+import { DEFAULT_ASSEMBLY_STT_MODEL } from "../services/assemblyRealtimeStt.service.js";
+import { DEFAULT_ELEVENLABS_STT_MODEL } from "../services/elevenLabsRealtimeStt.service.js";
+import { DEFAULT_ASSEMBLY_TTS_MODEL } from "../viva/audio/assemblyTtsProvider.js";
 import { DEFAULT_TTS_LANGUAGE_CODE, DEFAULT_TTS_MODEL, DEFAULT_TTS_VOICE_SETTINGS } from "../viva/audio/ttsProvider.js";
 
 // The fastest model that held the conversation targets in docs/research/live-probe-results.md.
@@ -7,6 +10,9 @@ const DEFAULT_LIVE_MODEL = "gpt-6-luna";
 
 const boolean = z.enum(["true", "false"]).default("false").transform(value => value === "true");
 const model = z.string().trim().min(1).optional();
+/** An empty line in the settings file means "not set". */
+const unlessEmpty = <T extends z.ZodType>(schema: T) => z.preprocess(value => typeof value === "string" && !value.trim() ? undefined : value, schema);
+const speechService = z.enum(["elevenlabs", "assemblyai"]);
 const numeric = z.string().trim().min(1).pipe(z.coerce.number());
 const voiceLevel = numeric.pipe(z.number().min(0).max(1));
 const waitMs = numeric.pipe(z.number().int().min(100).max(60_000));
@@ -35,20 +41,28 @@ const schema = z.object({
   VIVA_WAIT_MAX_MS: waitMs.default(4_000),
   VIVA_REPLY_SLOW_MS: waitMs.default(1_500),
   VIVA_REPLY_TIMEOUT_MS: waitMs.default(4_000),
-  /** Who listens to the student and speaks for the examiner. */
-  VIVA_SPEECH_PROVIDER: z.enum(["elevenlabs", "assemblyai"]).default("elevenlabs"),
+  /** The speech service for whichever of the next two is not set. */
+  VIVA_SPEECH_PROVIDER: speechService.default("elevenlabs"),
+  /** Who turns the student's speech into text. */
+  VIVA_LISTENING_PROVIDER: unlessEmpty(speechService.optional()),
+  /** Who speaks for the examiner. */
+  VIVA_VOICE_PROVIDER: unlessEmpty(speechService.optional()),
   /**
    * Set to false on a second worker that shares the database with the main one, such as a laptop trying another
    * speech service. It then leaves new assignments to the main worker and only adds the recordings of its own voice.
    */
   VIVA_WORKER_PREPARES: z.enum(["true", "false"]).default("true").transform(value => value === "true"),
+  /** How fast the browser plays the examiner's voice. 1 is the normal speed. */
+  VIVA_SPEECH_RATE: unlessEmpty(numeric.pipe(z.number().min(0.8).max(1)).default(0.9)),
   /** Keep the sound of each interview for the teacher. Needs the InterviewRecording table. */
   VIVA_RECORD_AUDIO: boolean,
   VIVA_RECORDING_DAYS: numeric.pipe(z.number().int().min(1).max(365)).default(90),
+  ASSEMBLYAI_STT_MODEL: unlessEmpty(z.string().trim().default(DEFAULT_ASSEMBLY_STT_MODEL)),
+  ASSEMBLYAI_TTS_MODEL: unlessEmpty(z.string().trim().default(DEFAULT_ASSEMBLY_TTS_MODEL)),
   ASSEMBLYAI_VOICE_ID: z.string().trim().transform(value => value || "aai-peter").default("aai-peter"),
   ELEVENLABS_STT_LANGUAGE: z.enum(["ur", "en", "auto"]).default("ur"),
-  ELEVENLABS_STT_MODEL: model.default("scribe_v3_live"),
-  ELEVENLABS_TTS_MODEL: model,
+  ELEVENLABS_STT_MODEL: unlessEmpty(z.string().trim().default(DEFAULT_ELEVENLABS_STT_MODEL)),
+  ELEVENLABS_TTS_MODEL: unlessEmpty(model),
   ELEVENLABS_VOICE_ID: z.string().trim().transform(value => value || undefined).optional(),
   ELEVENLABS_VOICE_STABILITY: voiceLevel.default(DEFAULT_TTS_VOICE_SETTINGS.stability),
   ELEVENLABS_VOICE_SIMILARITY: voiceLevel.default(DEFAULT_TTS_VOICE_SETTINGS.similarity_boost),
@@ -73,6 +87,8 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   const interview = env.OPENAI_INTERVIEW_MODEL?.trim() || "gpt-5.6-luna";
   return {
     ...parsed,
+    VIVA_LISTENING_PROVIDER: parsed.VIVA_LISTENING_PROVIDER ?? parsed.VIVA_SPEECH_PROVIDER,
+    VIVA_VOICE_PROVIDER: parsed.VIVA_VOICE_PROVIDER ?? parsed.VIVA_SPEECH_PROVIDER,
     ELEVENLABS_TTS_MODEL: parsed.ELEVENLABS_TTS_MODEL ??
       (parsed.VIVA_EXAMINER_LANGUAGE === "english" ? "eleven_flash_v2_5" : DEFAULT_TTS_MODEL),
     VIVA_GUIDE_MODEL: parsed.VIVA_GUIDE_MODEL ?? interview,

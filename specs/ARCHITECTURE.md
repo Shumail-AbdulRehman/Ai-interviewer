@@ -288,6 +288,20 @@ frames keep their existing shape. The policy, socket wiring, and caption UI are 
   interview after 12 minutes of connected time.
 - An interview nobody returned to ends as `COMPLETED` with `failureCode` `CONNECTION_LOST`.
 
+### How the examiner talks (specs 142–156)
+
+- Not understanding a question gives the same question in easier words, then with an example, then in small parts. Never an
+  easier idea. It changes no mark point.
+- New modules in `server/src/viva/live/`: `oneQuestion.ts` (144), `variety.ts` (145), `simplify.ts` (147),
+  `intentMeaning.ts` (146). Only `simplify.ts` calls a model.
+- Whether a student understood is decided by the model, by meaning and in any language. Never add a rule that depends on a
+  list of phrases: `turnIntent.ts` is only a shortcut for the most common ones.
+- A student's variety follows from a seed, so a reconnect gives the same questions. All students are marked on the same points.
+- The plan of an interview can grow once, to 15 minutes, while core points are open. `finishBy` becomes the start plus 15
+  minutes plus the 5 offline minutes.
+- `ready.speechRate` and `topic.progress.closingNotice` are optional. Never add a new message type for old tabs.
+- `VIVA_SPEECH_RATE`: 0.8 to 1, default 0.9, applied in the browser.
+
 ## Conversational live engine
 
 Decided in [spec 83](./83-conversational-interview-decisions.md), built by specs 84–98. There is no button to end an answer.
@@ -328,7 +342,11 @@ Read through each module's `deps`/defaults; spec 23 adds every one to `config/en
 | `VIVA_WAIT_FINISHED_MS`, `_UNSURE_MS`, `_UNFINISHED_MS`, `_MAX_MS` | `600`, `1200`, `2500`, `4000` | 88 |
 | `VIVA_REPLY_SLOW_MS`, `VIVA_REPLY_TIMEOUT_MS` | `1500`, `4000` | 94 |
 | `ELEVENLABS_STT_MODEL` | `scribe_v3_live` | 89 |
-| `VIVA_SPEECH_PROVIDER` | `elevenlabs` (or `assemblyai`, with `ASSEMBLYAI_API_KEY`) | – |
+| `ELEVENLABS_STT_API_KEY` | `ELEVENLABS_API_KEY`; a key only for listening | – |
+| `VIVA_LISTENING_PROVIDER` | `VIVA_SPEECH_PROVIDER`; who turns the student's speech into text | – |
+| `VIVA_VOICE_PROVIDER` | `VIVA_SPEECH_PROVIDER`; who speaks for the examiner | – |
+| `VIVA_SPEECH_PROVIDER` | `elevenlabs` (or `assemblyai`, with `ASSEMBLYAI_API_KEY`); for whichever of the two above is not set | – |
+| `ASSEMBLYAI_STT_MODEL`, `ASSEMBLYAI_TTS_MODEL` | `assemblyai-stt-3-7-realtime-agent`, `assemblyai-tts-1-1` | – |
 | `VIVA_WORKER_PREPARES` | `true`; `false` on a second worker that shares the database | – |
 | `VIVA_RECORD_AUDIO` | `false`; needs the `InterviewRecording` table | 121 |
 | `VIVA_RECORDING_DAYS` | `90` (1 to 365); the worker deletes older sound | 121 |

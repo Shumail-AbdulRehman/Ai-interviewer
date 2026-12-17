@@ -15,6 +15,9 @@ type Playback = {
   pump?: () => void;
 };
 
+/** The examiner may be played a little slower. Anything else is a mistake, so it plays at normal speed. */
+export const playbackSpeed = (rate: unknown) => typeof rate === "number" && rate >= 0.8 && rate <= 1 ? rate : 1;
+
 type PlaybackOptions = {
   context: AudioContext;
   onStarted(audioId: string, startedAt: number): void;
@@ -28,6 +31,7 @@ export function createMp3Playback({ context, onStarted, onPlayed, onPendingChang
   const queue: AudioItem[] = [];
   let receiving: AudioItem | undefined;
   let active: Playback | undefined;
+  let speed = 1;
 
   function stopAll() {
     const previous = active;
@@ -64,6 +68,7 @@ export function createMp3Playback({ context, onStarted, onPlayed, onPendingChang
     if (active === run) onPlayingChange(true);
   }
 
+  // Slowing this kind of source down would also make the voice deeper, so it always plays at normal speed.
   function bufferItem(run: Playback) {
     const { item } = run;
     run.pump = () => {
@@ -168,6 +173,9 @@ export function createMp3Playback({ context, onStarted, onPlayed, onPendingChang
     player.onended = () => { if (sealed) complete(run); };
     player.onerror = fallback;
     player.src = objectUrl;
+    // Loading a source resets the speed to the default one, so set both.
+    player.preservesPitch = true;
+    player.defaultPlaybackRate = player.playbackRate = speed;
     void player.play().catch(() => { if (run.pump === pump) fallback(); });
   }
 
@@ -189,6 +197,7 @@ export function createMp3Playback({ context, onStarted, onPlayed, onPendingChang
   }
 
   return {
+    setSpeed(rate: unknown) { speed = playbackSpeed(rate); },
     start(audioId: string) {
       if (receiving) return fail();
       receiving = { id: audioId, chunks: [], bytes: 0, ended: false };

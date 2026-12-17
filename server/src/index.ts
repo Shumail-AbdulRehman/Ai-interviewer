@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 import { createApp } from "./app.js";
 import { clientOrigins, config } from "./config/env.js";
+import { logSpeechSetup } from "./viva/audio/speechSetup.js";
 import { registerInterviewSocket } from "./websocket/interview.socket.js";
 import { createVivaSocketHandler } from "./websocket/viva.socket.js";
 import { vivaSocketServices } from "./viva/live/session.default.js";
@@ -51,6 +52,7 @@ server.on("upgrade", (req, socket, head) => {
 
 server.listen(config.PORT, () => {
   console.log(`AI Interviewer listening on port ${config.PORT}`);
+  logSpeechSetup(config, process.env, console);
 });
 
 function shutdown() {

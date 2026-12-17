@@ -4,6 +4,7 @@ import { examinerDecisionSchema, type ExaminerDecision } from "../contracts/live
 import {
   buildExaminerPrompt, checkSpokenLine, MAX_SPOKEN_CHARS, mirrorProblem, pointAliases, type ExaminerInput,
 } from "./examinerPrompt.js";
+import { startsLikeBefore } from "./oneQuestion.js";
 import { replayEvent, type Subscribe } from "./replayEvent.js";
 
 const MAX_DECISION_CHARS = 1_024;
@@ -117,7 +118,7 @@ export function createExaminerTurn({ ai, model, slowMs, timeoutMs, now }: Examin
       decision = parsed.data;
       const targetPointId = toId.get(decision.target);
       const asks = decision.move !== "next_topic" && decision.move !== "close";
-      speaks = decision.intent === "clarify_request" || (decision.intent === "answer" && asks && input.mayFollowUp);
+      speaks = decision.intent === "answer" && asks && input.mayFollowUp;
       timing.decisionAt = now().getTime();
       clearTimeout(slowTimer);
       decisions.emit({ ...decision, ...(targetPointId && { targetPointId }), speaks });
@@ -128,7 +129,8 @@ export function createExaminerTurn({ ai, model, slowMs, timeoutMs, now }: Examin
     function readLead() {
       if (!speaks || released || replied) return;
       const lead = buffer.match(/^\s*([^?؟\r\n]*?[.!۔])[ \t]+\S/u)?.[1]?.replace(/^["“](?=[^"”]*$)/u, "");
-      if (lead && !mirrorProblem(lead, input)) release(withoutFillers(lead.trim()));
+      // An opening that was used just now waits for its question, which may not need it.
+      if (lead && !startsLikeBefore(lead, input.recentLines) && !mirrorProblem(lead, input)) release(withoutFillers(lead.trim()));
     }
 
     function readLine(line: string) {

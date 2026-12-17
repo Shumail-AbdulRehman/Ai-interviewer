@@ -128,3 +128,16 @@ test("a missing key or an unsupported sample rate is refused before connecting",
   key(t, "test-key");
   await assert.rejects(openAssemblyStt(96_000, ignore, signal()), { code: "BAD_AUDIO_RATE" });
 });
+
+test("the listening model can be changed in the settings", { timeout: 2_000 }, async t => {
+  key(t, "test-key");
+  const previous = process.env.ASSEMBLYAI_STT_MODEL;
+  t.after(() => { if (previous === undefined) delete process.env.ASSEMBLYAI_STT_MODEL; else process.env.ASSEMBLYAI_STT_MODEL = previous; });
+  const models: (string | null)[] = [];
+  const url = await provider(t, (socket, query) => { models.push(query.get("speech_model")); event(socket, "Begin"); });
+  for (const model of ["", "another-listening-model"]) {
+    process.env.ASSEMBLYAI_STT_MODEL = model;
+    (await openAssemblyStt(16_000, ignore, signal(), undefined, url)).close();
+  }
+  assert.deepEqual(models, ["assemblyai-stt-3-7-realtime-agent", "another-listening-model"]);
+});

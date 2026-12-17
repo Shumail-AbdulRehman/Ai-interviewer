@@ -52,6 +52,8 @@ export type VoiceOutputDeps = {
   examinerLanguage?: ExaminerLanguageMode;
   gender?: ExaminerGender;
   script?: GuideSpeechScript;
+  /** How fast the browser plays. Below 1 a clip lasts longer. */
+  speechRate?: number;
 };
 
 type Playback = {
@@ -78,7 +80,7 @@ type AudioItem = {
 };
 
 export function createVoiceOutput({
-  send, tts, clips, now, logger, examinerLanguage = "english", gender = "neutral", script = "roman",
+  send, tts, clips, now, logger, examinerLanguage = "english", gender = "neutral", script = "roman", speechRate = 1,
 }: VoiceOutputDeps) {
   const queue: AudioItem[] = [];
   const playbackById = new Map<string, Playback>();
@@ -179,7 +181,7 @@ export function createVoiceOutput({
         }
         if (!item.bytesSent) settlePlayback(playback);
         if (playback.resolvePlayed) {
-          const durationMs = Math.ceil(item.bytesSent / MP3_BYTES_PER_MS);
+          const durationMs = Math.ceil(item.bytesSent / MP3_BYTES_PER_MS / speechRate);
           playback.timer = setTimeout(() => settlePlayback(playback), durationMs + PLAYBACK_GRACE_MS);
         }
         queue.shift();

@@ -33,7 +33,7 @@ function scriptedExaminer(behave: (input: ModelInput, updates: { id: string; sta
       const words = input.latestAnswer.split(/\s+/u).filter(word => /^\p{L}{5,}$/u.test(word)).slice(0, 2).join(" ") || "that";
       const ask = choice === "ask" && input.mayFollowUp && open.length > 0;
       const decision = { intent: "answer", verdict: "partly", move: ask ? "target_gap" : "next_topic", target: ask ? open[0] : "", gap: "" };
-      const line = ask ? `You said ${words}. What would happen in example ${++count}?` : "";
+      const line = ask ? `${["You said", "Okay, so", "Hmm,"][count % 3]} ${words}. What would happen in example ${++count}?` : "";
       const text = `${JSON.stringify(decision)}\n${line}\n${JSON.stringify(updates)}`;
       return (async function* () {
         yield { type: "response.output_text.delta", delta: text } as ResponseStreamEvent;

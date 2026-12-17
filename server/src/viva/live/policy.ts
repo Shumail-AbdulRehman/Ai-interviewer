@@ -1,11 +1,11 @@
-import type { AnswerDetails, PointUpdate, QuestionDetails, TopicEndReason } from "../contracts/coverage.js";
+import type { AnswerDetails, PointUpdate, QuestionDetails, SimplerStep, TopicEndReason } from "../contracts/coverage.js";
 import type { LiveExaminerAction, LiveMove, LiveVerdict, TurnIntent } from "../contracts/liveTurn.js";
 import type { Topic, TopicGuide } from "../contracts/topicGuide.js";
 import {
   applyUpdates, openTargets, recordAsked, recordDontKnow, revisitTargets, startTopic, topicOutcome, weakTopics,
   type TopicRecord,
 } from "./coverage.js";
-import { closingNoticeStartSec, interviewBudget, type InterviewBudget } from "./interviewBudget.js";
+import { closingNoticeStartSec, EXTENDED_BUDGET, interviewBudget, type InterviewBudget } from "./interviewBudget.js";
 
 // The socket activation adapter uses the same cap when it saves finishBy.
 export { HARD_CLOSE_SEC } from "./interviewBudget.js";
@@ -15,6 +15,8 @@ export const MAX_TOPIC_QUESTIONS = 6;
 const MAX_REVISIT_QUESTIONS = 2;
 const MAX_REPLY_FAILURES = 2;
 const MAX_REPEATS_PER_QUESTION = 2;
+/** Easier words, then an example, then small parts. */
+const SIMPLER_STEPS = 3;
 const THINK_TIME_SEC = 30;
 
 const questionCounters = { clarifyCount: 0, repeatCount: 0, timeGranted: false };
@@ -32,6 +34,7 @@ export type TopicState = {
   /** Replies in a row that could not be used. */
   readonly failures: number;
   readonly usedEasier: boolean;
+  /** How often the student did not understand the current question. */
   readonly clarifyCount: number;
   readonly unclearStreak: number;
   readonly repeatCount: number;
@@ -40,6 +43,8 @@ export type TopicState = {
 
 export type InterviewState = {
   readonly budget: InterviewBudget;
+  /** The interview has been given more time. This happens once at most. */
+  readonly extended: boolean;
   /** Core topics, then extras. */
   readonly topicOrder: readonly string[];
   readonly topics: Readonly<Record<string, TopicState>>;
@@ -79,7 +84,8 @@ export type InterviewTurn = {
 };
 
 type SameTopicAction =
-  | { action: Exclude<LiveExaminerAction, "reassure_next" | "grant_time"> }
+  | { action: Exclude<LiveExaminerAction, "reassure_next" | "grant_time" | "rephrase"> }
+  | { action: "rephrase"; simplerStep: SimplerStep }
   | { action: "grant_time"; silenceWindowSec: number | null };
 
 export type TurnDecision = {
@@ -94,12 +100,14 @@ export type TurnDecision = {
   | (SameTopicAction & { topicId: string })
 );
 
-export function initialState(guide: TopicGuide, budget = interviewBudget(guide)): InterviewState {
-  const cores = guide.topics.filter(topic => topic.kind === "core");
-  const extras = guide.topics.filter(topic => topic.kind === "extra");
+const guideOrder = ({ topics }: TopicGuide) =>
+  (["core", "extra"] as const).flatMap(kind => topics.filter(topic => topic.kind === kind).map(topic => topic.id));
+
+export function initialState(guide: TopicGuide, budget = interviewBudget(guide), topicOrder = guideOrder(guide)): InterviewState {
   return {
     budget,
-    topicOrder: [...cores, ...extras].map(topic => topic.id),
+    extended: false,
+    topicOrder,
     topics: Object.fromEntries(guide.topics.map(topic => [topic.id, {
       kind: topic.kind, record: startTopic(topic), questionsAsked: 0, revisitQuestions: 0, revisitEnded: false,
       failures: 0, usedEasier: false, unclearStreak: 0, ...questionCounters,
@@ -156,9 +164,40 @@ function limitReached(state: InterviewState, topicId: string, elapsedSec: number
   if (state.revisiting ? topic.revisitQuestions >= MAX_REVISIT_QUESTIONS : topic.questionsAsked >= MAX_TOPIC_QUESTIONS) return "limit";
 }
 
+/** Points nobody asked about, because the topic had to make room for the others. */
+function unaskedTargets(topic: TopicState): string[] {
+  if (topic.ended !== "time" || topicOutcome(topic.record) === "stuck") return [];
+  return openTargets(topic.record).filter(id => topic.record.points[id].asked === 0);
+}
+
+/** What is worth coming back to a topic for. Only an interview with more time also asks what was left out. */
+function returnTargets(state: InterviewState, topicId: string): string[] {
+  const topic = topicOf(state, topicId);
+  const weak = revisitTargets(topic.record);
+  return state.extended && topic.kind === "core" ? [...new Set([...weak, ...unaskedTargets(topic)])] : weak;
+}
+
 function targetsFor(state: InterviewState, topicId: string): string[] {
-  const { record } = topicOf(state, topicId);
-  return state.revisiting ? revisitTargets(record) : openTargets(record);
+  return state.revisiting ? returnTargets(state, topicId) : openTargets(topicOf(state, topicId).record);
+}
+
+/** Whether something important is still open: a core topic nobody opened, or one that is half finished and not simply unknown. */
+function needsMoreTime(state: InterviewState): boolean {
+  return state.topicOrder.some(id => {
+    const topic = state.topics[id];
+    if (topic.kind !== "core") return false;
+    if (topic.ended === undefined) {
+      return topic.questionsAsked === 0 || (topicOutcome(topic.record) === undefined && openTargets(topic.record).length > 0);
+    }
+    if (topic.ended === "stuck" || topic.revisitEnded) return false;
+    return revisitTargets(topic.record).length > 0 || unaskedTargets(topic).length > 0;
+  });
+}
+
+/** Give the interview up to 15 minutes when its planned time is over and important points are still open. */
+export function giveMoreTime(state: InterviewState, elapsedSec: number): InterviewState {
+  if (state.extended || state.closing || elapsedSec < closingNoticeStartSec(state.budget) || !needsMoreTime(state)) return state;
+  return { ...state, budget: EXTENDED_BUDGET, extended: true, oneMinuteNoticeGiven: false };
 }
 
 export type ReplyPlan = {
@@ -189,12 +228,13 @@ function nextTopic(state: InterviewState, elapsedSec: number): Exclude<Interview
   const core = unopened("core");
   if (core !== undefined) return { kind: "open_topic", topicId: core };
   const records = Object.fromEntries(state.topicOrder.map(id => [id, state.topics[id].record]));
-  const weak = weakTopics(records, state.topicOrder).find(id => {
+  const weak = [...weakTopics(records, state.topicOrder), ...state.topicOrder].find(id => {
     const topic = state.topics[id];
-    return topic.ended !== undefined && topic.ended !== "stuck" && !topic.revisitEnded;
+    return topic.ended !== undefined && topic.ended !== "stuck" && !topic.revisitEnded && returnTargets(state, id).length > 0;
   });
-  if (weak !== undefined) return { kind: "revisit", topicId: weak, targetPointId: revisitTargets(records[weak])[0] };
-  const extra = unopened("extra");
+  if (weak !== undefined) return { kind: "revisit", topicId: weak, targetPointId: returnTargets(state, weak)[0] };
+  // The extra minutes are only for what matters most.
+  const extra = state.extended ? undefined : unopened("extra");
   return extra === undefined ? { kind: "close" } : { kind: "open_topic", topicId: extra };
 }
 
@@ -267,11 +307,14 @@ function recordIntent(
       };
     case "asks_examiner":
       return { action: processQuestion ? "process_reply" : "decline_and_reask", topic };
-    case "clarify_request":
+    case "clarify_request": {
+      // Not understanding the question says nothing about what the student knows, so it never counts against them.
+      const clarifyCount = topic.clarifyCount + 1;
+      const asked = { ...topic, clarifyCount };
+      return clarifyCount <= SIMPLER_STEPS
+        ? { action: "rephrase", simplerStep: clarifyCount as SimplerStep, topic: asked } : { action: "reassure_next", topic: asked };
+    }
     case "dont_know": {
-      if (intent === "clarify_request" && topic.clarifyCount === 0) {
-        return { action: "rephrase", topic: { ...topic, clarifyCount: 1 } };
-      }
       const record = recordDontKnow(topic.record);
       return {
         action: topicOutcome(record) === "stuck" || topic.usedEasier ? "reassure_next" : "easier",
@@ -287,7 +330,8 @@ export function replayAnswer(state: InterviewState, topicId: string, turn: {
 }): InterviewState {
   const { intent, details, judged, leftTopic, processQuestion } = turn;
   const followUp = answeringFollowUp(state, topicId);
-  let next = { ...state, elapsedSec: Math.max(state.elapsedSec, turn.elapsedSec) };
+  let next: InterviewState = { ...state, elapsedSec: Math.max(state.elapsedSec, turn.elapsedSec) };
+  if (details.extended && !next.extended) next = { ...next, budget: EXTENDED_BUDGET, extended: true, oneMinuteNoticeGiven: false };
   if (intent === "answer") {
     next = withTopic(next, topicId, { failures: judged ? 0 : topicOf(next, topicId).failures + 1 });
     if (details.pointUpdates) next = recordUpdates(next, topicId, details.pointUpdates, followUp);

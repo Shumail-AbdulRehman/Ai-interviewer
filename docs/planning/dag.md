@@ -125,3 +125,23 @@ Edges: 123 and 124 need the table (121); 123 needs the recorder (122); 125 needs
 - 141 (Rejoin verification pass) after 130-140
 
 Edges: 133, 134, 135 and 136 need the rules and the message contract (131); 137 needs the stored disconnections in the claim (133); 138 needs the limits in the account answer (135) and the connection state (136); 139 needs the reason (134) and the report fields (135). Files edited in one wave do not overlap; 133 and 137 share the live session, so they are in different waves.
+
+- 142 (Decisions for a more conversational examiner) after 141
+- 143 (Contracts and settings for the new style) after 142
+- 144 (Check for one short question) after 142
+- 145 (Different questions for each student) after 142
+- 146 (Recognise by meaning that a student did not understand) after 142
+- 147 (The same question in easier words) after 143, 144, 145
+- 148 (The examiner talks more naturally) after 144, 145
+- 149 (Easier prepared questions, and more of them) after 144
+- 150 (Three steps before moving on) after 143
+- 151 (Up to 15 minutes when it is needed) after 150
+- 152 (Slower voice and moving end time in the browser) after 143
+- 153 (Friendly short lines) after 142
+- 154 (Use it all in the live interview) after 146, 147, 148, 151, 153
+- 155 (Browser flows for the new style) after 142-154
+- 156 (Verification pass for the new style) after 142-155
+
+Edges: 147 stores its step (143), checks its line (144) and takes its setting (145). 148 uses the check (144) and the kinds of follow-up (145). 149 uses the check (144). 150 stores the step (143). 151 follows 150 because both edit the policy. 152 reads the new fields (143). 154 is the only spec that edits the live session after 143, so it waits for everything it wires in, including the lines of 153.
+
+Waves: K1 143–146, 153 · K2 147–150, 152 · K3 151 · K4 154 · K5 155 · K6 156.

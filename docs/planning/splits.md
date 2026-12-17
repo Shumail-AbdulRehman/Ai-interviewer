@@ -50,3 +50,13 @@ Rejected:
 - A table for disconnections. The list is always read with its attempt, and the database is far from the server, so every extra query is slow.
 - Moving the interview's end forward at each return. A crash between two writes would leave a wrong end. One end with the 5 minutes already in it needs no change later.
 - One spec for the whole browser side. The connection can be tested without a page.
+
+## A more conversational examiner (2026-12-17)
+
+Each rule is a pure part with its own tests: one question (144), variety (145), recognising the request (146), three steps (150), more time (151). One spec wires them into the live session (154), because two specs in that file would collide.
+
+Rejected:
+- Only changing the prompt. Today's prompt already forbids double questions and asks for easy words, and the small model does not always follow it. The server has to check.
+- Simpler wordings written in advance for every question. It would double the recordings and cannot help with live questions, which are most of them.
+- One spec for policy and time. They answer different questions, and each has its own edge cases.
+- The slower speed in the voice service. AssemblyAI refuses it, and ElevenLabs would need every clip recorded again.

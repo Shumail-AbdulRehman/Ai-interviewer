@@ -166,9 +166,9 @@ function storedQuestion(sequence: number, text: string, move: StoredSessionMessa
 }
 const firstQuestion = storedQuestion(2, guide.topics[0].openerEnglish!, "opening");
 
-test("the twelve-minute hard close cancels the current reply, keeps the answer and ends with time", async () => {
+test("the fifteen-minute hard close cancels the current reply, keeps the answer and ends with time", async () => {
   const seven = { topics: [...guide.topics, { ...guide.topics[0], id: "another-core" }, { ...guide.topics[4], id: "another-extra" }] };
-  const h = setup({ offset: 700_000, messages: [firstQuestion], automaticPlayback: false, context: { guide: seven } });
+  const h = setup({ offset: 880_000, messages: [firstQuestion], automaticPlayback: false, context: { guide: seven } });
   await h.startAndListen();
   const run = await h.answer(answerText);
   await h.clock.tick(19_399);
@@ -185,7 +185,7 @@ test("the twelve-minute hard close cancels the current reply, keeps the answer a
 });
 
 test("words spoken as the interview closes are saved, even in the middle of an answer", async () => {
-  const smaller = { topics: core.slice(0, 3) };
+  const smaller = { topics: core.slice(0, 3).map(topic => ({ ...topic, kind: "extra" as const })) };
   const probe = setup({ context: { guide: smaller } });
   await probe.startAndListen();
   const ready = probe.frames[0];
@@ -322,34 +322,6 @@ test("a skip request takes the next topic without a model call", async t => {
   assert.equal(h.runs.length, 0);
 });
 
-test("a clarification is reworded by the model, and a second one steps down", async t => {
-  const h = setup();
-  t.after(() => h.session.disconnect());
-  await h.startAndListen();
-  const run = await h.answer("Can you rephrase that?");
-  run.say("What does a tombstone do?", { intent: "clarify_request", verdict: "no_answer" });
-  await settle();
-  assert.deepEqual(h.speech[0].chunks, ["What does a tombstone do?"]);
-  const [row] = h.answers();
-  assert.deepEqual([row.timing.intent, row.liveVerdict, row.timing.replyFailure], ["clarify_request", null, undefined]);
-  assert.equal(h.writes[3].content, "What does a tombstone do?");
-  assert.equal(h.writes[3].move, "opening");
-  const again = await h.answer("What do you mean?");
-  again.say("What is a tombstone for?", { intent: "clarify_request", verdict: "no_answer" });
-  await settle();
-  assert.deepEqual(h.audio.slice(-2), ["reassurance_1", easier(0)]);
-});
-
-test("a clarification repeats the question when the model cannot reword it", async t => {
-  const h = setup();
-  t.after(() => h.session.disconnect());
-  await h.startAndListen();
-  (await h.answer("Can you rephrase that?")).fail("timeout");
-  await settle();
-  assert.deepEqual(h.audio.slice(-2), ["repeat_question", opener(0)]);
-  assert.deepEqual([h.answers()[0].timing.intent, h.answers()[0].timing.replyFailure], ["clarify_request", "timeout"]);
-});
-
 test("answers and feedback are withheld, while language and time questions get prepared factual replies", async t => {
   const h = setup();
   t.after(() => h.session.disconnect());
@@ -438,7 +410,7 @@ test("English default uses an older English opener when the guide has no languag
 });
 
 test("the last-minute notice is spoken once and matches the ready frame", async t => {
-  const smaller = { topics: core.slice(0, 3) };
+  const smaller = { topics: core.slice(0, 3).map(topic => ({ ...topic, kind: "extra" as const })) };
   const first = setup({ context: { guide: smaller } });
   await first.startAndListen();
   const ready = first.frames[0];
@@ -483,7 +455,7 @@ test("English default and Urdu mirroring select the correct phrase, prepared que
   mixed.say("لوڈ فیکٹر کیوں بدلتا ہے؟", { targetPointId: pointId(1, 1) });
   await settle();
   assert.deepEqual(h.speech.map(stream => stream.chunks).filter(chunks => chunks.length), [["لوڈ فیکٹر کیوں بدلتا ہے؟"]]);
-  await h.clock.tick(720_000);
+  await h.clock.tick(900_000);
   assert.match(h.writes.at(-1)?.content ?? "", /شکریہ, Sara/u);
 });
 
@@ -679,6 +651,7 @@ test("the Viva activation adapter consumes a ticket once, freezes the guide, and
     }),
     async openTranscript() { assert.fail("The session should not open STT during activation"); },
     examine() { assert.fail("The session should not judge during activation"); },
+    simplify() { assert.fail("The session should not reword during activation"); },
   });
 
   const hello = { attemptId: attempt.id, sampleRate: 48_000, socketId: "first" };
@@ -688,7 +661,7 @@ test("the Viva activation adapter consumes a ticket once, freezes the guide, and
   assert.deepEqual(historyReads, []);
   assert.deepEqual(audioLoads, [assignment.id]);
   assert.deepEqual(attempt.startedAt, new Date(base));
-  assert.deepEqual(attempt.finishBy, new Date(base + 720_000 + 300_000));
+  assert.deepEqual(attempt.finishBy, new Date(base + 900_000 + 300_000));
   assert.deepEqual(Reflect.get(attempt, "assignmentSnapshot").topicGuide, guide);
   assert.equal(await claim.renew(clock.now()), true);
   await claim.release(clock.now());

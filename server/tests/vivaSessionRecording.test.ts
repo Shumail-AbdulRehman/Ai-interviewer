@@ -73,7 +73,7 @@ test("pressing a button keeps the sound with the answer, not with the button pre
 test("the closing words get the line that is written after they were heard", async () => {
   const live = recorded();
   await live.startAndListen();
-  await live.clock.tick(720_000);
+  await live.clock.tick(900_000);
   await live.done();
   await live.clock.tick(5_000);
   await live.done();

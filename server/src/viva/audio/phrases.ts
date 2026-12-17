@@ -9,9 +9,9 @@ type Variant = readonly [english: string, roman: GenderedLine, urdu: GenderedLin
 
 const variants = {
   greeting: [
-    ["Hello{name}. I’ll ask a few questions about your assignment, one topic at a time.", "Assalam o alaikum{name}. Hum aapki assignment ke har topic par kuch sawal karenge.", "السلام علیکم{name}۔ ہم آپ کی اسائنمنٹ کے ہر موضوع پر کچھ سوال کریں گے۔"],
-    ["Welcome{name}. We’ll talk through the topics in your assignment one by one.", "Khush aamdeed{name}. Hum aapki assignment ke topics par baari baari baat karenge.", "خوش آمدید{name}۔ ہم آپ کی اسائنمنٹ کے موضوعات پر باری باری بات کریں گے۔"],
-    ["Hi{name}. I’ll ask about your assignment and might ask a follow-up.", "Assalam o alaikum{name}. Hum aapki assignment par baat karenge aur zaroorat par mazeed sawal karenge.", "السلام علیکم{name}۔ ہم آپ کی اسائنمنٹ پر بات کریں گے اور ضرورت پر مزید سوال کریں گے۔"],
+    ["Hello{name}. Let’s talk about your assignment, one topic at a time. If a question is not clear, just tell me.", "Assalam o alaikum{name}. Hum aapki assignment ke har topic par baat karenge. Sawal samajh na aaye to bata dein.", "السلام علیکم{name}۔ ہم آپ کی اسائنمنٹ کے ہر موضوع پر بات کریں گے۔ سوال سمجھ نہ آئے تو بتا دیں۔"],
+    ["Welcome{name}. We’ll talk about your assignment, one question at a time. Tell me if a question is not clear.", "Khush aamdeed{name}. Hum aapki assignment par ek ek sawal karke baat karenge. Sawal samajh na aaye to bata dein.", "خوش آمدید{name}۔ ہم آپ کی اسائنمنٹ پر ایک ایک سوال کر کے بات کریں گے۔ سوال سمجھ نہ آئے تو بتا دیں۔"],
+    ["Hi{name}. I’d like to hear about your assignment. If you don’t get a question, I can ask it in easier words.", "Assalam o alaikum{name}. Hum aapki assignment par baat karenge. Sawal mushkil lagay to aasaan alfaaz mein poochenge.", "السلام علیکم{name}۔ ہم آپ کی اسائنمنٹ پر بات کریں گے۔ سوال مشکل لگے تو آسان الفاظ میں پوچھیں گے۔"],
   ],
   ack: [
     ["Okay.", "Achha.", "اچھا۔"],
@@ -23,6 +23,18 @@ const variants = {
     ["That’s okay. Let’s try an easier question.", "Koi baat nahi. Ek aasaan sawal se koshish karte hain.", "کوئی بات نہیں۔ ایک آسان سوال سے کوشش کرتے ہیں۔"],
     ["No worries. Let’s try a simpler question.", "Fikr na karein. Ek saada sawal se shuru karte hain.", "فکر نہ کریں۔ ایک سادہ سوال سے شروع کرتے ہیں۔"],
     ["It's fine if you’re unsure. Here’s a simpler question.", "Agar yaqeen nahi to koi baat nahi. Ek aasaan sawal karte hain.", "اگر یقین نہیں تو کوئی بات نہیں۔ ایک آسان سوال کرتے ہیں۔"],
+  ],
+  // Spoken at once when a student did not understand, while the easier wording is being written.
+  simpler: [
+    ["Sure. Let me ask it in an easier way.", "Zaroor. Yehi sawal aasaan tareeqay se poochte hain.", "ضرور۔ یہی سوال آسان طریقے سے پوچھتے ہیں۔"],
+    ["No problem. Let me say it in other words.", "Koi masla nahi. Yehi baat doosray alfaaz mein kehte hain.", "کوئی مسئلہ نہیں۔ یہی بات دوسرے الفاظ میں کہتے ہیں۔"],
+    ["Of course. Let me make the question clearer.", "Ji zaroor. Sawal ko thora aur saaf karte hain.", "جی ضرور۔ سوال کو تھوڑا اور صاف کرتے ہیں۔"],
+  ],
+  // Spoken when the question is still not clear after the last easier wording.
+  move_on: [
+    ["That’s okay. Let’s leave this one and talk about something else.", "Koi baat nahi. Isay yahin chhor kar kuch aur baat karte hain.", "کوئی بات نہیں۔ اسے یہیں چھوڑ کر کچھ اور بات کرتے ہیں۔"],
+    ["No worries. We’ll go to another topic.", "Fikr na karein. Hum doosray topic par chalte hain.", "فکر نہ کریں۔ ہم دوسرے موضوع پر چلتے ہیں۔"],
+    ["All fine. Let’s try a different topic.", "Sab theek hai. Ek aur topic dekhte hain.", "سب ٹھیک ہے۔ ایک اور موضوع دیکھتے ہیں۔"],
   ],
   transition: [
     ["Let’s move on to the next topic.", "Chaliye, aglay topic par chalte hain.", "چلیے، اگلے موضوع پر چلتے ہیں۔"],

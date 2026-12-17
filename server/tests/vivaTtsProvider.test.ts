@@ -331,11 +331,11 @@ test("HTTP provider errors log the status without returning the provider's respo
 });
 
 test("default provider imports without a voice ID and reports the missing setting on first use", async context => {
-  const { ELEVENLABS_VOICE_ID: voiceId, VIVA_SPEECH_PROVIDER: service } = process.env;
+  const { ELEVENLABS_VOICE_ID: voiceId, VIVA_VOICE_PROVIDER: service } = process.env;
   delete process.env.ELEVENLABS_VOICE_ID;
-  process.env.VIVA_SPEECH_PROVIDER = "elevenlabs";
+  process.env.VIVA_VOICE_PROVIDER = "elevenlabs";
   context.after(() => {
-    if (service === undefined) delete process.env.VIVA_SPEECH_PROVIDER; else process.env.VIVA_SPEECH_PROVIDER = service;
+    if (service === undefined) delete process.env.VIVA_VOICE_PROVIDER; else process.env.VIVA_VOICE_PROVIDER = service;
     if (voiceId !== undefined) process.env.ELEVENLABS_VOICE_ID = voiceId;
   });
   const { ttsProvider } = await import("../src/viva/audio/ttsProvider.default.js");

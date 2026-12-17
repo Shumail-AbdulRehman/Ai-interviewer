@@ -51,6 +51,8 @@ export default function GetReady() {
                 <h2 id="how-it-goes">How it goes</h2>
                 <ul>
                   <li><h3>You talk, it listens</h3><p>Answer out loud in English, Urdu or a mix. There is nothing to type or press.</p></li>
+                  <li><h3>It takes up to 15 minutes</h3><p>Most are shorter. It only goes on while there is more to talk about.</p></li>
+                  <li><h3>Question not clear?</h3><p>Just say so, in your own words and language. You’ll get the same question in easier words.</p></li>
                   <li><h3>Expect “why?”</h3><p>Follow-up questions are normal. They don’t mean you were wrong.</p></li>
                   <li><h3>Ask for time</h3><p>Say “give me a moment” or “can you repeat that?” whenever you need to.</p></li>
                   {offlineLimits && <li><h3>If your internet drops</h3><p>The interview waits for you. You can come back {plural(offlineLimits.returns, "time")}, within {plural(Math.round(offlineLimits.totalSec / 60), "minute")} in total.</p></li>}
