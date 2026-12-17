@@ -274,6 +274,20 @@ Server → client `state {value, action?}` may include one of the named examiner
 caption. An omitted action clears the active caption action. Student transcript `caption {text, final}`
 frames keep their existing shape. The policy, socket wiring, and caption UI are implemented by specs 50 and 53–55.
 
+### Lost connections (specs 130–141)
+
+- Limits: 300 offline seconds and 3 returns for one interview; a drop under 30 seconds uses no return. One server file
+  holds them: `viva/live/offlineTime.ts`.
+- `ping` may carry an `id`. The server answers only those, with `pong` and the same `id`.
+- `ready` gets `offline: {returnWithinSec, returnsLeft}`: what is left if the connection drops now. Old tabs ignore it. The
+  browser sends a `ping` only after it got this.
+- There is no limit for one network, only 200 live connections for the whole server.
+- A connection that closes while the examiner says goodbye finishes the interview normally.
+- A disconnection starts at the last sign of the student. `resumeUntil` is the moment the limit is used up.
+- `finishBy` is the start plus 12 minutes plus the 5 offline minutes and never changes. The session itself ends the
+  interview after 12 minutes of connected time.
+- An interview nobody returned to ends as `COMPLETED` with `failureCode` `CONNECTION_LOST`.
+
 ## Conversational live engine
 
 Decided in [spec 83](./83-conversational-interview-decisions.md), built by specs 84–98. There is no button to end an answer.
@@ -346,7 +360,8 @@ teacher can retry them.
 - Preparation failure never loses the upload: status `FAILED` with a retry button; steps resume.
 - Live path: model timeout or bad output → prepared follow-up (spec 96); lost transcription → reconnect with the current
   answer, then stop with an error (no paid fallback, by the owner's choice); TTS failure → the prepared question.
-- Disconnect: the attempt stays resumable for 2 minutes; after that it ends and is marked on what was said.
+- Disconnect: 5 minutes offline in total and 3 returns, with the clock stopped. After that the attempt ends, is marked as
+  incomplete on what was asked, and is flagged for the teacher.
 - Recording failure: three tries, then that piece is left out and logged. The interview never waits for storage.
 - Marking failure: 3 tries with backoff, then `FAILED` visible to the teacher with retry; transcript always available.
 

@@ -183,7 +183,7 @@ test("the score override validates half-points, score range and a meaningful rea
 test("the report permits a pending evaluation and student cards reject score fields", () => {
   studentReportSchema.parse({
     student: { name: "Hamza Raza", roll: null },
-    attempt: { id: "attempt-1", assignmentId: "a1", startedAt: null, durationSec: null, markingStatus: "marking" },
+    attempt: { id: "attempt-1", assignmentId: "a1", startedAt: null, participantId: "p1", durationSec: null, disconnections: { count: 0, offlineSec: 0 }, connectionLost: false, markingStatus: "marking" },
     aiScore: null, teacherScore: null, teacherReason: null, scoreStatus: null, summary: null,
     needsReview: false, reviewReasons: [], earlierAttempts: [], topics: [], transcript: [],
   });

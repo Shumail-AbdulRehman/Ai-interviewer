@@ -3,6 +3,7 @@ import { useAccount, useStudentInterviews } from "@/api/account";
 import { SetupCheck } from "@/components/viva/SetupCheck";
 import { BackLink, Brand, Button, Notice, Opening } from "@/components/viva/ui";
 import { useInterviewClock } from "@/hooks/useInterviewClock";
+import { plural } from "@/lib/shellModel";
 import { canStart, rowText } from "@/lib/studentHomeModel";
 import { vivaRoutes } from "@/lib/vivaRoutes";
 
@@ -10,7 +11,7 @@ export default function GetReady() {
   const { assignmentId = "" } = useParams();
   const navigate = useNavigate();
   const interviews = useStudentInterviews({ live: true });
-  const recordingDays = useAccount().data?.recordingDays;
+  const { recordingDays, offlineLimits } = useAccount().data ?? {};
   const now = useInterviewClock(interviews.data, interviews.dataUpdatedAt, interviews.refetch);
   const card = interviews.data?.find(({ assignment }) => assignment.id === assignmentId);
   const closed = card && !canStart(card, now) ? rowText(card, now) : null;
@@ -52,6 +53,7 @@ export default function GetReady() {
                   <li><h3>You talk, it listens</h3><p>Answer out loud in English, Urdu or a mix. There is nothing to type or press.</p></li>
                   <li><h3>Expect “why?”</h3><p>Follow-up questions are normal. They don’t mean you were wrong.</p></li>
                   <li><h3>Ask for time</h3><p>Say “give me a moment” or “can you repeat that?” whenever you need to.</p></li>
+                  {offlineLimits && <li><h3>If your internet drops</h3><p>The interview waits for you. You can come back {plural(offlineLimits.returns, "time")}, within {plural(Math.round(offlineLimits.totalSec / 60), "minute")} in total.</p></li>}
                   <li><h3>Find a quiet place</h3><p>Noise makes your answers harder to hear.</p></li>
                 </ul>
               </aside>

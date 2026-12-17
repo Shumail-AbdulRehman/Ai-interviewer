@@ -324,3 +324,11 @@ Restore point before the build: git tree `127c4ef7c38139aa4663619cd36dc460781b40
 
 115 specs, 16 errors, 179 warnings. The five new errors are the finished specs 36, 39, 65 and 75, which cite `PageHead.tsx`, `product-wrappers.css`,
 `workspace.css` and `ClassroomOverview.tsx`. Round 5 replaced those files. Accepted, like the earlier ones of the same kind.
+
+## Specs 130–141 (2026-12-17)
+
+`python3 scripts/validate-specs.py specs`: 137 specs, 24 errors, 221 warnings. 20 errors are the accepted ones from before. The 4 new ones are on 140 (a second browser spec, 3) and 141 (does not depend on the finished older specs, 1), accepted as for 118/119 and 128/129. Warnings: no inventory fragments and "no other spec mentions" a new file, as in the earlier sets.
+
+Schedule: 130 → 131 132 → 133 134 135 136 → 137 138 139 → 140 → 141.
+
+Checked by hand: no two specs of one wave edit the same file; every new field has a reader (`ready.offline` → 136, limits in the account answer → 138, report fields and `connection_lost` → 139).

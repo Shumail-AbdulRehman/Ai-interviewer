@@ -52,7 +52,7 @@ const assignmentFields = {
 } as const satisfies Prisma.AssignmentSelect;
 
 const attemptFields = {
-  id: true, attemptNumber: true, status: true, startedAt: true, endedAt: true,
+  id: true, attemptNumber: true, status: true, startedAt: true, endedAt: true, disconnections: true, disconnectedAt: true,
   reservationExpiresAt: true, slotConsumedAt: true, slotRefundedAt: true,
 } as const satisfies Prisma.AssignmentInterviewAttemptSelect;
 

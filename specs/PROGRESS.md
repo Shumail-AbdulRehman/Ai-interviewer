@@ -131,6 +131,18 @@ spec file.
 | 127 | [Local trial database](./127-local-trial-database.md) | Done | 121 | Standard | — | Built by Claude 2026-12-17. |
 | 128 | [Recording browser flows](./128-recording-browser-flows.md) | Done | 120-127 | Heavy | — | Built by Claude 2026-12-17. |
 | 129 | [Recording verification pass](./129-recording-verification-pass.md) | Done | 120-128 | Heavy | — | Built by Claude 2026-12-17. |
+| 130 | [Decisions for continuing after a lost connection](./130-rejoin-decisions.md) | Done | 129 | Heavy | — | Decision record, 2026-12-17. |
+| 131 | [Offline rules and data](./131-offline-rules-and-data.md) | Done | 130 | Heavy | — | Built by Claude 2026-12-17. |
+| 132 | [Room for students who return together](./132-room-for-returning-students.md) | Done | 130 | Standard | — | Built by Claude 2026-12-17. |
+| 133 | [Save each disconnection](./133-save-each-disconnection.md) | Done | 131 | Heavy | — | Built by Claude 2026-12-17. |
+| 134 | [End and mark at the limit](./134-end-and-mark-at-the-limit.md) | Done | 131 | Heavy | — | Built by Claude 2026-12-17. |
+| 135 | [Disconnections in the server's answers](./135-disconnections-in-the-answers.md) | Done | 131 | Standard | — | Built by Claude 2026-12-17. |
+| 136 | [The browser reconnects by itself](./136-browser-reconnects-by-itself.md) | Done | 131 | Heavy | — | Built by Claude 2026-12-17. |
+| 137 | [Stop the interview clock while offline](./137-stop-the-interview-clock.md) | Done | 133 | Heavy | — | Built by Claude 2026-12-17. |
+| 138 | [What the student sees](./138-what-the-student-sees.md) | Done | 135, 136 | Standard | — | Built by Claude 2026-12-17. |
+| 139 | [What the teacher sees](./139-what-the-teacher-sees.md) | Done | 134, 135 | Standard | — | Built by Claude 2026-12-17. |
+| 140 | [Rejoin browser flows](./140-rejoin-browser-flows.md) | Done | 130-139 | Heavy | — | Built by Claude 2026-12-17. |
+| 141 | [Rejoin verification pass](./141-rejoin-verification-pass.md) | Done | 130-140 | Heavy | — | Built by Claude 2026-12-17. |
 
 `Notes` is a one-line pointer, not a summary; the detail lives in each spec's own Log.
 
@@ -253,3 +265,5 @@ Not started · In progress · Blocked · Done
 - **2026-12-17** (Claude, planner) — Planned specs 120–129: save interview audio and let the teacher listen. The user asked for the plan and the build in one go, on the laptop only. Codex is out of usage until 2026-12-19, so Claude builds them.
 - **2026-12-17** (Claude) — Built specs 121–129. Interview audio is stored and the teacher can listen. Local only: the migration is not on the shared database, nothing is committed, pushed or deployed.
 - **2026-12-17** (Claude) — Recording went live at the user's request: migration on the shared database, new server version with `VIVA_RECORD_AUDIO=true`, then the website.
+- **2026-12-17** (Claude, planner) — Planned specs 130–141: a student continues after a lost connection, within limits. The user chose the limits. Nothing is built yet.
+- **2026-12-17** (Claude) — Built specs 131–141 and removed the limit of 4 interviews per network. All tests and a trial on the local database pass. Not committed, not live.

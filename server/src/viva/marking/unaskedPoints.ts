@@ -19,15 +19,17 @@ export function faultTopics(messages: readonly Message[]): string[] {
 }
 
 /** Mark points the interview never got to, so a student is only judged on what they were asked. */
-export function withUnaskedPoints(result: MarkingResult, messages: readonly Message[]): MarkingResult {
+export function withUnaskedPoints(result: MarkingResult, messages: readonly Message[], connectionLost = false): MarkingResult {
   const ends = topicEnds(messages);
+  const openTopicId = connectionLost ? messages.findLast(({ topicId }) => topicId !== null)?.topicId : undefined;
   const targeted = new Set(messages.flatMap(({ role, timing }) =>
     role === "ASSISTANT" ? readQuestionDetails(timing).targetPointId ?? [] : []));
   return {
     ...result,
     topics: result.topics.map(topic => {
       const reason = ends.get(topic.topicId);
-      if (reason !== "time" && reason !== "fault") return topic;
+      const cutShort = reason === "time" || reason === "fault" || (!reason && topic.topicId === openTopicId);
+      if (!cutShort) return topic;
       return {
         ...topic,
         points: topic.points.map(point =>

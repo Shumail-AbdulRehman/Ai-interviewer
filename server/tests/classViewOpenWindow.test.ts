@@ -116,7 +116,7 @@ test("uses only the latest ready attempt for the mark, topic distribution, histo
 
   const reportRow = {
     ...second, assignmentSnapshot: null, messages: [],
-    participant: { assignmentId: "hash-tables", student: { fullName: "Ada", email: "ada@example.test" }, attempts: [first, second, third] },
+    participant: { id: "ada", assignmentId: "hash-tables", student: { fullName: "Ada", email: "ada@example.test" }, attempts: [first, second, third] },
     evaluation: {
       status: "READY", aiScore: { toNumber: () => 3.5 }, teacherScore: null, teacherScoreReason: null,
       scoreStatus: "SCORED", needsReview: false, reviewResolvedAt: null, reviewReasons: [], result: null,

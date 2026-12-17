@@ -23,6 +23,7 @@ const endCases = {
   left: ["You’re done", sent, true],
   time: ["Time is up", sent, true],
   failed: ["The interview was interrupted", "Go back to your interviews to see if you can rejoin.", false],
+  disconnected: ["Your connection was lost for too long", "The interview has ended. What you said was sent to your teacher, who can give you a retake.", false],
 } satisfies Record<VivaEndReason, readonly [string, string, boolean]>;
 
 const phases = Object.keys(phaseCases) as VivaPhase[];

@@ -193,7 +193,7 @@ export function setup({ offset = 0, messages = [], automaticPlayback = true, mis
   const logs: string[] = [];
   const errors: unknown[] = [];
   const completions: string[] = [];
-  const releases: Date[] = [];
+  const releases: (Date | null)[] = [];
   /** Corrects the final transcript, as the provider sometimes does. */
   const final: { text?: string } = {};
   const voice = createSessionVoiceOutput({
@@ -221,7 +221,7 @@ export function setup({ offset = 0, messages = [], automaticPlayback = true, mis
     },
   });
   const session = createSession({
-    attemptId: "attempt", sampleRate: 16_000, startedAt: new Date(base), guide,
+    attemptId: "attempt", sampleRate: 16_000, startedAt: new Date(base), disconnections: [], guide,
     resumed: messages.length > 0, messages, ...context,
   }, {
     voice, policy, ...clock, close() {},

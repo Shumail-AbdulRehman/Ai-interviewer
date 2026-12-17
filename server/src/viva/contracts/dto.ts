@@ -160,8 +160,13 @@ export const studentReportSchema = z.strictObject({
   attempt: z.strictObject({
     id,
     assignmentId: id,
+    participantId: id,
     startedAt: dateTime.nullable(),
+    /** Without the time the student was offline. */
     durationSec: count.nullable(),
+    disconnections: z.strictObject({ count, offlineSec: count }),
+    /** The interview ended because the student could not come back in time. */
+    connectionLost: z.boolean(),
     markingStatus: z.enum(["marking", "marking_failed", "marked"]),
   }),
   aiScore: score.nullable(),

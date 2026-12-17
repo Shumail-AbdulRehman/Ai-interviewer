@@ -3,6 +3,9 @@ import { RESUME_WINDOW_MS } from "../../services/interviewPolicy.service.js";
 import { VIVA_MARK_EVENT } from "../queues.js";
 
 export type CompletionReason = "completed" | "left" | "time" | "abandoned" | "technical_failure";
+/** The attempt's failure code when the student could not come back in time. */
+export const CONNECTION_LOST = "CONNECTION_LOST";
+
 export type CompleteAttemptDeps = { db: Pick<PrismaClient, "$transaction">; now(): Date };
 
 export function abandonedAttemptWhere(now: Date, studentId?: string): Prisma.AssignmentInterviewAttemptWhereInput {
@@ -34,7 +37,10 @@ export function completeAttempt({ db, now }: CompleteAttemptDeps) {
     return db.$transaction(async tx => {
       const attempt = await tx.assignmentInterviewAttempt.findUnique({
         where: { id: attemptId },
-        select: { participantId: true, status: true, endedAt: true },
+        select: {
+          participantId: true, status: true, endedAt: true,
+          resumeUntil: true, disconnectedAt: true, activeSocketId: true, lastActivityAt: true,
+        },
       });
       if (!attempt || attempt.status === "COMPLETED" || attempt.status === "TECHNICAL_FAILURE") {
         return { completed: false };
@@ -42,6 +48,9 @@ export function completeAttempt({ db, now }: CompleteAttemptDeps) {
 
       const recoveringAbandoned = reason === "abandoned" && attempt.status === "ABANDONED";
       const endedAt = recoveringAbandoned ? attempt.endedAt ?? completedAt : completedAt;
+      // An unsaved ending has neither a disconnection nor a claim. A claim that is still there means that the server stopped.
+      const lostAt = reason === "abandoned" && attempt.status === "IN_PROGRESS" && attempt.resumeUntil && attempt.resumeUntil <= completedAt
+        ? attempt.disconnectedAt ?? (attempt.activeSocketId ? attempt.lastActivityAt : null) : null;
       const eligible: Prisma.AssignmentInterviewAttemptWhereInput = reason === "abandoned"
         ? { ...abandonedAttemptWhere(completedAt), status: attempt.status }
         : { status: { in: ["IN_PROGRESS", "COMPLETING"] } };
@@ -52,6 +61,7 @@ export function completeAttempt({ db, now }: CompleteAttemptDeps) {
           status,
           endedAt,
           sessionPhase: status,
+          ...(lostAt && { failureCode: CONNECTION_LOST, disconnectedAt: lostAt }),
           activeSocketId: null,
           socketLeaseExpiresAt: null,
           resumeUntil: null,

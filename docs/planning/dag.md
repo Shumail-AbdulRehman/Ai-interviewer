@@ -110,3 +110,18 @@ Edges: pages need the parts (104) and, for course data, the contract (103). The 
 - 129 (Recording verification pass) after 120-128
 
 Edges: 123 and 124 need the table (121); 123 needs the recorder (122); 125 needs the endpoints (124); 126 needs the settings (121); 127 needs the migration (121).
+
+- 130 (Decisions for continuing after a lost connection) after 129
+- 131 (Offline rules and data) after 130
+- 132 (Room for students who return together) after 130
+- 133 (Save each disconnection) after 131
+- 134 (End and mark at the limit) after 131
+- 135 (Disconnections in the server's answers) after 131
+- 136 (The browser reconnects by itself) after 131
+- 137 (Stop the interview clock while offline) after 133
+- 138 (What the student sees) after 135, 136
+- 139 (What the teacher sees) after 134, 135
+- 140 (Rejoin browser flows) after 130-139
+- 141 (Rejoin verification pass) after 130-140
+
+Edges: 133, 134, 135 and 136 need the rules and the message contract (131); 137 needs the stored disconnections in the claim (133); 138 needs the limits in the account answer (135) and the connection state (136); 139 needs the reason (134) and the report fields (135). Files edited in one wave do not overlap; 133 and 137 share the live session, so they are in different waves.

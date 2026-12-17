@@ -159,6 +159,18 @@ run once, in spec 33. `Model` is the tier; per-provider ids are on each spec's `
 | 127 | [Local trial database](./127-local-trial-database.md) | R2 | Standard | Run everything on the laptop without the live database. |
 | 128 | [Recording browser flows](./128-recording-browser-flows.md) | R4 | Heavy | Listening, one line, a failure, and the student notice. |
 | 129 | [Recording verification pass](./129-recording-verification-pass.md) | R5 | Heavy | All checks on the finished feature, locally. |
+| 130 | [Decisions for continuing after a lost connection](./130-rejoin-decisions.md) | J0 | Heavy | 5 minutes in total, 3 returns, the clock stops, and the teacher is warned. |
+| 131 | [Offline rules and data](./131-offline-rules-and-data.md) | J1 | Heavy | The limits, the arithmetic and two additive columns. |
+| 132 | [Room for students who return together](./132-room-for-returning-students.md) | J1 | Standard | A class on one network is not refused. |
+| 133 | [Save each disconnection](./133-save-each-disconnection.md) | J2 | Heavy | Notices, stores and limits every lost connection. |
+| 134 | [End and mark at the limit](./134-end-and-mark-at-the-limit.md) | J2 | Heavy | Marked as incomplete and flagged for the teacher. |
+| 135 | [Disconnections in the server's answers](./135-disconnections-in-the-answers.md) | J2 | Standard | Real interview length, and the disconnections in the report. |
+| 136 | [The browser reconnects by itself](./136-browser-reconnects-by-itself.md) | J2 | Heavy | Notices lost internet at once and keeps trying until the limit. |
+| 137 | [Stop the interview clock while offline](./137-stop-the-interview-clock.md) | J3 | Heavy | The student keeps the time they had left. |
+| 138 | [What the student sees](./138-what-the-student-sees.md) | J3 | Standard | A countdown, clear words and an honest ending. |
+| 139 | [What the teacher sees](./139-what-the-teacher-sees.md) | J3 | Standard | The reason, the disconnections and a retake button. |
+| 140 | [Rejoin browser flows](./140-rejoin-browser-flows.md) | J4 | Heavy | Dropping, returning, the limit and the retake. |
+| 141 | [Rejoin verification pass](./141-rejoin-verification-pass.md) | J5 | Heavy | All checks on the finished feature, locally. |
 
 ## Waves
 
@@ -178,6 +190,8 @@ Check it against `orchestro specs graph specs/`; if they disagree, this list is 
 wave 2), which is allowed because every dependency still points to a lower number.
 
 **Humanised examiner (specs 45–57, 2026-12-12):** W8 46 47 → W9 48 49 50 51 52 54 → W10 53 56 → W11 55 57 → W12 58.
+
+**Continue after a lost connection (specs 130–141, planned 2026-12-17):** J0 130 → J1 131 132 → J2 133 134 135 136 → J3 137 138 139 → J4 140 → J5 141. Decisions: [spec 130](./130-rejoin-decisions.md).
 
 **Round-4 redesign + open windows (specs 59–77, 2026-12-12):** W13 59 → W14 60 65 → W15 61 66 → W16 62 72 74 → W17 63 → W18 64 → W19 67 68 69 70 71 73 → W20 75 → W21 76 → W22 77. Decisions: [spec 59](./59-redesign-and-open-window-decisions.md).
 Decisions in [spec 45](./45-humanised-examiner-decisions.md).
@@ -326,6 +340,18 @@ Two steps need real calls and a person, so run the set in three parts:
 | 127 | 121 |
 | 128 | 120-127 |
 | 129 | 120-128 |
+| 130 | 129 |
+| 131 | 130 |
+| 132 | 130 |
+| 133 | 131 |
+| 134 | 131 |
+| 135 | 131 |
+| 136 | 131 |
+| 137 | 133 |
+| 138 | 135, 136 |
+| 139 | 134, 135 |
+| 140 | 130-139 |
+| 141 | 130-140 |
 
 ## Status shorthand
 
@@ -354,6 +380,8 @@ Two steps need real calls and a person, so run the set in three parts:
   STT text. Decide whether this matters to teachers.
 
 ## Known gaps
+
+- **Validator, rejoin specs 130–141 (2026-12-17):** 4 errors accepted. The validator expects one browser spec and one verification pass in the whole set; 140 and 141 are the ones of this feature, as 128/129 and 118/119 were of theirs.
 
 - **Validator, round 5:** 16 errors accepted after the build, listed in `docs/planning/validator.md`. Five are finished specs that cite files the redesign replaced.
 

@@ -6,7 +6,7 @@ import { clientOrigins, config } from "./config/env.js";
 import { registerInterviewSocket } from "./websocket/interview.socket.js";
 import { createVivaSocketHandler } from "./websocket/viva.socket.js";
 import { vivaSocketServices } from "./viva/live/session.default.js";
-import { clientIp, createWebSocketAdmission } from "./middlewares/operational.middleware.js";
+import { createWebSocketAdmission } from "./middlewares/operational.middleware.js";
 
 const server = createServer(createApp());
 const vivaWss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
@@ -16,8 +16,8 @@ registerInterviewSocket(legacyWss);
 const wsAdmission = createWebSocketAdmission();
 let shuttingDown = false;
 
-function refuse(socket: import("node:stream").Duplex, status: 403 | 429 | 503, retryAfterSeconds?: number) {
-  const statusText = status === 429 ? "Too Many Requests" : status === 503 ? "Service Unavailable" : "Forbidden";
+function refuse(socket: import("node:stream").Duplex, status: 403 | 503, retryAfterSeconds?: number) {
+  const statusText = status === 503 ? "Service Unavailable" : "Forbidden";
   try {
     socket.write(`HTTP/1.1 ${status} ${statusText}\r\nConnection: close\r\n${retryAfterSeconds ? `Retry-After: ${retryAfterSeconds}\r\n` : ""}\r\n`);
   } finally { socket.destroy(); }
@@ -35,16 +35,16 @@ server.on("upgrade", (req, socket, head) => {
     refuse(socket, 403);
     return;
   }
-  const admission = wsAdmission.admit(clientIp(req));
-  if (!admission.allowed) { refuse(socket, 429, admission.retryAfterSeconds); return; }
-  socket.once("close", admission.release);
+  const release = wsAdmission.admit();
+  if (!release) { refuse(socket, 503, 10); return; }
+  socket.once("close", release);
   try {
     selected.handleUpgrade(req, socket, head, ws => {
-      ws.once("close", admission.release);
+      ws.once("close", release);
       selected.emit("connection", ws, req);
     });
   } catch {
-    admission.release();
+    release();
     socket.destroy();
   }
 });

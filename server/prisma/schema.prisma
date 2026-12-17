@@ -392,6 +392,10 @@ model AssignmentInterviewAttempt {
   socketEpoch              Int                    @default(0)
   resumeUntil              DateTime?
   finishBy                 DateTime?
+  /// Finished disconnections. Read them with offlineTime.ts.
+  disconnections           Json                   @default("[]")
+  /// When the student was last heard, while the connection is lost.
+  disconnectedAt           DateTime?
   failureCode              String?
   messages                 AssignmentInterviewMessage[]
   evaluation               InterviewEvaluation?

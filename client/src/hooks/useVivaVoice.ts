@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { joinInterview } from "@/api/viva.api";
 import { url } from "@/const/url";
+import { createConnectionWatch } from "@/lib/connectionWatch";
 import { createMp3Playback } from "@/lib/mp3Playback";
 import {
   createVivaControls, initialVivaSession, parseVivaFrame,
@@ -9,8 +10,10 @@ import {
 import type { MicLevel, VivaControl, VivaEndReason, VivaSessionEvent, VivaSessionState } from "@/lib/vivaSessionReducer";
 import type { ApiError, JoinInterviewResponse } from "@/lib/vivaTypes";
 
+/** For the first connection, and for a server that does not say how long a student may be away. */
 const RESUME_WINDOW_MS = 120_000;
-const PING_MS = 15_000;
+const JOIN_TIMEOUT_MS = 10_000;
+const MAX_RETRY_MS = 5_000;
 const SOCKET_TIMEOUT_MS = 15_000;
 const MAX_BUFFERED_BYTES = 1024 * 1024;
 const BACKPRESSURE_MS = 2_000;
@@ -19,7 +22,8 @@ type ClientFrame =
   | ({ type: "hello"; sampleRate: number } & JoinInterviewResponse)
   | { type: "audio.started"; audioId: string; speechToOnsetMs?: number }
   | { type: "audio.played"; audioId: string }
-  | { type: "leave" | "ping" | VivaControl };
+  | { type: "ping"; id: number }
+  | { type: "leave" | VivaControl };
 
 function socketUrl() {
   if (import.meta.env.VITE_INTERVIEW_WS_URL) return import.meta.env.VITE_INTERVIEW_WS_URL;
@@ -118,12 +122,20 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
   let backpressureAt: number | undefined;
   let clockStart: number | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
-  let heartbeat: ReturnType<typeof setInterval> | undefined;
+  /** Replies to older join requests are ignored. */
+  let joining = 0;
   let connectionTimeout: ReturnType<typeof setTimeout> | undefined;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let resumeExpiry: ReturnType<typeof setTimeout> | undefined;
   let retryDelay = 1_000;
 
+  const watch = createConnectionWatch({
+    ping: id => send({ type: "ping", id }), onLost: reconnect, now: () => Date.now(),
+    every(callback, ms) {
+      const timer = setInterval(callback, ms);
+      return () => clearInterval(timer);
+    },
+  });
   const mic = openMicrophone(context, onChunk, () => fail("MICROPHONE_FAILED", "The microphone stopped working. Reconnect it and retry."));
   const requestControl = createVivaControls(send, () => performance.now());
   const playback = createMp3Playback({
@@ -156,8 +168,9 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
   }
 
   function disconnect() {
-    clearInterval(heartbeat);
+    watch.stop();
     clearTimeout(connectionTimeout);
+    joining++;
     ready = false;
     leaveSent = false;
     lastSpeechAt = speechEndAt = undefined;
@@ -176,6 +189,8 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
     clearTimeout(retry);
     clearTimeout(resumeExpiry);
     clearInterval(clockTimer);
+    window.removeEventListener("offline", onOffline);
+    window.removeEventListener("online", onOnline);
     disconnect();
     mic.stop();
   }
@@ -193,17 +208,35 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
   function scheduleRetry() {
     clearTimeout(retry);
     retry = setTimeout(connect, retryDelay);
-    retryDelay = Math.min(retryDelay * 2, 10_000);
+    retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS);
   }
 
   function reconnect() {
     if (stopped) return;
+    const lostAt = watch.lostSince();
     disconnect();
     if (state.phase === "error") return stop();
     if (state.phase === "ended") return finish("failed");
-    update({ type: "socket.closed" });
-    resumeExpiry ??= setTimeout(() => finish("failed"), RESUME_WINDOW_MS);
+    // The interview clock stands still until the server sends the time again.
+    clockStart = undefined;
+    if (resumeExpiry === undefined) {
+      const { offline } = state;
+      const returnBy = offline ? lostAt + offline.returnWithinSec * 1_000 : Date.now() + RESUME_WINDOW_MS;
+      resumeExpiry = setTimeout(() => finish(state.topicCount > 0 ? "disconnected" : "failed"), returnBy - Date.now());
+      update({ type: "socket.closed", returnBy: offline ? returnBy : undefined });
+    } else update({ type: "socket.closed" });
     scheduleRetry();
+  }
+
+  function onOffline() { if (socket) reconnect(); }
+
+  /** The internet is back, so do not wait for the next try. */
+  function onOnline() {
+    if (stopped || resumeExpiry === undefined || ready) return;
+    disconnect();
+    clearTimeout(retry);
+    retryDelay = 1_000;
+    connect();
   }
 
   function send(frame: ClientFrame | ArrayBuffer) {
@@ -243,10 +276,11 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
     }
     const frame = typeof data === "string" ? parseVivaFrame(data) : null;
     if (!frame) return reconnect();
+    if (frame.type === "pong") return;
     if (frame.type === "ended") return finish(frame.reason);
     if (state.phase === "error" || state.phase === "ended") return;
     if (frame.type === "error") {
-      if (resumeExpiry !== undefined && frame.code === "RESUME_EXPIRED") return finish("failed");
+      if (resumeExpiry !== undefined && frame.code === "RESUME_EXPIRED") return finish("disconnected");
       update(frame);
       if (frame.retryable) return reconnect();
       playback.stopAll();
@@ -267,6 +301,8 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
         if (clockStart !== undefined) update({ type: "clock", elapsedSec: Math.floor((performance.now() - clockStart) / 1_000) });
       }, 1_000);
       update(frame);
+      // Only a server that sends this answers a ping.
+      if (frame.offline) watch.start();
       if (leaving) {
         update({ type: "leave" });
         sendLeave();
@@ -288,7 +324,7 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
   function onJoinFailure(error: ApiError) {
     if (stopped) return;
     if (attemptId && error.code === "ALREADY_DONE") return finish("completed");
-    if (attemptId && (error.code === "RESUME_EXPIRED" || error.code === "WINDOW_CLOSED")) return finish("failed");
+    if (attemptId && (error.code === "RESUME_EXPIRED" || error.code === "WINDOW_CLOSED")) return finish("disconnected");
     if (resumeExpiry !== undefined) scheduleRetry();
     else fail(error.code, error.message);
   }
@@ -304,11 +340,13 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
       connectionTimeout = setTimeout(reconnect, SOCKET_TIMEOUT_MS);
       next.onopen = () => {
         if (socket !== next) return;
-        if (send({ type: "hello", attemptId: joined.attemptId, ticket: joined.ticket, sampleRate: context.sampleRate })) {
-          heartbeat = setInterval(() => send({ type: "ping" }), PING_MS);
-        }
+        send({ type: "hello", attemptId: joined.attemptId, ticket: joined.ticket, sampleRate: context.sampleRate });
       };
-      next.onmessage = ({ data }) => { if (socket === next) receive(data); };
+      next.onmessage = ({ data }) => {
+        if (socket !== next) return;
+        watch.heard();
+        receive(data);
+      };
       next.onerror = next.onclose = () => { if (socket === next) reconnect(); };
     } catch {
       reconnect();
@@ -316,7 +354,15 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
   }
 
   function connect() {
-    if (!stopped) void joinInterview(assignmentId).then(acceptTicket, onJoinFailure);
+    if (stopped) return;
+    const request = ++joining;
+    const latest = () => request === joining;
+    // Without internet a request can wait for minutes.
+    connectionTimeout = setTimeout(() => { if (latest() && resumeExpiry !== undefined) { joining++; scheduleRetry(); } }, JOIN_TIMEOUT_MS);
+    void joinInterview(assignmentId).then(
+      joined => { if (latest()) { clearTimeout(connectionTimeout); acceptTicket(joined); } },
+      error => { if (latest()) { clearTimeout(connectionTimeout); onJoinFailure(error); } },
+    );
   }
 
   function request(type: VivaControl) {
@@ -326,6 +372,8 @@ function createVoiceSession(assignmentId: string, context: AudioContext, publish
   return {
     assignmentId,
     start() {
+      window.addEventListener("offline", onOffline);
+      window.addEventListener("online", onOnline);
       void mic.open().then(connect).catch(cause => {
         if (stopped) return;
         const message = cause instanceof Error ? cause.message : "The microphone could not start.";

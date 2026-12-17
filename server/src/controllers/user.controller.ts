@@ -3,6 +3,7 @@ import { AuthRequest } from "../middlewares/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
 import { AccountRole } from "../generated/prisma/enums.js";
 import { config } from "../config/env.js";
+import { OFFLINE_TOTAL_MS, RETURNS } from "../viva/live/offlineTime.js";
 
 export const me=async(req:AuthRequest,res:Response)=> {
 
@@ -36,6 +37,8 @@ res.status(200).json({
       accountRole: user.accountRole,
       onboardingRequired: !user.roleConfirmedAt,
       capabilities: { assignmentInterviews: config.ASSIGNMENT_INTERVIEWS_ENABLED },
+      // How long and how often a student may lose the connection in one interview.
+      offlineLimits: { totalSec: OFFLINE_TOTAL_MS / 1_000, returns: RETURNS },
       // The days a student's voice is kept. Null when interviews are not recorded.
       recordingDays: config.VIVA_RECORD_AUDIO ? config.VIVA_RECORDING_DAYS : null,
     },

@@ -1,4 +1,3 @@
-import { RESUME_WINDOW_MS } from "../../services/interviewPolicy.service.js";
 import type { ExaminerGender, ExaminerLanguageMode, PhraseFamily, SpokenLanguage } from "../audio/phrases.js";
 import { createVoiceOutput, type PlaybackOnset, type SpeechAhead, type VoiceOutputDeps, type VoiceOutputFrame } from "../audio/voiceOutput.js";
 import {
@@ -19,6 +18,7 @@ import type { ExaminerRun, ExaminerTurn, RunDecision } from "./examinerTurn.js";
 import type { InterviewRecorder } from "../recording/recorder.js";
 import { toReadableText } from "./hindiScript.js";
 import { closingNoticeStartSec, interviewBudget } from "./interviewBudget.js";
+import { offlineAllowance, runningMs, type Disconnection } from "./offlineTime.js";
 import type * as interviewPolicy from "./policy.js";
 import { createPreparedQuestions } from "./preparedQuestions.js";
 import { canReuse } from "./speculativeJudge.js";
@@ -34,6 +34,8 @@ export type SessionFrame = VoiceOutputFrame
   | {
     type: "ready"; resumed: boolean; elapsedSec: number; topicIndex: number; topicCount: number;
     closingNotice: { startSec: number; softCloseSec: number };
+    /** What the student has left if the connection drops now. */
+    offline: { returnWithinSec: number; returnsLeft: number };
   }
   | { type: "topic.progress"; topicIndex: number }
   | { type: "state"; value: State; action?: LiveExaminerAction }
@@ -77,6 +79,8 @@ export type SessionContext = {
   attemptId: string;
   guide: TopicGuide;
   startedAt: Date;
+  /** The clock stood still during these. */
+  disconnections: readonly Disconnection[];
   resumed: boolean;
   sampleRate: number;
   messages: readonly StoredSessionMessage[];
@@ -96,7 +100,8 @@ export type SessionDeps = {
   speechScript?: GuideSpeechScript;
   append(message: SessionMessage): Promise<void>;
   complete(reason: EndReason): Promise<void>;
-  release(resumeUntil: Date): Promise<void>;
+  /** The student was last heard at this moment. Null when the interview is over but could not be saved. */
+  release(heardAt: Date | null): Promise<void>;
   now(): Date;
   schedule(callback: () => void, delayMs: number): () => void;
   logger: Pick<Console, "info" | "error">;
@@ -206,7 +211,7 @@ const isReplyFault = (failure: ReplyFailure | undefined) => failure === "timeout
 const leavesTopic = (move: LiveMove | null) => move === "next_topic" || move === "close";
 
 export function createSession(context: SessionContext, deps: SessionDeps) {
-  const { attemptId, guide, startedAt, resumed, messages, sampleRate, studentFirstName } = context;
+  const { attemptId, guide, startedAt, disconnections, resumed, messages, sampleRate, studentFirstName } = context;
   const { voice, send, now, schedule, policy, recorder, examinerLanguage = "english", speechScript = "roman", examinerGender = "neutral" } = deps;
   const topics = new Map(guide.topics.map(topic => [topic.id, topic]));
   const prepared = createPreparedQuestions({ hasClip: voice.hasClip, speechScript, seed: attemptId });
@@ -245,6 +250,8 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
   let cancelHardClose: (() => void) | undefined;
   let cancelSoftClose: (() => void) | undefined;
   let closingAudio: string | undefined;
+  /** Set while the examiner says goodbye. Saves the last line and ends the interview. */
+  let conclude: (() => void) | undefined;
   let writes = Promise.resolve();
   let writeFailed = false;
   let finish: Promise<void> | undefined;
@@ -253,7 +260,9 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
   let started = false;
 
   const ms = () => now().getTime();
-  const elapsedSec = () => Math.max(0, Math.floor((ms() - startMs) / 1_000));
+  const secondsIn = (at: number) => Math.floor(runningMs(startMs, disconnections, at) / 1_000);
+  const elapsedSec = () => secondsIn(ms());
+  const untilSec = (second: number) => second * 1_000 - runningMs(startMs, disconnections, ms());
   const alive = () => !disconnected && !finish;
   /** The answer the student can still add to. */
   const openTurn = () => alive() && !closingAudio && current && !current.heard ? current : undefined;
@@ -271,7 +280,6 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     const topic = message.topicId === null ? undefined : topics.get(message.topicId);
     if (!topic) continue;
     const move = liveMoveSchema.safeParse(message.move).data;
-    const secondsIn = (at: number) => Math.max(0, Math.floor((at - startMs) / 1_000));
     if (message.kind === "QUESTION") {
       const details = readQuestionDetails(message.timing);
       interview = policy.recordQuestion(interview, topic.id, details, secondsIn(message.createdAt.getTime()));
@@ -926,7 +934,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
         }
       } catch {
         deps.logger.error("Viva attempt completion failed", { attemptId });
-        await deps.release(new Date(ms() + RESUME_WINDOW_MS)).catch(() => undefined);
+        await deps.release(null).catch(() => undefined);
         if (!disconnected) send({
           type: "error", code: "COMPLETION_FAILED", message: "The interview could not finish saving. Please reconnect.", retryable: true,
         });
@@ -958,12 +966,16 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     if (turn && (said || turn.ended) && !turn.saved) saveInterrupted(turn, audioId);
     else turn?.endpoint.close();
     closingAudio = audioId;
-    return { audioId, finish: () => void voice.waitPlayed(audioId).then(() => {
+    const saveAndEnd = () => {
       if (!alive()) return;
       recorder?.line(nextSequence, audioId);
       append(examinerRow("CLOSING", text));
       end(reason);
-    }) };
+    };
+    return { audioId, finish: () => {
+      conclude = saveAndEnd;
+      void voice.waitPlayed(audioId).then(saveAndEnd);
+    } };
   }
 
   function replay(question: Question) {
@@ -996,6 +1008,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     if (started || !alive()) return;
     started = true;
     const elapsed = elapsedSec();
+    const { returnWithinMs, returnsLeft } = offlineAllowance(disconnections);
     const step = policy.nextStep(interview, elapsed);
     const topicId = unanswered?.topic.id ?? ("topicId" in step ? step.topicId : interview.activeTopicId);
     announcedTopicIndex = 1 + Math.max(0, ...interview.topicOrder.flatMap((id, index) =>
@@ -1005,14 +1018,15 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       topicIndex: announcedTopicIndex,
       topicCount: interview.topicOrder.length,
       closingNotice: { startSec: closingNoticeStartSec(budget), softCloseSec: budget.softCloseSec },
+      offline: { returnWithinSec: Math.floor(returnWithinMs / 1_000), returnsLeft },
     });
     const hardClose = () => { if (alive() && !closingAudio) beginClosing("time", true).finish(); };
     if (elapsed >= budget.hardCloseSec) return hardClose();
-    cancelHardClose = schedule(hardClose, startMs + budget.hardCloseSec * 1_000 - ms());
+    cancelHardClose = schedule(hardClose, untilSec(budget.hardCloseSec));
     if (budget.softCloseSec < budget.hardCloseSec) {
       const softClose = () => { if (alive() && !closingAudio) beginClosing("completed", true).finish(); };
       if (elapsed >= budget.softCloseSec) return softClose();
-      cancelSoftClose = schedule(softClose, startMs + budget.softCloseSec * 1_000 - ms());
+      cancelSoftClose = schedule(softClose, untilSec(budget.softCloseSec));
     }
     transcript.connect();
 
@@ -1049,13 +1063,14 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     audioStarted: voice.noteStarted,
     finishing: () => finish !== undefined,
     leave() { end("left"); },
-    disconnect() {
+    disconnect(heardAt = now()) {
       if (disconnection) return disconnection;
-      const resumeUntil = new Date(ms() + RESUME_WINDOW_MS);
+      // Every answer is in when the examiner says goodbye, so there is nothing to come back for.
+      conclude?.();
       if (!finish) cancelWork(false);
       disconnected = true;
       transcript.close();
-      disconnection = finish ?? writes.then(() => deps.release(resumeUntil));
+      disconnection = finish ?? writes.then(() => deps.release(heardAt));
       return disconnection;
     },
   };

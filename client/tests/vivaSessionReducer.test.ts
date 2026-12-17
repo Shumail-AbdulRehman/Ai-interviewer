@@ -408,3 +408,25 @@ test("Media Source appends MP3 chunks before audio.end and acknowledges only aft
   assert.deepEqual(started, [{ id: "streamed", at: onset.timeStamp }]);
   assert.deepEqual(played, ["streamed"]);
 });
+
+test("ready tells how long a student may be away, and an old server that does not say so still works", () => {
+  const offline = { returnWithinSec: 240, returnsLeft: 2 };
+  assert.deepEqual(parseVivaFrame(JSON.stringify({ ...ready, offline })), { ...ready, offline });
+  for (const broken of [undefined, null, 5, {}, { returnWithinSec: -1, returnsLeft: 2 }, { returnWithinSec: 5, returnsLeft: "2" }]) {
+    assert.deepEqual(parseVivaFrame(JSON.stringify({ ...ready, offline: broken })), ready);
+  }
+  assert.deepEqual(parseVivaFrame('{"type":"pong","id":4}'), { type: "pong" });
+  assert.equal(reduce(ready).offline, null);
+});
+
+test("the moment to be back by stays the same over several tries and goes away after the return", () => {
+  const offline = { returnWithinSec: 240, returnsLeft: 2 };
+  const lost = reduce({ ...ready, offline }, question("Why?", true), { type: "socket.closed", returnBy: 9_000 }, closed);
+  assert.deepEqual([lost.phase, lost.returnBy, lost.offline, lost.question], ["reconnecting", 9_000, offline, "Why?"]);
+  const back = vivaSessionReducer(lost, { ...ready, resumed: true, offline: { returnWithinSec: 100, returnsLeft: 1 } });
+  assert.deepEqual([back.returnBy, back.offline?.returnsLeft, back.resumed], [null, 1, true]);
+  const asked = vivaSessionReducer(back, question("Why?", true));
+  assert.equal(asked.resumed, true);
+  assert.equal(vivaSessionReducer(asked, question("What next?", true, "question-9")).resumed, false);
+  assert.equal(vivaSessionReducer(lost, { type: "ended", reason: "disconnected" }).endReason, "disconnected");
+});

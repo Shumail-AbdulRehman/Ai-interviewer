@@ -227,16 +227,17 @@ test("leave ends with left and completes once, including the answer", async () =
   assert.equal(h.writes[2].content, answerText);
 });
 
-test("disconnect cancels the reply and allows exactly two minutes to resume", async () => {
+test("disconnect cancels the reply and reports when the student was last heard", async () => {
   const h = setup({ offset: 40_000, automaticPlayback: false });
   await h.startAndListen();
   const run = await h.answer(answerText);
   run.decide({ targetPointId: pointId(0) });
   run.speak("You said the slot is empty.");
-  await h.session.disconnect();
+  const heardAt = new Date(base + 40_100);
+  await h.session.disconnect(heardAt);
   assert.equal(run.cancelled(), true);
   assert(h.stt[0].signal.aborted);
-  assert.deepEqual(h.releases, [new Date(base + 160_600)]);
+  assert.deepEqual(h.releases, [heardAt]);
   assert.deepEqual(h.completions, []);
   assert.equal(h.writes[2].content, answerText);
 });
@@ -687,16 +688,16 @@ test("the Viva activation adapter consumes a ticket once, freezes the guide, and
   assert.deepEqual(historyReads, []);
   assert.deepEqual(audioLoads, [assignment.id]);
   assert.deepEqual(attempt.startedAt, new Date(base));
-  assert.deepEqual(attempt.finishBy, new Date(base + 720_000));
+  assert.deepEqual(attempt.finishBy, new Date(base + 720_000 + 300_000));
   assert.deepEqual(Reflect.get(attempt, "assignmentSnapshot").topicGuide, guide);
-  assert.equal(await claim.renew(), true);
-  await claim.release(new Date(base + 120_000));
+  assert.equal(await claim.renew(clock.now()), true);
+  await claim.release(clock.now());
 
   await clock.tick(10_000);
   issued.set("resume", { id: "resume", userId: "student", expectedEpoch: 1, purpose: "RESUME" });
   const resumed = await services.activate({ ...hello, socketId: "second", ticket: "resume" });
   await resumed.createSession(() => {}, () => {});
-  assert.equal(await claim.renew(), false);
+  assert.equal(await claim.renew(clock.now()), false);
   assert.equal(historyReads.length, 1);
   assert.deepEqual(audioLoads, [assignment.id, assignment.id]);
   assert.equal(attempt.socketEpoch, 2);

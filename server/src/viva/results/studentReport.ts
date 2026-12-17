@@ -4,6 +4,8 @@ import { LIVE_MOVE_LABELS, liveMoveSchema } from "../contracts/liveTurn.js";
 import { markingResultSchema, type MarkedTopic } from "../contracts/marking.js";
 import { topicGuideSchema } from "../contracts/topicGuide.js";
 import { highlightSpans, verifyQuote, type HighlightQuote, type TranscriptMessage } from "../quotes.js";
+import { CONNECTION_LOST } from "../jobs/completeAttempt.js";
+import { interviewTimes } from "../live/offlineTime.js";
 import { toReadableAnswer, toReadableText } from "../live/hindiScript.js";
 import { scoreAttempt } from "../scoring.js";
 import { effectiveReadyScore, isTakenAttempt, type EffectiveScoreEvaluation } from "./classView.js";
@@ -34,8 +36,12 @@ export type StudentReportRow = {
   status: InterviewAttemptStatus;
   startedAt: Date | null;
   endedAt: Date | null;
+  disconnections: unknown;
+  disconnectedAt: Date | null;
+  failureCode: string | null;
   assignmentSnapshot: unknown;
   participant: {
+    id: string;
     assignmentId: string;
     student: { fullName: string | null; email: string };
     attempts?: readonly EarlierAttemptRow[];
@@ -133,7 +139,7 @@ function probeTrail(messages: readonly ReportMessage[], mark: MarkedTopic | unde
 }
 
 export function buildStudentReport(row: StudentReportRow): StudentReport {
-  const { attemptNumber, evaluation, startedAt, endedAt, assignmentSnapshot, participant } = row;
+  const { attemptNumber, evaluation, startedAt, assignmentSnapshot, participant } = row;
   const ready = evaluation?.status === "READY" ? evaluation : null;
   const result = markingResultSchema.safeParse(ready?.result).data;
   const guide = topicGuideSchema.safeParse(
@@ -173,8 +179,10 @@ export function buildStudentReport(row: StudentReportRow): StudentReport {
     attempt: {
       id: row.id,
       assignmentId: participant.assignmentId,
+      participantId: participant.id,
       startedAt: startedAt?.toISOString() ?? null,
-      durationSec: startedAt && endedAt ? Math.max(0, Math.floor((endedAt.getTime() - startedAt.getTime()) / 1000)) : null,
+      ...interviewTimes(row),
+      connectionLost: row.failureCode === CONNECTION_LOST,
       markingStatus: ready ? "marked" : evaluation?.status === "FAILED" ? "marking_failed" : "marking",
     },
     aiScore: ready?.aiScore?.toNumber() ?? null,

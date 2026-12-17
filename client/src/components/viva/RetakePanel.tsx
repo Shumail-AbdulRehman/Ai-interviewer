@@ -53,7 +53,7 @@ export function RetakePanel({ participantIds, pending, error, timeZone, onSubmit
       <fieldset disabled={pending} className="flex min-w-0 flex-wrap items-end gap-4 border-0 p-0">
         <div>
           <label htmlFor="retake-date">Retake open until</label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <input id="retake-date" name="date" type="date" required ref={deadline} className="in mb-0!" />
             <input name="time" type="time" aria-label="Retake deadline time" defaultValue="23:59" required className="in mb-0! max-w-[130px]" />
           </div>

@@ -41,3 +41,12 @@ One spec per page, because each page is one screen of `design/v3`. The two endpo
 ## Interview recording (2026-12-17)
 
 The recorder (122) is apart from the session (123), because it can be tested without a live interview. The API and the deletion are one spec: same table, same storage. Rejected: one combined audio file per interview made at the end; a crash would lose it all and it needs an audio encoder on a small server.
+
+## Continue after a lost connection (2026-12-17)
+
+The rules (131) come first, because the server, the marking, the answers and the browser all use them and can then be built side by side. Storing a disconnection (133) and stopping the clock (137) both change the live session, so they follow each other.
+
+Rejected:
+- A table for disconnections. The list is always read with its attempt, and the database is far from the server, so every extra query is slow.
+- Moving the interview's end forward at each return. A crash between two writes would leave a wrong end. One end with the 5 minutes already in it needs no change later.
+- One spec for the whole browser side. The connection can be tested without a page.

@@ -8,7 +8,7 @@ import { Brand, BrandMark, Button, ConfirmDialog, Opening } from "@/components/v
 import { useInterviewClock } from "@/hooks/useInterviewClock";
 import { useVivaVoice } from "@/hooks/useVivaVoice";
 import { liveEntry } from "@/lib/liveEntry";
-import { interviewEnding, listeningFault, liveGuidance, topicProgressLabel } from "@/lib/liveViewModel";
+import { interviewEnding, listeningFault, liveGuidance, lostConnection, topicProgressLabel } from "@/lib/liveViewModel";
 import { vivaRoutes } from "@/lib/vivaRoutes";
 
 function Talking() {
@@ -17,6 +17,23 @@ function Talking() {
 
 function Thinking() {
   return <i className="dots" aria-hidden="true"><i /><i /><i /></i>;
+}
+
+function LostConnection({ voice }: { voice: Parameters<typeof lostConnection>[0] }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, []);
+  const lost = lostConnection(voice, now);
+  return lost && (
+    <div className="my-auto max-w-[24em] py-6">
+      <p className="text-[44px] leading-none font-semibold tracking-tight" role="timer" aria-label="Time left to come back">{lost.timeLeft}</p>
+      <p className="mt-4 text-[19px]">left to come back. The interview clock has stopped.</p>
+      <p className="mut mt-3">Check your Wi-Fi, or use mobile data. We keep trying to reconnect.</p>
+      <p className="mut mt-1">{lost.returns}</p>
+    </div>
+  );
 }
 
 export function LiveInterviewScreen({ title, voice, onRetry }: {
@@ -67,7 +84,7 @@ export function LiveInterviewScreen({ title, voice, onRetry }: {
           <section className="half exm" aria-label="Examiner">
             <div className="who">
               {turn === "examiner" && !reconnecting ? <Talking /> : turn === "think" && <Thinking />}
-              {reconnecting ? status : <>Examiner {examinerDetail && <span>{examinerDetail}</span>}</>}
+              {reconnecting ? <span className="font-semibold! whitespace-normal text-inherit!">{status}</span> : <>Examiner {examinerDetail && <span>{examinerDetail}</span>}</>}
             </div>
             <p dir="auto" className={`q${question.length > 110 ? " long" : ""}`}><SpokenText text={question} /></p>
             <div className="ctl">{timeCue && <span className="cue" role="status">{timeCue}</span>}</div>
@@ -77,7 +94,7 @@ export function LiveInterviewScreen({ title, voice, onRetry }: {
               {turn === "you" && !reconnecting ? <><Talking />Your turn {yourDetail && <span>{yourDetail}</span>}</> : "You"}
               <span className="ml-auto"><MicrophoneLevel level={voice.micLevel} /></span>
             </div>
-            <div className={`ans${caption ? "" : " ph"}`}><p dir="auto">{caption ? <SpokenText text={caption} /> : placeholder}</p></div>
+            {reconnecting && voice.returnBy !== null ? <LostConnection voice={voice} /> : <div className={`ans${caption ? "" : " ph"}`}><p dir="auto">{caption ? <SpokenText text={caption} /> : placeholder}</p></div>}
             <div className="ctl">
               {inConversation && <>
                 <Button disabled={!canRequestRepeat} onClick={voice.requestRepeat}><LuRepeat aria-hidden="true" className="i" />Repeat question</Button>

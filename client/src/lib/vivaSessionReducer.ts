@@ -1,9 +1,12 @@
 export type VivaServerState = "examiner" | "listening" | "thinking" | "reconnecting" | "closing" | "ended";
 export type VivaPhase = "connecting" | "error" | VivaServerState;
-export type VivaEndReason = "completed" | "left" | "time" | "failed";
+/** `disconnected` is decided in the browser: the student could not come back in time. */
+export type VivaEndReason = "completed" | "left" | "time" | "failed" | "disconnected";
 export type MicLevel = 0 | 1 | 2 | 3;
 type VivaError = { code: string; message: string; retryable: boolean };
 type ClosingNotice = { startSec: number; softCloseSec: number };
+/** What the student has left if the connection drops now. */
+export type OfflineAllowance = { returnWithinSec: number; returnsLeft: number };
 export type VivaControl = "control.repeat" | "control.need_time";
 
 const actionCaptions = {
@@ -20,18 +23,19 @@ const actionCaptions = {
 type VivaExaminerAction = keyof typeof actionCaptions;
 
 export type VivaServerFrame =
-  | { type: "ready"; resumed: boolean; elapsedSec: number; topicIndex: number; topicCount: number; closingNotice?: ClosingNotice }
+  | { type: "ready"; resumed: boolean; elapsedSec: number; topicIndex: number; topicCount: number; closingNotice?: ClosingNotice; offline?: OfflineAllowance }
   | { type: "topic.progress"; topicIndex: number }
   | { type: "state"; value: VivaServerState; action?: VivaExaminerAction }
   | { type: "question"; id: string; text: string; final: boolean }
   | { type: "caption"; text: string; final: boolean }
   | { type: "audio.start"; audioId: string; kind: "ack" | "prepared" | "stream" }
   | { type: "audio.end"; audioId: string }
+  | { type: "pong" }
   | { type: "ended"; reason: VivaEndReason }
   | ({ type: "error" } & VivaError);
 
 export type VivaSessionEvent = VivaServerFrame
-  | { type: "socket.closed" }
+  | { type: "socket.closed"; returnBy?: number }
   | { type: "mic.level"; level: MicLevel }
   | { type: "clock"; elapsedSec: number }
   | { type: "audio.pending"; value: boolean }
@@ -50,7 +54,11 @@ export type VivaSessionState = {
   topicCount: number;
   elapsedSec: number;
   closingNotice: ClosingNotice | null;
+  /** The student just came back, and the same question is asked again. */
   resumed: boolean;
+  offline: OfflineAllowance | null;
+  /** While the connection is lost: the moment the student must be back by. */
+  returnBy: number | null;
   micLevel: MicLevel;
   audioPending: boolean;
   isPlaying: boolean;
@@ -62,7 +70,7 @@ export const initialVivaSession: VivaSessionState = {
   phase: "connecting", action: null, questionId: null, question: "", questionFinal: false,
   caption: "", captionFinal: false, topicIndex: 0, topicCount: 0, elapsedSec: 0,
   closingNotice: null,
-  resumed: false, micLevel: 0, audioPending: false, isPlaying: false,
+  resumed: false, offline: null, returnBy: null, micLevel: 0, audioPending: false, isPlaying: false,
   endReason: null, error: null,
 };
 
@@ -87,7 +95,7 @@ export function vivaSessionReducer(state: VivaSessionState, event: VivaSessionEv
       return {
         ...state, phase: "examiner", action: null, resumed: event.resumed, elapsedSec: event.elapsedSec,
         topicIndex: Math.max(0, event.topicIndex - 1), topicCount: event.topicCount,
-        closingNotice: event.closingNotice ?? null,
+        closingNotice: event.closingNotice ?? null, offline: event.offline ?? null, returnBy: null,
         questionId: null, question: "", questionFinal: false, caption: "", captionFinal: false, error: null,
       };
     case "topic.progress":
@@ -105,13 +113,17 @@ export function vivaSessionReducer(state: VivaSessionState, event: VivaSessionEv
         ? event.text : state.question + event.text;
       return {
         ...state, questionId: event.id, question, questionFinal: event.final,
+        resumed: state.resumed && (sameQuestion || state.questionId === null),
         caption: sameQuestion ? state.caption : "", captionFinal: sameQuestion && state.captionFinal,
       };
     }
     case "caption":
       return { ...state, caption: event.text, captionFinal: event.final };
     case "socket.closed":
-      return { ...state, phase: "reconnecting", action: null, micLevel: 0, audioPending: false, isPlaying: false };
+      return {
+        ...state, phase: "reconnecting", action: null, micLevel: 0, audioPending: false, isPlaying: false,
+        returnBy: event.returnBy ?? state.returnBy,
+      };
     case "ended":
       return {
         ...state, phase: "ended", action: null, endReason: event.reason, micLevel: 0,
@@ -170,17 +182,22 @@ export function parseVivaFrame(json: string): VivaServerFrame | null {
 
   switch (frame.type) {
     case "ready": {
-      const { resumed, elapsedSec, topicIndex, topicCount, closingNotice } = frame;
+      const { resumed, elapsedSec, topicIndex, topicCount, closingNotice, offline } = frame;
       if (typeof resumed === "boolean" && nonnegativeInteger(elapsedSec)
         && nonnegativeInteger(topicIndex) && nonnegativeInteger(topicCount) && topicIndex <= topicCount) {
+        const ready: Extract<VivaServerFrame, { type: "ready" }> = { type: "ready", resumed, elapsedSec, topicIndex, topicCount };
         if (closingNotice && typeof closingNotice === "object"
           && "startSec" in closingNotice && "softCloseSec" in closingNotice) {
           const { startSec, softCloseSec } = closingNotice;
           if (nonnegativeInteger(startSec) && nonnegativeInteger(softCloseSec) && startSec < softCloseSec) {
-            return { type: "ready", resumed, elapsedSec, topicIndex, topicCount, closingNotice: { startSec, softCloseSec } };
+            ready.closingNotice = { startSec, softCloseSec };
           }
         }
-        return { type: "ready", resumed, elapsedSec, topicIndex, topicCount };
+        if (offline && typeof offline === "object" && "returnWithinSec" in offline && "returnsLeft" in offline) {
+          const { returnWithinSec, returnsLeft } = offline;
+          if (nonnegativeInteger(returnWithinSec) && nonnegativeInteger(returnsLeft)) ready.offline = { returnWithinSec, returnsLeft };
+        }
+        return ready;
       }
       break;
     }
@@ -219,6 +236,8 @@ export function parseVivaFrame(json: string): VivaServerFrame | null {
     case "audio.end":
       if (typeof frame.audioId === "string") return { type: "audio.end", audioId: frame.audioId };
       break;
+    case "pong":
+      return { type: "pong" };
     case "ended": {
       const { reason } = frame;
       if (reason === "completed" || reason === "left" || reason === "time" || reason === "failed") {

@@ -47,35 +47,20 @@ export function requestContext(req: Request, res: Response, next: NextFunction) 
   next();
 }
 
-/** The visitor's address. Behind nginx on the same machine every socket comes from this computer, so use the address nginx passes on. */
-export function clientIp({ socket, headers }: Pick<Request, "headers"> & { socket: { remoteAddress?: string } }) {
-  const direct = socket.remoteAddress ?? "unknown";
-  const forwarded = headers["x-real-ip"];
-  const fromThisMachine = direct === "::1" || direct.replace(/^::ffff:/u, "").startsWith("127.");
-  return fromThisMachine && typeof forwarded === "string" && forwarded.trim() ? forwarded.trim() : direct;
-}
-
-export function createWebSocketAdmission(input: { maxConnectionsPerIp?: number; maxConnectionsTotal?: number; startsPerMinute?: number; clock?: () => number } = {}) {
-  const maxPerIp = input.maxConnectionsPerIp ?? 4;
-  const maxTotal = input.maxConnectionsTotal ?? 200;
-  const rate = { name: "ws-upgrade", limit: input.startsPerMinute ?? 12, windowMs: 60_000 };
-  const limiter = createWindowLimiter(input.clock);
-  const active = new Map<string, number>();
+/** One limit for the whole server. There is none for a single network, because a class shares one internet connection. */
+export function createWebSocketAdmission({ maxConnections = 200 }: { maxConnections?: number } = {}) {
   let total = 0;
   return {
-    admit(ip: string) {
-      const attempts = limiter.check(ip, rate);
-      if (!attempts.allowed) return { allowed: false, code: 429, retryAfterSeconds: attempts.retryAfterSeconds, release: () => {} };
-      if (total >= maxTotal || (active.get(ip) ?? 0) >= maxPerIp) return { allowed: false, code: 429, retryAfterSeconds: 10, release: () => {} };
-      total += 1; active.set(ip, (active.get(ip) ?? 0) + 1);
+    /** Gives a function that frees the place again, or null when the server is full. */
+    admit() {
+      if (total >= maxConnections) return null;
+      total += 1;
       let released = false;
-      return { allowed: true, code: 101, retryAfterSeconds: 0, release: () => {
+      return () => {
         if (released) return;
-        released = true; total -= 1;
-        const remaining = (active.get(ip) ?? 1) - 1;
-        if (remaining <= 0) active.delete(ip); else active.set(ip, remaining);
-      } };
+        released = true;
+        total -= 1;
+      };
     },
-    counts() { return { total, byIp: new Map(active) }; },
   };
 }

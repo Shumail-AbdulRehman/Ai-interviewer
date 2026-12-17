@@ -38,6 +38,10 @@ type WorkspaceOptions = {
   /** Answers a request for one piece of sound. Null is a failed request. */
   pieceSound?: (pieceId: string) => Buffer | null;
   recordingDays?: number;
+  /** The student lost the connection and never came back. */
+  connectionLost?: boolean;
+  /** While true, the server cannot be reached to rejoin. */
+  joinFails?: () => boolean;
 };
 
 const projectRef = new URL(workspaceEnv.VITE_SUPABASE_URL).hostname.split('.')[0];
@@ -82,6 +86,10 @@ export async function setupWorkspace(page: Page, role: Role, options: WorkspaceO
   }
   const currentReport: StudentReport = structuredClone(report);
   if (options.reviewReasons) currentReport.reviewReasons = options.reviewReasons;
+  if (options.connectionLost) {
+    Object.assign(currentReport, { needsReview: true, reviewReasons: ['connection_lost'], scoreStatus: 'INCOMPLETE' } satisfies Partial<StudentReport>);
+    Object.assign(currentReport.attempt, { connectionLost: true, disconnections: { count: 2, offlineSec: 260 } } satisfies Partial<StudentReport['attempt']>);
+  }
   if (options.markingFailed) {
     currentReport.attempt.markingStatus = 'marking_failed';
     Object.assign(currentReport, {
@@ -109,7 +117,7 @@ export async function setupWorkspace(page: Page, role: Role, options: WorkspaceO
   const assignmentPath = `/api/viva-assignments/${assignment.id}`;
   const attemptPath = `/api/viva-attempts/${report.attempt.id}`;
   const mocks: Record<string, MockHandler> = {
-    'GET /api/user/me': () => ({ json: { data: { accountRole: role, email, fullName: role === 'TEACHER' ? 'Dr. Sana Malik' : 'Hamza Raza', onboardingRequired: false, recordingDays: options.recordingDays ?? null } } }),
+    'GET /api/user/me': () => ({ json: { data: { accountRole: role, email, fullName: role === 'TEACHER' ? 'Dr. Sana Malik' : 'Hamza Raza', onboardingRequired: false, recordingDays: options.recordingDays ?? null, offlineLimits: { totalSec: 300, returns: 3 } } } }),
     'GET /api/classrooms': () => ({ json: { data: options.noCourses ? [] : [course, secondCourse].map(classroom => ({ role, classroom })) } }),
     [`GET /api/classrooms/${course.id}/join-requests`]: () => ({ json: { data: options.emptyClass && joinRequest.status === 'PENDING' ? [joinRequest] : [] } }),
     [`POST /api/classrooms/${course.id}/join-code/rotate`]: () => ({ json: { data: { invitePath: '/join/fixture-code' } } }),
@@ -182,7 +190,8 @@ export async function setupWorkspace(page: Page, role: Role, options: WorkspaceO
       return { status: 204 };
     },
     'GET /api/student/viva': () => ({ json: options.interviews?.() ?? studentInterviews }),
-    [`POST /api/student/viva/${assignment.id}/join`]: () => ({ json: joinTicket(++joinCount) }),
+    [`POST /api/student/viva/${assignment.id}/join`]: () => options.joinFails?.()
+      ? { status: 503, json: { code: 'UNAVAILABLE', error: 'The server cannot be reached.' } } : { json: joinTicket(++joinCount) },
     [`POST ${assignmentPath}/retakes`]: request => {
       const { participantIds, closesAt }: GiveRetakesBody = request.postDataJSON();
       const json: RetakesResponse = { granted: [], skipped: [] };

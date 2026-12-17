@@ -16,25 +16,19 @@ test("per-user rate windows reset after their configured interval", () => {
   assert.equal(limiter.check("student-1", rule).allowed, true);
 });
 
-test("WebSocket admission enforces per-IP concurrency and release once", () => {
-  const gate = createWebSocketAdmission({ maxConnectionsPerIp: 1, maxConnectionsTotal: 2, startsPerMinute: 2 });
-  const first = gate.admit("127.0.0.1"); assert.equal(first.allowed, true);
-  assert.equal(gate.admit("127.0.0.1").allowed, false);
-  const second = gate.admit("127.0.0.2"); assert.equal(second.allowed, true);
-  assert.equal(gate.counts().total, 2);
-  first.release(); first.release();
-  assert.equal(gate.counts().total, 1);
-  assert.equal(gate.admit("127.0.0.1").allowed, false); // third start in this minute
-  second.release();
-  assert.equal(gate.counts().total, 0);
+test("a class of 60 on one network connects together, and again while the old connections are still open", () => {
+  const gate = createWebSocketAdmission();
+  const places = Array.from({ length: 120 }, () => gate.admit());
+  assert.ok(places.every(place => place !== null));
 });
 
-test("WebSocket start limit resets after one minute", () => {
-  let now = 0;
-  const gate = createWebSocketAdmission({ maxConnectionsPerIp: 10, startsPerMinute: 1, clock: () => now });
-  const first = gate.admit("127.0.0.1"); first.release();
-  assert.equal(gate.admit("127.0.0.1").code, 429);
-  now = 60_000;
-  const later = gate.admit("127.0.0.1");
-  assert.equal(later.allowed, true); later.release();
+test("the whole server has a limit, and a closed connection frees its place once", () => {
+  const gate = createWebSocketAdmission({ maxConnections: 2 });
+  const first = gate.admit();
+  assert.ok(first && gate.admit());
+  assert.equal(gate.admit(), null);
+  first();
+  first();
+  assert.ok(gate.admit());
+  assert.equal(gate.admit(), null);
 });

@@ -136,7 +136,7 @@ export function SetupCheck({ recordingDays, onStart }: { recordingDays?: number 
       {recordingDays != null && <Notice title="This interview is recorded">Your teacher can listen to it. The audio is deleted after {recordingDays} days.</Notice>}
       <div className="start">
         <Button variant="primary" size="lg" disabled={!setupReady(microphone, sound === "heard")} onClick={() => { releasePreview(); onStart(); }}>Start interview</Button>
-        <span className="faint">You have one attempt. Finish it in one go.</span>
+        <span className="faint">You have one attempt.</span>
       </div>
     </section>
   );

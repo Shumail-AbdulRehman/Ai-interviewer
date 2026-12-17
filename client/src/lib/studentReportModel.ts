@@ -1,3 +1,4 @@
+import { plural } from "./shellModel.ts";
 import type { SetScoreBody, StudentReport } from "./vivaTypes.ts";
 
 type ProbeStep = StudentReport["topics"][number]["steps"][number];
@@ -82,10 +83,21 @@ const reviewLabels = new Map([
   ["low_confidence", "The examiner was less sure about at least one topic."],
   ["batch_stt_fallback", "At least one answer needed a backup transcription."],
   ["interviewer_fault", "The examiner had a technical problem, so some follow-up questions were not asked."],
+  ["connection_lost", "The student’s internet connection was lost and they did not come back in time. The mark covers only what was asked."],
 ]);
 
 export function reviewReasonLabels(reasons: readonly string[]): string[] {
   return [...new Set(reasons.map(reason => reviewLabels.get(reason) ?? "This report needs a manual check."))];
+}
+
+export function minutesAndSeconds(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  return minutes > 0 ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
+}
+
+export function disconnectionsText({ disconnections }: StudentReport["attempt"]): string | null {
+  if (!disconnections?.count) return null;
+  return `Lost connection ${plural(disconnections.count, "time")}, ${minutesAndSeconds(disconnections.offlineSec)} offline`;
 }
 
 export function isUrdu(text: string): boolean {

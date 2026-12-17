@@ -10,6 +10,7 @@ type ClientFrame = {
   ticket?: string;
   sampleRate?: number;
   audioId?: string;
+  id?: number;
 };
 type Ready = Extract<VivaServerFrame, { type: 'ready' }>;
 type Connection = {
@@ -26,6 +27,7 @@ const silentMp3 = readFileSync(fileURLToPath(new URL('./silence.mp3', import.met
 export async function mockVivaSocket(page: Page, script: readonly SocketStep[]) {
   const frames: ClientFrame[] = [];
   let audioFrames = 0;
+  let silent = false;
   const connections: (Connection & { socket: WebSocketRoute })[] = [];
 
   await page.routeWebSocket('**/ws/interview', socket => {
@@ -50,6 +52,10 @@ export async function mockVivaSocket(page: Page, script: readonly SocketStep[]) 
       }
       const frame: ClientFrame = JSON.parse(message);
       frames.push(frame);
+      if (frame.type === 'ping') {
+        if (!silent && frame.id !== undefined) connection.send({ type: 'pong' });
+        return;
+      }
       if (!step) throw new Error('Interview socket connected more times than scripted.');
       if (frame.type === 'hello') {
         connection.send({ type: 'ready', resumed: false, elapsedSec: 0, topicIndex: 1, topicCount: assignment.topicCount, ...step.ready });
@@ -69,6 +75,9 @@ export async function mockVivaSocket(page: Page, script: readonly SocketStep[]) 
     audioFrames: () => audioFrames,
     send: (frame: VivaServerFrame) => current().send(frame),
     playAudio: (audioId: string, kind: 'ack' | 'prepared' | 'stream') => current().playAudio(audioId, kind),
+    /** The connection stays open, but nothing comes through any more. */
+    goSilent() { silent = true; },
+    answerAgain() { silent = false; },
     drop: () => current().socket.close({ code: 1011, reason: 'Fixture disconnect' }),
   };
 }

@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { WebSocket, type RawData } from "ws";
 import { z } from "zod";
-import { RESUME_WINDOW_MS } from "../services/interviewPolicy.service.js";
 import { liveControlFrameSchema } from "../viva/contracts/liveTurn.js";
 import type { SessionFrame, VivaSession } from "../viva/live/session.js";
 
 const HELLO_TIMEOUT_MS = 10_000;
-const HEARTBEAT_MS = 20_000;
+const HEARTBEAT_MS = 5_000;
+/** Without any sign of the student for this long, the connection counts as lost. */
+const SILENCE_MS = 15_000;
 const LEASE_RENEW_MS = 10_000;
 const MAX_JSON_BYTES = 4_096;
 const MAX_OUTBOUND_BYTES = 8 * 1024 * 1024;
@@ -28,14 +29,16 @@ const clientFrameSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("audio.played"), audioId: z.string().min(1).max(128) }),
   z.strictObject({ type: z.literal("leave") }),
-  z.strictObject({ type: z.literal("ping") }),
+  /** Tabs that do not know `pong` send no id and get no answer. */
+  z.strictObject({ type: z.literal("ping"), id: z.number().int().nonnegative().optional() }),
 ]);
 
 type ActivationInput = Omit<z.infer<typeof helloSchema>, "type"> & { socketId: string };
 
 export type VivaSocketClaim = {
-  renew(): Promise<boolean>;
-  release(resumeUntil: Date): Promise<void>;
+  renew(heardAt: Date): Promise<boolean>;
+  /** The student was last heard at this moment. */
+  release(heardAt: Date): Promise<void>;
   complete(reason: "technical_failure"): Promise<void>;
   createSession(send: (frame: SessionFrame) => void, close: () => void): Promise<VivaSession>;
 };
@@ -65,10 +68,10 @@ export function createVivaSocketHandler(services: VivaSocketServices) {
     let helloReceived = false;
     let closed = false;
     let closing = false;
-    let pongReceived = true;
+    let heardAt = services.now();
     let renewing = false;
 
-    function send(frame: SessionFrame) {
+    function send(frame: SessionFrame | { type: "pong"; id: number }) {
       if (closing || closed || socket.readyState !== WebSocket.OPEN) return;
       if (socket.bufferedAmount > MAX_OUTBOUND_BYTES) {
         socket.terminate();
@@ -95,12 +98,8 @@ export function createVivaSocketHandler(services: VivaSocketServices) {
       close(failure.retryable ? 1011 : 1008);
     }
 
-    function resumeUntil() {
-      return new Date(services.now().getTime() + RESUME_WINDOW_MS);
-    }
-
     function releaseSession() {
-      const release = session?.disconnect();
+      const release = session?.disconnect(heardAt);
       void release?.catch(() => services.logger.error("Viva socket release failed", { socketId }));
     }
 
@@ -108,7 +107,7 @@ export function createVivaSocketHandler(services: VivaSocketServices) {
       try {
         claim = await services.activate({ attemptId, ticket, sampleRate, socketId });
         if (closed || closing) {
-          await claim.release(resumeUntil());
+          await claim.release(heardAt);
           return;
         }
         session = await claim.createSession(send, close);
@@ -138,28 +137,28 @@ export function createVivaSocketHandler(services: VivaSocketServices) {
 
     const heartbeat = setInterval(() => {
       if (closing || closed || socket.readyState !== WebSocket.OPEN) return;
-      if (!pongReceived) {
+      if (services.now().getTime() - heardAt.getTime() >= SILENCE_MS) {
         socket.terminate();
         return;
       }
-      pongReceived = false;
       socket.ping(undefined, false, error => { if (error) socket.terminate(); });
     }, HEARTBEAT_MS);
 
     const lease = setInterval(() => {
       if (!claim || closing || closed || renewing) return;
       renewing = true;
-      void claim.renew().then(owned => {
+      void claim.renew(heardAt).then(owned => {
         if (!owned && !session?.finishing()) {
           fail(new VivaSocketError("SESSION_CHANGED", "The interview session changed. Please reconnect.", true));
         }
       }).catch(fail).finally(() => { renewing = false; });
     }, LEASE_RENEW_MS);
 
-    socket.on("pong", () => { pongReceived = true; });
+    socket.on("pong", () => { heardAt = services.now(); });
     socket.on("error", () => socket.terminate());
     socket.on("message", (data, isBinary) => {
       if (closing || closed) return;
+      heardAt = services.now();
       const buffer = asBuffer(data);
       if (isBinary) {
         session?.binary(buffer);
@@ -173,7 +172,10 @@ export function createVivaSocketHandler(services: VivaSocketServices) {
       const result = clientFrameSchema.safeParse(value);
       if (!result.success) return fail(new VivaSocketError("BAD_EVENT", "Invalid interview message."));
       const frame = result.data;
-      if (frame.type === "ping") return;
+      if (frame.type === "ping") {
+        if (frame.id !== undefined) send({ type: "pong", id: frame.id });
+        return;
+      }
       if (frame.type === "hello" && !helloReceived) {
         helloReceived = true;
         void connect(frame);
@@ -197,7 +199,7 @@ export function createVivaSocketHandler(services: VivaSocketServices) {
       clearInterval(heartbeat);
       clearInterval(lease);
       if (session) releaseSession();
-      else void claim?.release(resumeUntil()).catch(() => services.logger.error("Viva socket release failed", { socketId }));
+      else void claim?.release(heardAt).catch(() => services.logger.error("Viva socket release failed", { socketId }));
     });
   };
 }

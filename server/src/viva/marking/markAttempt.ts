@@ -5,6 +5,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { turnIntentSchema } from "../contracts/liveTurn.js";
 import { modelMarkingResultSchema, type MarkingResult } from "../contracts/marking.js";
 import { topicGuideSchema, type Topic } from "../contracts/topicGuide.js";
+import { CONNECTION_LOST } from "../jobs/completeAttempt.js";
 import type { MarkAttemptPayload } from "../queues.js";
 import { verifyQuote } from "../quotes.js";
 import { scoreAttempt } from "../scoring.js";
@@ -14,6 +15,7 @@ import { buildMarkingPrompt, MARKING_PROMPT_VERSION, type MarkingRepair } from "
 const MARKING_TIMEOUT_MS = 90_000;
 const attemptSelect = {
   status: true,
+  failureCode: true,
   assignmentSnapshot: true,
   evaluation: { select: { status: true, generation: true, processingLeaseUntil: true } },
   messages: {
@@ -173,16 +175,19 @@ export function markAttempt({ ai, db, model, now }: MarkAttemptDeps) {
       if (repaired) verified = verifyMarkingQuotes(repaired, messages);
     }
 
-    const result = withUnaskedPoints(verified.result, attempt.messages);
+    // The student could not go on, so it is marked like a technical failure: only on what was asked.
+    const connectionLost = attempt.failureCode === CONNECTION_LOST;
+    const result = withUnaskedPoints(verified.result, attempt.messages, connectionLost);
     const faultTopicIds = faultTopics(attempt.messages);
     const { score, scoreStatus } = scoreAttempt({
-      guide, markedTopics: result.topics, askedTopicIds, endedBy: attempt.status, faultTopicIds,
+      guide, markedTopics: result.topics, askedTopicIds, endedBy: connectionLost ? "TECHNICAL_FAILURE" : attempt.status, faultTopicIds,
     });
     const reviewReasons: string[] = [];
     if (verified.failedQuotes.length > 0) reviewReasons.push("unverified_quote");
     if (result.topics.some(topic => topic.confidence === "low")) reviewReasons.push("low_confidence");
     if (messages.some(usedBatchStt)) reviewReasons.push("batch_stt_fallback");
     if (faultTopicIds.length > 0) reviewReasons.push("interviewer_fault");
+    if (connectionLost) reviewReasons.push("connection_lost");
 
     const updated = await db.interviewEvaluation.updateMany({
       where: { attemptId, generation: evaluation.generation, status: "PROCESSING", processingLeaseUntil: evaluation.processingLeaseUntil },

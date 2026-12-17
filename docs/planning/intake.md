@@ -75,3 +75,13 @@ and remove only the button, so the design pipeline is not re-run.
 - "use the plan proejct skill to impment this fetaure into this dont live it first do it locally"
 
 Not asked: no new design round, because the player is one bar inside an approved page.
+
+## Continue after a lost connection (2026-12-17), verbatim from chat
+
+- "add a one more feature which is if studnet gets disconnected due to internet issues he should be able to continue the interview form where he left and alos there should be a limit so plan thus feature using plan projects kisll how to impment it"
+- Offline time in one interview, all disconnections together? First answer: "i dont undertsand this what it means and how it works". Asked again with an example: **5 minutes**.
+- How many times can a student come back? **3 times.** Drops of a few seconds do not count.
+- Should the clock stop while offline? **Yes, stop it.**
+- What happens at the limit? **Mark it and warn the teacher.** Marked as incomplete; the teacher can give a retake.
+
+Chosen by the planner, not by the user: "a few seconds" means under 30 seconds; a lost connection is noticed within 20 seconds. The planned 60 connections for one network were rejected by the user: "rmeve this limittaion".

@@ -347,7 +347,7 @@ export async function runSpeech(
         else if (frame.type === "audio.end") voice.notePlayed(frame.audioId);
       },
     });
-    const session = createSession({ attemptId: "conversation-eval", sampleRate: SAMPLE_RATE, startedAt: now(), guide, resumed: false, messages: [] }, {
+    const session = createSession({ attemptId: "conversation-eval", sampleRate: SAMPLE_RATE, startedAt: now(), disconnections: [], guide, resumed: false, messages: [] }, {
       voice, policy, now, examine, openTranscript: openContinuousStt, close() {},
       schedule(callback, delay) { const timer = setTimeout(callback, delay); return () => clearTimeout(timer); },
       waits: {

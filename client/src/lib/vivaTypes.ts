@@ -134,8 +134,12 @@ export type StudentReport = {
   attempt: {
     id: string;
     assignmentId: string;
+    /** This and the two below are missing while an older server is running. */
+    participantId?: string;
     startedAt: string | null;
     durationSec: number | null;
+    disconnections?: { count: number; offlineSec: number };
+    connectionLost?: boolean;
     markingStatus: "marking" | "marking_failed" | "marked";
   };
   aiScore: number | null;

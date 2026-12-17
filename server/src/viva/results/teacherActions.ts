@@ -12,9 +12,13 @@ const reportSelect = {
   status: true,
   startedAt: true,
   endedAt: true,
+  disconnections: true,
+  disconnectedAt: true,
+  failureCode: true,
   assignmentSnapshot: true,
   participant: {
     select: {
+      id: true,
       assignmentId: true,
       student: { select: { fullName: true, email: true } },
       attempts: {

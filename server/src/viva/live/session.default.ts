@@ -6,6 +6,7 @@ import { VivaSocketError, type VivaSocketServices } from "../../websocket/viva.s
 import { topicGuideSchema } from "../contracts/topicGuide.js";
 import { completeAttempt } from "../jobs/completeAttempt.js";
 import { studentInterviewAccess, studentInterviewSelect } from "../student/studentInterviews.js";
+import { OFFLINE_TOTAL_MS, offlineAllowance, readDisconnections, type Disconnection } from "./offlineTime.js";
 import * as policy from "./policy.js";
 import { speechHints } from "./speechHints.js";
 import type { SpeechHints } from "../../services/assemblyRealtimeStt.service.js";
@@ -13,6 +14,8 @@ import type { InterviewRecorder } from "../recording/recorder.js";
 import { createSession, createSessionVoiceOutput, type SessionMessage, type SessionDeps } from "./session.js";
 
 const LEASE_MS = 30_000;
+/** If the server stops without warning, the student has at least this long after the lease to return. */
+const CRASH_GRACE_MS = 30_000;
 const SERIALIZATION_RETRIES = 3;
 type Database = Pick<PrismaClient, "$transaction" | "assignmentInterviewAttempt" | "assignmentInterviewMessage">;
 type ActivationInput = Parameters<VivaSocketServices["activate"]>[0];
@@ -23,6 +26,13 @@ function ticketInvalid() {
 
 function sessionChanged() {
   return new VivaSocketError("SESSION_CHANGED", "The interview session changed. Please reconnect.", true);
+}
+
+/** While connected: the limit that holds if this server stops before it can save the disconnection. */
+function connectedResumeUntil(disconnections: readonly Disconnection[], heardAt: Date, at: Date) {
+  return new Date(Math.max(
+    heardAt.getTime() + offlineAllowance(disconnections).returnWithinMs, at.getTime() + LEASE_MS + CRASH_GRACE_MS,
+  ));
 }
 
 async function activate(
@@ -76,7 +86,7 @@ async function activate(
         let guide: ReturnType<typeof readGuide>;
         let startData: Prisma.AssignmentInterviewAttemptUpdateManyMutationInput = {};
         const socketLeaseExpiresAt = new Date(at.getTime() + LEASE_MS);
-        const resumeUntil = new Date(at.getTime() + RESUME_WINDOW_MS);
+        let disconnections: Disconnection[] = [];
         const gate: Prisma.AssignmentInterviewAttemptWhereInput = {};
         if (resumed) {
           if (attempt.status !== "IN_PROGRESS" || !attempt.startedAt || !attempt.finishBy
@@ -94,6 +104,10 @@ async function activate(
           startedAt = attempt.startedAt;
           finishBy = attempt.finishBy;
           guide = readGuide(attempt.assignmentSnapshot);
+          disconnections = readDisconnections(attempt.disconnections);
+          // A claim that was never released means that the server stopped. Then the last activity is the best guess.
+          const lostAt = attempt.disconnectedAt ?? (attempt.activeSocketId ? attempt.lastActivityAt : null);
+          if (lostAt && lostAt <= at) disconnections.push({ from: lostAt.getTime(), to: at.getTime() });
         } else {
           if (!enabled) throw new VivaSocketError("INTERVIEWS_UNAVAILABLE", "New interviews are unavailable.", true);
           if (attempt.status !== "CREATED" || !attempt.reservationExpiresAt || attempt.reservationExpiresAt <= at) {
@@ -107,7 +121,8 @@ async function activate(
           }
           guide = readGuide(assignment.topicGuide);
           startedAt = at;
-          finishBy = new Date(at.getTime() + policy.HARD_CLOSE_SEC * 1_000);
+          // Offline time does not count, so the latest possible end includes all of it.
+          finishBy = new Date(at.getTime() + policy.HARD_CLOSE_SEC * 1_000 + OFFLINE_TOTAL_MS);
           startData = {
             status: "IN_PROGRESS", startedAt, finishBy, slotConsumedAt: at,
             assignmentSnapshot: { assignmentId: assignment.id, title: assignment.title, guideVersion: assignment.guideVersion, topicGuide: guide },
@@ -123,7 +138,8 @@ async function activate(
           where: { id: attempt.id, socketEpoch: ticket.expectedEpoch, status: attempt.status, ...gate },
           data: {
             ...startData, activeSocketId: input.socketId, socketEpoch: { increment: 1 },
-            socketLeaseExpiresAt, resumeUntil, lastActivityAt: at,
+            socketLeaseExpiresAt, resumeUntil: connectedResumeUntil(disconnections, at, at), lastActivityAt: at,
+            disconnections, disconnectedAt: null,
           },
         });
         if (claimed.count !== 1) throw sessionChanged();
@@ -131,7 +147,7 @@ async function activate(
           where: { id: attempt.participantId }, data: { status: "IN_PROGRESS" },
         });
         const studentFirstName = attempt.participant.student.fullName?.trim().split(/\s+/u)[0] || undefined;
-        return { id: attempt.id, epoch: ticket.expectedEpoch + 1, assignmentId: assignment.id, startedAt, resumed, guide, studentFirstName };
+        return { id: attempt.id, epoch: ticket.expectedEpoch + 1, assignmentId: assignment.id, startedAt, claimedAt: at, disconnections, resumed, guide, studentFirstName };
       }, { isolationLevel: "Serializable", timeout: 10_000 });
     } catch (error) {
       if (!(error && typeof error === "object" && "code" in error && error.code === "P2034")) throw error;
@@ -205,20 +221,25 @@ export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices
         await complete({ attemptId: active.id, reason });
       }
 
-      async function release(resumeUntil: Date) {
+      async function release(heardAt: Date | null) {
+        const disconnectedAt = heardAt && new Date(Math.max(heardAt.getTime(), active.claimedAt.getTime()));
+        const resumeUntil = disconnectedAt
+          ? disconnectedAt.getTime() + offlineAllowance(active.disconnections).returnWithinMs
+          : now().getTime() + RESUME_WINDOW_MS;
         await db.assignmentInterviewAttempt.updateMany({
-          where: owner, data: { activeSocketId: null, socketLeaseExpiresAt: null, resumeUntil },
+          where: owner,
+          data: { activeSocketId: null, socketLeaseExpiresAt: null, disconnectedAt, resumeUntil: new Date(resumeUntil) },
         });
       }
 
       return {
-        async renew() {
+        async renew(heardAt) {
           const at = now();
           const changed = await db.assignmentInterviewAttempt.updateMany({
             where: liveOwner(at),
             data: {
-              lastActivityAt: at, socketLeaseExpiresAt: new Date(at.getTime() + LEASE_MS),
-              resumeUntil: new Date(at.getTime() + RESUME_WINDOW_MS),
+              lastActivityAt: heardAt, socketLeaseExpiresAt: new Date(at.getTime() + LEASE_MS),
+              resumeUntil: connectedResumeUntil(active.disconnections, heardAt, at),
             },
           });
           return changed.count === 1;
@@ -237,7 +258,7 @@ export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices
           const recorder = deps.record?.({ attemptId: active.id, sampleRate: input.sampleRate, startedAt: active.startedAt });
           const speak: typeof send = recorder ? frame => { recorder.sent(frame); send(frame); } : send;
           return createSession({
-            attemptId: active.id, guide: active.guide, startedAt: active.startedAt,
+            attemptId: active.id, guide: active.guide, startedAt: active.startedAt, disconnections: active.disconnections,
             resumed: active.resumed, sampleRate: input.sampleRate, messages, studentFirstName: active.studentFirstName,
           }, {
             send, close, recorder, voice: deps.makeVoice(speak, clips), append, complete: finish, release,

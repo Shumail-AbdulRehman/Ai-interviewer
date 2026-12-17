@@ -29,7 +29,7 @@ function fixture({
   };
   const outbox: Prisma.EvaluationOutboxUncheckedCreateInput[] = [];
   const audits: Prisma.AuditLogUncheckedCreateInput[] = [];
-  const row = { assignment: { classroom }, assignmentId: "assignment-1" };
+  const row = { id: "participant-1", assignment: { classroom }, assignmentId: "assignment-1" };
   const interviewEvaluation = {
     async findUnique() {
       return { ...evaluation };
@@ -184,7 +184,7 @@ test("the retake report loads earlier interviews and the original stays addressa
             ...selected.evaluation, teacherScoreReason: null, scoreStatus: "SCORED", needsReview: false,
             reviewResolvedAt: null, reviewReasons: [], result: null,
           },
-          participant: { assignmentId: "assignment-1", student: { fullName: "Hamza Raza", email: "hamza@example.test" }, attempts },
+          participant: { id: "participant-1", assignmentId: "assignment-1", student: { fullName: "Hamza Raza", email: "hamza@example.test" }, attempts },
         };
       },
     },

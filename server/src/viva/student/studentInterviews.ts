@@ -2,6 +2,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import type { StudentInterviewCard, StudentInterviews } from "../contracts/dto.js";
 import { topicGuideSchema } from "../contracts/topicGuide.js";
 import { interviewBudget } from "../live/interviewBudget.js";
+import { interviewTimes } from "../live/offlineTime.js";
 import { startWindowClosesAt } from "../../services/interviewPolicy.service.js";
 import { remainingGrantAttempts } from "../../services/participantPolicy.service.js";
 
@@ -14,7 +15,7 @@ export const studentInterviewSelect = {
       attempts: {
         orderBy: { attemptNumber: "desc" },
         select: {
-          id: true, status: true, startedAt: true, endedAt: true, resumeUntil: true, finishBy: true, socketEpoch: true,
+          id: true, status: true, startedAt: true, endedAt: true, disconnections: true, disconnectedAt: true, resumeUntil: true, finishBy: true, socketEpoch: true,
           reservationExpiresAt: true, slotConsumedAt: true, slotRefundedAt: true,
           evaluation: { select: { status: true } },
         },
@@ -95,9 +96,7 @@ export function buildStudentInterviews(rows: readonly StudentInterviewRow[], now
     else if (access?.available && row.assignment.status === "PUBLISHED") {
       state = access.window === "open" && isRetake ? "retake_open" : access.window;
     }
-    const durationSec = completed?.startedAt && completed.endedAt
-      ? Math.max(0, Math.floor((completed.endedAt.getTime() - completed.startedAt.getTime()) / 1000))
-      : null;
+    const durationSec = completed ? interviewTimes(completed).durationSec : null;
     const { id, title, classroom, topicGuide } = row.assignment;
     const guide = topicGuideSchema.safeParse(topicGuide);
 

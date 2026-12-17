@@ -20,7 +20,7 @@ function fixture() {
     status: "COMPLETED",
     startedAt,
     endedAt: new Date("2026-12-11T08:06:12.800Z"),
-    participant: { assignmentId: "assignment-1", student: { fullName: " Hamza Raza ", email: "hamza@example.test" } },
+    participant: { id: "participant-1", assignmentId: "assignment-1", student: { fullName: " Hamza Raza ", email: "hamza@example.test" } },
     assignmentSnapshot: { topicGuide: guide },
     messages,
     evaluation: {

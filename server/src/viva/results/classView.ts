@@ -1,3 +1,4 @@
+import { interviewTimes } from "../live/offlineTime.js";
 import type { AssignmentStatus, EvaluationStatus, InterviewAccessGrantType, InterviewAttemptStatus } from "../../generated/prisma/enums.js";
 import { isStartWindowOpen, startWindowClosesAt } from "../../services/interviewPolicy.service.js";
 import { remainingGrantAttempts } from "../../services/participantPolicy.service.js";
@@ -26,6 +27,8 @@ type Attempt = {
   status: InterviewAttemptStatus;
   startedAt: Date | null;
   endedAt: Date | null;
+  disconnections: unknown;
+  disconnectedAt: Date | null;
   reservationExpiresAt: Date | null;
   slotConsumedAt: Date | null;
   slotRefundedAt: Date | null;
@@ -118,9 +121,7 @@ function summarizeParticipant(participant: TeacherParticipantRow, assignment: Te
     needsReview: Boolean(counted?.evaluation?.needsReview && !counted.evaluation.reviewResolvedAt),
     score: effectiveReadyScore(counted?.evaluation),
   };
-  const durationSec = counted?.startedAt && counted.endedAt
-    ? Math.max(0, (counted.endedAt.getTime() - counted.startedAt.getTime()) / 1000)
-    : null;
+  const durationSec = counted ? interviewTimes(counted).durationSec : null;
   return {
     row, taken: Boolean(latestTaken), inInterview: Boolean(live), durationSec,
     markingFailed: pending?.evaluation?.status === "FAILED", markingResult: counted?.evaluation?.result,

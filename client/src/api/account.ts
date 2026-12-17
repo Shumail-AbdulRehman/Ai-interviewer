@@ -6,7 +6,9 @@ import type { ShellRole } from "../lib/shellModel";
 import { teacherHomePollInterval } from "../lib/teacherHomeModel";
 import { vivaKeys } from "../lib/vivaQueryKeys";
 
-export type Account = { accountRole: ShellRole; email: string; fullName?: string | null; onboardingRequired: boolean; recordingDays?: number | null };
+/** How long and how often a student may lose the connection in one interview. */
+export type OfflineLimits = { totalSec: number; returns: number };
+export type Account = { accountRole: ShellRole; email: string; fullName?: string | null; onboardingRequired: boolean; recordingDays?: number | null; offlineLimits?: OfflineLimits };
 export type Classroom = { id: string; name: string; courseCode?: string | null; timezone?: string };
 
 export function useAccount() {

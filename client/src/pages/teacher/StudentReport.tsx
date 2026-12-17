@@ -4,17 +4,18 @@ import { LuMessagesSquare } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTeacherCourseInfo } from "@/api/account";
 import { getTeacherCourse } from "@/api/courses.api";
-import { getClassView, getReport, resolveReview, retryMarking, setScore } from "@/api/viva.api";
+import { getClassView, getReport, giveRetakes, resolveReview, retryMarking, setScore } from "@/api/viva.api";
 import { Histogram, Trend } from "@/components/viva/charts";
 import { ProbeTrail } from "@/components/viva/ProbeTrail";
+import { RetakeFeedback, RetakePanel } from "@/components/viva/RetakePanel";
 import { Transcript } from "@/components/viva/Transcript";
 import { Button, Notice, Page, PageError, PageSkeleton, PageTop, ScoreText, VerdictLabel, VerdictMark } from "@/components/viva/ui";
 import { classStudents } from "@/lib/classSummary";
 import { shortDateTime } from "@/lib/dates";
-import { reportPollInterval, reviewReasonLabels, scoreOverrideLimits, validateScoreOverride } from "@/lib/studentReportModel";
+import { disconnectionsText, reportPollInterval, reviewReasonLabels, scoreOverrideLimits, validateScoreOverride } from "@/lib/studentReportModel";
 import { vivaKeys } from "@/lib/vivaQueryKeys";
 import { courseSearch, vivaRoutes } from "@/lib/vivaRoutes";
-import type { ApiError, ClassView, SetScoreBody, StudentReport as Report } from "@/lib/vivaTypes";
+import type { ApiError, ClassView, GiveRetakesBody, RetakesResponse, SetScoreBody, StudentReport as Report } from "@/lib/vivaTypes";
 
 type RefreshReport = (change: Partial<Report>) => Promise<void>;
 
@@ -143,7 +144,9 @@ function TopicSection({ topic, studentName }: { topic: Report["topics"][number];
 function ReportContent({ report, knownCourseId }: { report: Report; knownCourseId?: string }) {
   const queryClient = useQueryClient();
   const { student, attempt, needsReview, reviewReasons, topics } = report;
-  const { id, assignmentId, startedAt, durationSec, markingStatus } = attempt;
+  const { id, assignmentId, participantId, startedAt, durationSec, markingStatus, connectionLost } = attempt;
+  const [givingRetake, setGivingRetake] = useState(false);
+  const disconnected = disconnectionsText(attempt);
   const { data: classView } = useQuery({ queryKey: vivaKeys.class(assignmentId), queryFn: () => getClassView(assignmentId) });
   const courseId = classView?.header.classroomId ?? knownCourseId;
   const timeZone = useTeacherCourseInfo(courseId)?.timezone;
@@ -162,6 +165,14 @@ function ReportContent({ report, knownCourseId }: { report: Report; knownCourseI
   const review = useMutation<void, ApiError>({ mutationKey: vivaKeys.resolveReview(id), mutationFn: () => resolveReview(id), onSuccess: () => refresh({ needsReview: false }) });
   const retry = useMutation<void, ApiError>({
     mutationKey: vivaKeys.retryMarking(id), mutationFn: () => retryMarking(id), onSuccess: () => refresh({ attempt: { ...attempt, markingStatus: "marking" } }),
+  });
+
+  const retake = useMutation<RetakesResponse, ApiError, GiveRetakesBody>({
+    mutationKey: vivaKeys.giveRetakes(assignmentId), mutationFn: body => giveRetakes(assignmentId, body),
+    onSuccess: async () => {
+      setGivingRetake(false);
+      await refresh({});
+    },
   });
 
   const rows = classStudents(classView?.students ?? [], "all", "").filter(row => row.attemptId);
@@ -183,6 +194,7 @@ function ReportContent({ report, knownCourseId }: { report: Report; knownCourseI
         {student.roll && <span>{student.roll}</span>}
         {startedAt && <time dateTime={startedAt}>{shortDateTime(startedAt, timeZone)}</time>}
         {durationSec !== null && <span>{Math.floor(durationSec / 60)} min {durationSec % 60} s</span>}
+        {disconnected && <span>{disconnected}</span>}
       </p>
       {markingStatus === "marking" && <Notice tone="blue" spinning title="Marking this interview.">It takes about a minute. The transcript is below.</Notice>}
       {markingStatus === "marking_failed" && (
@@ -195,10 +207,18 @@ function ReportContent({ report, knownCourseId }: { report: Report; knownCourseI
         <div className="min-w-0">
           {report.summary && <p className="sum">{report.summary}</p>}
           {needsReview && (
-            <Notice tone="amber" title="Check this mark." actions={<Button size="sm" disabled={review.isPending} onClick={() => review.mutate()}>{review.isPending ? "Saving…" : "Mark is fine"}</Button>}>
+            <Notice tone="amber" title="Check this mark." actions={<>
+              {connectionLost && participantId && !retake.data && <Button size="sm" aria-expanded={givingRetake} onClick={() => { retake.reset(); setGivingRetake(open => !open); }}>Give retake</Button>}
+              <Button size="sm" disabled={review.isPending} onClick={() => review.mutate()}>{review.isPending ? "Saving…" : "Mark is fine"}</Button>
+            </>}>
               {reviewReasonLabels(reviewReasons).join(" ")}{review.error && <span role="alert" className="err block">{review.error.message}</span>}
             </Notice>
           )}
+          {givingRetake && participantId && (
+            <div className="mt-4"><RetakePanel participantIds={[participantId]} pending={retake.isPending} error={retake.error?.message} timeZone={timeZone}
+              onCancel={() => setGivingRetake(false)} onSubmit={body => retake.mutate(body)} /></div>
+          )}
+          {retake.data && participantId && <RetakeFeedback result={retake.data} students={[{ participantId, name: student.name }]} />}
           {markingStatus === "marked" && topics.map(topic => <TopicSection key={topic.id} topic={topic} studentName={firstName} />)}
           <Transcript report={report} studentName={firstName} />
           {report.earlierAttempts?.length > 0 && (

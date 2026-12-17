@@ -132,7 +132,7 @@ const testClaim = {
 
 export const report: StudentReport = {
   student: { name: reportStudent, roll: students[0].roll },
-  attempt: { id: 'at1', assignmentId: assignment.id, startedAt: slot.slotStartsAt, durationSec: 520, markingStatus: 'marked' },
+  attempt: { id: 'at1', assignmentId: assignment.id, participantId: 'p1', startedAt: slot.slotStartsAt, durationSec: 520, disconnections: { count: 0, offlineSec: 0 }, connectionLost: false, markingStatus: 'marked' },
   aiScore: 6.5, teacherScore: null, teacherReason: null, scoreStatus: 'SCORED',
   summary: 'Hamza explained collision handling but could not predict what a search returns after a deletion.',
   needsReview: true, reviewReasons: ['low_confidence'], earlierAttempts: [],
