@@ -29,6 +29,7 @@ test("Viva sends the two-field create request and returns both bulk retake outco
       };
     }
     export function apiGet() { throw new Error("Unexpected GET"); }
+    export function apiGetFile() { throw new Error("Unexpected GET"); }
     export function apiUpload() { throw new Error("Unexpected upload"); }
   `)}`;
   const hooks = registerHooks({

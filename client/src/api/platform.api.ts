@@ -13,6 +13,11 @@ export async function apiGet<T>(path: string): Promise<T> {
   return response.data;
 }
 
+export async function apiGetFile(path: string): Promise<Blob> {
+  const response = await axios.get<Blob>(`${url}${path}`, { headers: await headers(), responseType: "blob" });
+  return response.data;
+}
+
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   const response = await axios.post<T>(`${url}${path}`, body, { headers: await headers() });
   return response.data;

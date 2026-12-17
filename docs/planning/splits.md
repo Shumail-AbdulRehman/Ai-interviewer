@@ -37,3 +37,7 @@ Rejected splits:
 ## Round 5 (2026-12-15)
 
 One spec per page, because each page is one screen of `design/v3`. The two endpoints are one spec: same file, same rows, same owner check. The transcript stays inside the report spec because it uses the same data and highlights. Rejected: one spec per role (too large), one spec per chart (too small).
+
+## Interview recording (2026-12-17)
+
+The recorder (122) is apart from the session (123), because it can be tested without a live interview. The API and the deletion are one spec: same table, same storage. Rejected: one combined audio file per interview made at the end; a crash would lose it all and it needs an audio encoder on a small server.

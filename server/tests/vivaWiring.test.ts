@@ -25,6 +25,8 @@ const vivaRoutes = [
   ["GET", "/viva-assignments/assignment/class"],
   ["GET", "/viva-assignments/assignment/topics"],
   ["GET", "/viva-attempts/attempt/report"],
+  ["GET", "/viva-attempts/attempt/recording"],
+  ["GET", "/viva-attempts/attempt/recording/piece"],
   ["POST", "/viva-attempts/attempt/score"],
   ["POST", "/viva-attempts/attempt/review/resolve"],
   ["POST", "/viva-assignments/assignment/retakes"],
@@ -54,7 +56,7 @@ test("all Viva routes require a bearer token before invoking their services", as
       auth, service: { getHome: unexpected, getClass: unexpected, getTopics: unexpected },
     }),
     createAttemptReportRouter({
-      auth, service: { getReport: unexpected, setScore: unexpected, resolveReview: unexpected, giveRetakes: unexpected, retryMarking: unexpected },
+      auth, service: { getReport: unexpected, getRecording: unexpected, getRecordingPiece: unexpected, setScore: unexpected, resolveReview: unexpected, giveRetakes: unexpected, retryMarking: unexpected },
     }),
     createStudentVivaRouter({ auth, list: unexpected, join: unexpected }),
   )));

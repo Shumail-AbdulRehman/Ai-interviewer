@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page, Request } from '@playwright/test';
 import type {
   ApiError, AssignmentSummary, CreateAssignmentBody, JoinInterviewResponse, GiveRetakesBody, RetakesResponse,
-  PdfUploadResponse, PrepareStatus, SetScoreBody, StudentInterviews, StudentReport,
+  InterviewRecording, PdfUploadResponse, PrepareStatus, SetScoreBody, StudentInterviews, StudentReport,
 } from '../../src/lib/vivaTypes';
 import { secondCourse, teacherCourse, teacherCourses, teacherHome } from './courseData';
 import { assignment, classView, course, preparation, report, studentInterviews, topicGuide } from './vivaData';
@@ -21,7 +21,7 @@ export const workspaceEnv = {
 };
 
 type Role = 'TEACHER' | 'STUDENT';
-type MockResponse = { status?: number; json?: unknown };
+type MockResponse = { status?: number; json?: unknown; body?: Buffer; contentType?: string };
 type MockHandler = (request: Request) => MockResponse;
 type WorkspaceOptions = {
   createError?: Pick<ApiError, 'code' | 'message' | 'details'>;
@@ -34,6 +34,10 @@ type WorkspaceOptions = {
   reviewReasons?: string[];
   interviews?: () => StudentInterviews;
   startsInterviewBeforeRetake?: string;
+  recording?: InterviewRecording;
+  /** Answers a request for one piece of sound. Null is a failed request. */
+  pieceSound?: (pieceId: string) => Buffer | null;
+  recordingDays?: number;
 };
 
 const projectRef = new URL(workspaceEnv.VITE_SUPABASE_URL).hostname.split('.')[0];
@@ -105,7 +109,7 @@ export async function setupWorkspace(page: Page, role: Role, options: WorkspaceO
   const assignmentPath = `/api/viva-assignments/${assignment.id}`;
   const attemptPath = `/api/viva-attempts/${report.attempt.id}`;
   const mocks: Record<string, MockHandler> = {
-    'GET /api/user/me': () => ({ json: { data: { accountRole: role, email, fullName: role === 'TEACHER' ? 'Dr. Sana Malik' : 'Hamza Raza', onboardingRequired: false } } }),
+    'GET /api/user/me': () => ({ json: { data: { accountRole: role, email, fullName: role === 'TEACHER' ? 'Dr. Sana Malik' : 'Hamza Raza', onboardingRequired: false, recordingDays: options.recordingDays ?? null } } }),
     'GET /api/classrooms': () => ({ json: { data: options.noCourses ? [] : [course, secondCourse].map(classroom => ({ role, classroom })) } }),
     [`GET /api/classrooms/${course.id}/join-requests`]: () => ({ json: { data: options.emptyClass && joinRequest.status === 'PENDING' ? [joinRequest] : [] } }),
     [`POST /api/classrooms/${course.id}/join-code/rotate`]: () => ({ json: { data: { invitePath: '/join/fixture-code' } } }),
@@ -158,6 +162,11 @@ export async function setupWorkspace(page: Page, role: Role, options: WorkspaceO
     [`GET ${assignmentPath}/class`]: () => ({ json: currentClass }),
     [`GET ${assignmentPath}/topics`]: () => ({ json: topicGuide }),
     [`GET ${attemptPath}/report`]: () => ({ json: currentReport }),
+    [`GET ${attemptPath}/recording`]: () => ({ json: options.recording ?? { pieces: [], deletedOn: null } satisfies InterviewRecording }),
+    ...Object.fromEntries((options.recording?.pieces ?? []).map(({ id }) => [`GET ${attemptPath}/recording/${id}`, () => {
+      const body = options.pieceSound?.(id);
+      return body ? { body, contentType: 'audio/wav' } : { status: 500, json: { error: 'Unable to complete this request' } };
+    }])),
     [`POST ${attemptPath}/score`]: request => {
       const { score, reason }: SetScoreBody = request.postDataJSON();
       currentReport.teacherScore = score;

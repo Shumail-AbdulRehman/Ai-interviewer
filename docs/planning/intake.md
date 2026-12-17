@@ -66,3 +66,12 @@ and remove only the button, so the design pipeline is not re-run.
 - Approval of `design/v3` after the second pass: "Approve it" (option text: design rules and build steps from this design, including the small read-only server addition).
 - "you build it" (Claude builds specs 100-119). Then: "alos mak eit look good te see full transcript button" (spec 111).
 - On the transcript: "make it a sepertae scetion not like a button".
+
+## Interview recording (2026-12-17), verbatim from chat
+
+- "how muhc time it will take to store the studet and intevriew audio for ecah studet wiht thrie trnascript"
+- "alos teacher able to hear each interview audio"
+- "and where would you stire it the audios ?" Answer given: private Cloudinary files, references in Postgres, 90 days suggested. The question "Is 90 days okay?" was not answered.
+- "use the plan proejct skill to impment this fetaure into this dont live it first do it locally"
+
+Not asked: no new design round, because the player is one bar inside an approved page.

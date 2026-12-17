@@ -16,6 +16,7 @@ import { summarizeTopic } from "./coverage.js";
 import { createEndpoint, createSoundDetector, type Endpoint, type EndpointWaits } from "./endpoint.js";
 import { speaksLanguage, type Exchange } from "./examinerPrompt.js";
 import type { ExaminerRun, ExaminerTurn, RunDecision } from "./examinerTurn.js";
+import type { InterviewRecorder } from "../recording/recorder.js";
 import { toReadableText } from "./hindiScript.js";
 import { closingNoticeStartSec, interviewBudget } from "./interviewBudget.js";
 import type * as interviewPolicy from "./policy.js";
@@ -99,6 +100,8 @@ export type SessionDeps = {
   now(): Date;
   schedule(callback: () => void, delayMs: number): () => void;
   logger: Pick<Console, "info" | "error">;
+  /** Keeps the sound for the teacher. Without it nothing is recorded. */
+  recorder?: Pick<InterviewRecorder, "student" | "startAnswer" | "answer" | "line">;
 };
 
 type Question = {
@@ -204,7 +207,7 @@ const leavesTopic = (move: LiveMove | null) => move === "next_topic" || move ===
 
 export function createSession(context: SessionContext, deps: SessionDeps) {
   const { attemptId, guide, startedAt, resumed, messages, sampleRate, studentFirstName } = context;
-  const { voice, send, now, schedule, policy, examinerLanguage = "english", speechScript = "roman", examinerGender = "neutral" } = deps;
+  const { voice, send, now, schedule, policy, recorder, examinerLanguage = "english", speechScript = "roman", examinerGender = "neutral" } = deps;
   const topics = new Map(guide.topics.map(topic => [topic.id, topic]));
   const prepared = createPreparedQuestions({ hasClip: voice.hasClip, speechScript, seed: attemptId });
   const exchanges = new Map<string, Exchange[]>();
@@ -362,6 +365,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     turn.endpoint = listenFor(turn, { extraMs });
     current = turn;
     transcript.startAnswer();
+    recorder?.startAnswer();
     setState("listening", action);
   }
 
@@ -384,6 +388,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     const turn = openTurn();
     if (!turn || !frame.length || frame.length % 2 !== 0) return;
     if (hearsSound(frame)) turn.endpoint.sound();
+    recorder?.student(frame);
     if (!transcript.audio(frame) && !turn.ended) void answerEnded(turn, "maximum", 0);
   }
 
@@ -578,6 +583,8 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       pending = waiting;
       void waiting.updates.then(() => { if (pending === waiting) pending = undefined; });
     }
+    // A button press is a line of its own while the answer goes on.
+    if (turn === current) recorder?.answer(nextSequence);
     append((async () => {
       const [{ text }, updates, playedAt] = await Promise.all([
         turn.heard ?? { text: "" }, reply?.updates.promise, audioId ? voice.waitPlayed(audioId) : undefined,
@@ -610,6 +617,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     const question: Question = { ...next, sequence: nextSequence + Number(turn !== undefined && !turn.saved) };
     showQuestion(question);
     const audioId = voice.playClip(next.clipKey);
+    recorder?.line(question.sequence, audioId);
     if (turn) save(turn, audioId);
     append(examinerRow("QUESTION", question.text, question));
     waitToListen(question, audioId);
@@ -722,6 +730,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       interview = policy.recordQuestion(interview, topic.id, question.details, elapsedSec());
       save(turn, audioId);
       question.sequence = nextSequence;
+      recorder?.line(question.sequence, audioId);
       showQuestion(question, complete);
       reply.settle = written.resolve;
       append(written.promise.then(() => examinerRow("QUESTION", question.text, question)));
@@ -765,7 +774,9 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
         void stream.finish();
         if (!fallback?.clipKey) return fail("QUESTION_AUDIO_UNAVAILABLE");
         usePrepared(`${question.text} ${fallback.text}`);
-        return done(voice.playClip(fallback.clipKey));
+        const rest = voice.playClip(fallback.clipKey);
+        recorder?.line(question.sequence, rest);
+        return done(rest);
       }
       complete = true;
       void stream.finish().then(timing => {
@@ -949,6 +960,7 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
     closingAudio = audioId;
     return { audioId, finish: () => void voice.waitPlayed(audioId).then(() => {
       if (!alive()) return;
+      recorder?.line(nextSequence, audioId);
       append(examinerRow("CLOSING", text));
       end(reason);
     }) };
@@ -1011,7 +1023,8 @@ export function createSession(context: SessionContext, deps: SessionDeps) {
       const step = policy.nextStep(interview, elapsed);
       if (!greeted && step.kind === "open_topic") {
         setState("examiner");
-        const { text } = playPhrase("greeting");
+        const { text, audioId } = playPhrase("greeting");
+        recorder?.line(nextSequence, audioId);
         append(examinerRow("OPENING", text));
       }
       setState("examiner");

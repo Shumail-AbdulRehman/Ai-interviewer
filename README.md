@@ -42,6 +42,23 @@ npm run dev
 
 Vite serves `http://localhost:5173` and proxies `/api` and `/ws`. Production must use HTTPS for microphone access, proxy WebSocket upgrades to `/ws/interview`, and set `CLIENT_ORIGINS`. `VITE_API_URL` and `VITE_INTERVIEW_WS_URL` support separately hosted endpoints.
 
+### Try it without the live database
+
+This runs PostgreSQL on this computer only, with its data in `server/.local-db`. `.env` is not changed, and recording is on. Use one terminal for each:
+
+```bash
+cd server && npm run db:local      # starts the database and applies the migrations
+cd server && npm run dev:local     # the API
+cd server && npm run worker:local  # the worker
+cd client && npm run dev -- --port 5174
+```
+
+Sign in with the usual accounts. Courses start empty, because nothing is copied from the live database. Speech, AI and file storage are the real services, so interviews use their credits.
+
+## Interview recordings
+
+With `VIVA_RECORD_AUDIO=true`, each answer and each examiner line is stored as its own private Cloudinary file, and the `InterviewRecording` table joins it to the transcript line. The teacher of the course plays the whole interview or one line in the student report. The sound always passes through the API, which checks access. Students read before starting that they are recorded. The worker deletes the files after `VIVA_RECORDING_DAYS` (90), also when recording has been turned off since. Apply migration `20261217000000_interview_recordings` before turning it on. Interviews from before have no audio.
+
 ## Existing database upgrade
 
 The viva upgrade and adaptive assessment migrations are:
@@ -98,7 +115,7 @@ Mocked providers and fixture browsers do not verify real Urdu/English recognitio
 
 ## Timing
 
-The live interview is hands-free. The browser sends the microphone's PCM to the backend, which forwards it over one ElevenLabs realtime connection per interview. The server decides when an answer is over from new words and the provider's turn probability (`VIVA_WAIT_*`), and the student presses nothing. One streamed call to `VIVA_LIVE_MODEL` (default `gpt-6-luna`) judges the answer, writes the next question and updates what the student has shown; if it fails, a follow-up recorded when the assignment was published is asked instead. If realtime transcription drops, the server reconnects with the current answer's audio, and after several failed tries, or at once when the ElevenLabs credits have run out, it ends the interview with an error. There is no paid fallback. `OPENAI_EVALUATION_MODEL` marks the finished interview. The backend keeps `ELEVENLABS_API_KEY` private and does not persist raw audio. Urdu is the primary transcription language, with English for code switching (`ELEVENLABS_STT_LANGUAGE`). The ElevenLabs account's concurrent-request limit also limits how many interviews can run at once, because each one holds a connection. The older OpenAI batch STT service also remains for legacy CV flows.
+The live interview is hands-free. The browser sends the microphone's PCM to the backend, which forwards it over one ElevenLabs realtime connection per interview. The server decides when an answer is over from new words and the provider's turn probability (`VIVA_WAIT_*`), and the student presses nothing. One streamed call to `VIVA_LIVE_MODEL` (default `gpt-6-luna`) judges the answer, writes the next question and updates what the student has shown; if it fails, a follow-up recorded when the assignment was published is asked instead. If realtime transcription drops, the server reconnects with the current answer's audio, and after several failed tries, or at once when the ElevenLabs credits have run out, it ends the interview with an error. There is no paid fallback. `OPENAI_EVALUATION_MODEL` marks the finished interview. The backend keeps `ELEVENLABS_API_KEY` private and stores audio only when `VIVA_RECORD_AUDIO=true` (see [Interview recordings](#interview-recordings)). Urdu is the primary transcription language, with English for code switching (`ELEVENLABS_STT_LANGUAGE`). The ElevenLabs account's concurrent-request limit also limits how many interviews can run at once, because each one holds a connection. The older OpenAI batch STT service also remains for legacy CV flows.
 
 Answers that the provider writes in Hindi or Urdu script are shown to the student and the teacher in Roman Urdu, with common technical words in English (`server/src/viva/live/hindiEnglishWords.ts`). The original transcript is stored and used for marking.
 

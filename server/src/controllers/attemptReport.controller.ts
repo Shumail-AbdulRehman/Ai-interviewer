@@ -1,4 +1,4 @@
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler, Response } from "express";
 import { z } from "zod";
 import type { AuthRequest } from "../middlewares/auth.middleware.js";
 import { parseOrRespond } from "../schemas/platform.schema.js";
@@ -14,10 +14,12 @@ const errorStatuses: Record<AttemptReportError["code"], number> = {
   NOT_FAILED: 409,
 };
 
-function handle(
+function handle<T>(
   param: "attemptId" | "assignmentId",
-  action: (id: string, userId: string, body: unknown) => Promise<unknown>,
-  validationStatus = 422,
+  action: (id: string, userId: string, body: unknown, params: Request["params"]) => Promise<T>,
+  { validationStatus = 422, respond = (res, result) => { res.json(result); } }: {
+    validationStatus?: number; respond?(res: Response, result: T): void;
+  } = {},
 ): RequestHandler {
   return async (req: AuthRequest, res, next) => {
     if (!req.user) {
@@ -34,9 +36,9 @@ function handle(
       return;
     }
     try {
-      const result = await action(id.data, req.user.id, req.body);
+      const result = await action(id.data, req.user.id, req.body, req.params);
       if (result === undefined) res.status(204).end();
-      else res.json(result);
+      else respond(res, result);
     } catch (error) {
       if (error instanceof AttemptReportError) {
         res.status(errorStatuses[error.code]).json({ code: error.code, error: error.message });
@@ -54,11 +56,18 @@ function handle(
 export function createAttemptReportController(service: AttemptReportService) {
   return {
     report: handle("attemptId", (attemptId, userId) => service.getReport({ attemptId, userId })),
+    recording: handle("attemptId", (attemptId, userId) => service.getRecording({ attemptId, userId })),
+    recordingPiece: handle("attemptId", (attemptId, userId, _body, { pieceId }) =>
+      service.getRecordingPiece({ attemptId, userId, pieceId: idSchema.parse(pieceId) }), {
+      respond(res, { audio, mimeType }) {
+        res.set({ "Content-Type": mimeType, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" }).send(audio);
+      },
+    }),
     score: handle("attemptId", async (attemptId, userId, body) =>
       service.setScore({ attemptId, userId, ...setScoreBodySchema.parse(body) })),
     resolve: handle("attemptId", (attemptId, userId) => service.resolveReview({ attemptId, userId })),
     retakes: handle("assignmentId", async (assignmentId, userId, body) =>
-      service.giveRetakes({ assignmentId, userId, ...retakesBodySchema.parse(body) }), 400),
+      service.giveRetakes({ assignmentId, userId, ...retakesBodySchema.parse(body) }), { validationStatus: 400 }),
     retry: handle("attemptId", (attemptId, userId) => service.retryMarking({ attemptId, userId })),
   };
 }

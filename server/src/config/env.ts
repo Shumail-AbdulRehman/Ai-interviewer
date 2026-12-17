@@ -42,6 +42,9 @@ const schema = z.object({
    * speech service. It then leaves new assignments to the main worker and only adds the recordings of its own voice.
    */
   VIVA_WORKER_PREPARES: z.enum(["true", "false"]).default("true").transform(value => value === "true"),
+  /** Keep the sound of each interview for the teacher. Needs the InterviewRecording table. */
+  VIVA_RECORD_AUDIO: boolean,
+  VIVA_RECORDING_DAYS: numeric.pipe(z.number().int().min(1).max(365)).default(90),
   ASSEMBLYAI_VOICE_ID: z.string().trim().transform(value => value || "aai-peter").default("aai-peter"),
   ELEVENLABS_STT_LANGUAGE: z.enum(["ur", "en", "auto"]).default("ur"),
   ELEVENLABS_STT_MODEL: model.default("scribe_v3_live"),

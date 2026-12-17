@@ -9,6 +9,7 @@ import { studentInterviewAccess, studentInterviewSelect } from "../student/stude
 import * as policy from "./policy.js";
 import { speechHints } from "./speechHints.js";
 import type { SpeechHints } from "../../services/assemblyRealtimeStt.service.js";
+import type { InterviewRecorder } from "../recording/recorder.js";
 import { createSession, createSessionVoiceOutput, type SessionMessage, type SessionDeps } from "./session.js";
 
 const LEASE_MS = 30_000;
@@ -158,6 +159,8 @@ type DefaultDeps = {
   openTranscript(...input: [...Parameters<SessionDeps["openTranscript"]>, hints: SpeechHints]): ReturnType<SessionDeps["openTranscript"]>;
   examine: SessionDeps["examine"];
   logger: SessionDeps["logger"];
+  /** Left out when recording is off. */
+  record?(input: { attemptId: string; sampleRate: number; startedAt: Date }): InterviewRecorder;
 } & Pick<SessionDeps, "waits" | "examinerLanguage" | "examinerGender" | "speechScript">;
 
 export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices {
@@ -231,11 +234,13 @@ export function createVivaSessionServices(deps: DefaultDeps): VivaSocketServices
               select: { sequence: true, role: true, kind: true, content: true, topicId: true, move: true, liveVerdict: true, timing: true, createdAt: true },
             }) : [],
           ]);
+          const recorder = deps.record?.({ attemptId: active.id, sampleRate: input.sampleRate, startedAt: active.startedAt });
+          const speak: typeof send = recorder ? frame => { recorder.sent(frame); send(frame); } : send;
           return createSession({
             attemptId: active.id, guide: active.guide, startedAt: active.startedAt,
             resumed: active.resumed, sampleRate: input.sampleRate, messages, studentFirstName: active.studentFirstName,
           }, {
-            send, close, voice: deps.makeVoice(send, clips), append, complete: finish, release,
+            send, close, recorder, voice: deps.makeVoice(speak, clips), append, complete: finish, release,
             openTranscript: (sampleRate, callbacks, signal) => deps.openTranscript(sampleRate, callbacks, signal, hints),
             examine: deps.examine, policy, now, logger: deps.logger,
             waits: deps.waits, examinerLanguage: deps.examinerLanguage, examinerGender: deps.examinerGender, speechScript: deps.speechScript,
@@ -255,16 +260,17 @@ export const vivaSocketServices: VivaSocketServices = {
   now,
   logger: console,
   async activate(input) {
-    const [{ prisma }, { openContinuousStt }, { openAssemblyStt }, { examinerTurn, warmUp }, { loadAssignmentAudio }, { ttsProvider }] =
+    const [{ prisma }, { openContinuousStt }, { openAssemblyStt }, { examinerTurn, warmUp }, { loadAssignmentAudio }, { ttsProvider }, recording] =
       await Promise.all([
         import("../../lib/prisma.js"), import("../../services/elevenLabsRealtimeStt.service.js"),
         import("../../services/assemblyRealtimeStt.service.js"),
         import("./examinerTurn.default.js"), import("../audio/preparedAudio.default.js"), import("../audio/ttsProvider.default.js"),
+        config.VIVA_RECORD_AUDIO ? import("../recording/recordingStore.default.js") : undefined,
       ]);
     void warmUp();
     return createVivaSessionServices({
       db: prisma, now, enabled: config.ASSIGNMENT_INTERVIEWS_ENABLED, logger: console,
-      loadAudio: loadAssignmentAudio, examine: examinerTurn,
+      loadAudio: loadAssignmentAudio, examine: examinerTurn, record: recording?.recordInterview,
       openTranscript: (sampleRate, callbacks, signal, hints) => config.VIVA_SPEECH_PROVIDER === "assemblyai"
         ? openAssemblyStt(sampleRate, callbacks, signal, hints) : openContinuousStt(sampleRate, callbacks, signal),
       makeVoice: (send, clips) => createSessionVoiceOutput({

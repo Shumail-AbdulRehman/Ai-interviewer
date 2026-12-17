@@ -41,7 +41,7 @@ Live analysis is navigation metadata, not a final grade. Missing or invalid anal
 
 The interviewer uses conversational Pakistani Urdu with normal English technical terms. Students may use Urdu, English or both. Technical understanding is assessed; fluency, grammar, accent, pronunciation, speaking confidence, hesitation and code switching are not grading criteria.
 
-Keep PCM capture → backend WebSocket → ElevenLabs realtime STT and VAD commit → persisted answer → question generation → persisted question → MP3 TTS → playback acknowledgement → listening. The microphone stays gated during assistant playback. Browser loudness only starts capture; ElevenLabs VAD ends the answer after a pause, and the student can explicitly finish it. No barge-in is included. Raw audio is not stored by this application.
+Keep PCM capture → backend WebSocket → ElevenLabs realtime STT and VAD commit → persisted answer → question generation → persisted question → MP3 TTS → playback acknowledgement → listening. The microphone stays gated during assistant playback. Browser loudness only starts capture; ElevenLabs VAD ends the answer after a pause, and the student can explicitly finish it. No barge-in is included. When `VIVA_RECORD_AUDIO` is on, both voices are stored as private files, the student is told before starting, only the teacher of the course can listen, and the files are deleted after `VIVA_RECORDING_DAYS` (90). Otherwise raw audio is not stored.
 
 ## Results
 

@@ -7,3 +7,4 @@ server/src/generated/prisma/
 *.log
 *.tsbuildinfo
 server/bundle/
+server/.local-db/

@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useStudentInterviews } from "@/api/account";
+import { useAccount, useStudentInterviews } from "@/api/account";
 import { SetupCheck } from "@/components/viva/SetupCheck";
 import { BackLink, Brand, Button, Notice, Opening } from "@/components/viva/ui";
 import { useInterviewClock } from "@/hooks/useInterviewClock";
@@ -10,6 +10,7 @@ export default function GetReady() {
   const { assignmentId = "" } = useParams();
   const navigate = useNavigate();
   const interviews = useStudentInterviews({ live: true });
+  const recordingDays = useAccount().data?.recordingDays;
   const now = useInterviewClock(interviews.data, interviews.dataUpdatedAt, interviews.refetch);
   const card = interviews.data?.find(({ assignment }) => assignment.id === assignmentId);
   const closed = card && !canStart(card, now) ? rowText(card, now) : null;
@@ -44,7 +45,7 @@ export default function GetReady() {
             <h1 tabIndex={-1}>Check your sound first</h1>
             <p className="sub">Then you’ll start <b>{card.assignment.title}</b>.</p>
             <div className="ready">
-              <SetupCheck onStart={() => void navigate(vivaRoutes.liveInterview(assignmentId), { replace: true, state: { soundChecked: true } })} />
+              <SetupCheck recordingDays={recordingDays} onStart={() => void navigate(vivaRoutes.liveInterview(assignmentId), { replace: true, state: { soundChecked: true } })} />
               <aside className="how" aria-labelledby="how-it-goes">
                 <h2 id="how-it-goes">How it goes</h2>
                 <ul>

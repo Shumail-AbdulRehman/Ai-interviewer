@@ -31,7 +31,7 @@ function Step({ title, done, detail, action }: { title: string; done: boolean; d
 }
 
 /** Two real checks. Start opens once the microphone hears something and the student has heard the sound. */
-export function SetupCheck({ onStart }: { onStart: () => void }) {
+export function SetupCheck({ recordingDays, onStart }: { recordingDays?: number | null; onStart: () => void }) {
   const preview = useRef<Preview>({});
   const [microphone, setMicrophone] = useState<MicrophoneState>("idle");
   const [level, setLevel] = useState(0);
@@ -133,6 +133,7 @@ export function SetupCheck({ onStart }: { onStart: () => void }) {
       </ol>
       {problem && <Notice tone="red" title={problem.title} actions={<Button onClick={() => void checkMicrophone()}>Try again</Button>}>{problem.text}</Notice>}
       {sound === "failed" && <Notice tone="red" title="The sound did not play">Check your speaker or headphones, then try again.</Notice>}
+      {recordingDays != null && <Notice title="This interview is recorded">Your teacher can listen to it. The audio is deleted after {recordingDays} days.</Notice>}
       <div className="start">
         <Button variant="primary" size="lg" disabled={!setupReady(microphone, sound === "heard")} onClick={() => { releasePreview(); onStart(); }}>Start interview</Button>
         <span className="faint">You have one attempt. Finish it in one go.</span>

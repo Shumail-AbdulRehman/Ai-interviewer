@@ -149,6 +149,16 @@ run once, in spec 33. `Model` is the tier; per-provider ids are on each spec's `
 | 117 | [Sign in, joining and new course](./117-entry-pages-round5.md) | 33 | Standard | The first pages people see match the new design, and every page is reachable. |
 | 118 | [Round 5 browser flows](./118-round5-browser-flows.md) | 34 | Heavy | One browser test or more per flow, with accessibility and width checks. |
 | 119 | [Round 5 verification pass](./119-round5-verification-pass.md) | 35 | Heavy | Clean builds, both suites, screen by screen comparison, documents updated. |
+| 120 | [Interview recording decisions](./120-interview-recording-decisions.md) | R0 | Heavy | What is saved, where, for how long and who can listen. |
+| 121 | [Recording table and settings](./121-recording-data-and-settings.md) | R1 | Heavy | One additive table and two settings, off by default. |
+| 122 | [Interview recorder](./122-interview-recorder.md) | R1 | Heavy | Cuts both voices into ordered pieces and saves them in the background. |
+| 123 | [Record live interviews](./123-record-live-interviews.md) | R2 | Heavy | Connects the recorder to the live session and to private storage. |
+| 124 | [Recording API and automatic deletion](./124-recording-api-and-cleanup.md) | R2 | Heavy | Two owner-only endpoints and the worker's deletion of old audio. |
+| 125 | [Listen in the student report](./125-listen-in-the-report.md) | R3 | Heavy | Play the whole interview or one transcript line. |
+| 126 | [Tell students they are recorded](./126-tell-students-about-recording.md) | R2 | Standard | A clear notice before the interview starts. |
+| 127 | [Local trial database](./127-local-trial-database.md) | R2 | Standard | Run everything on the laptop without the live database. |
+| 128 | [Recording browser flows](./128-recording-browser-flows.md) | R4 | Heavy | Listening, one line, a failure, and the student notice. |
+| 129 | [Recording verification pass](./129-recording-verification-pass.md) | R5 | Heavy | All checks on the finished feature, locally. |
 
 ## Waves
 
@@ -306,6 +316,16 @@ Two steps need real calls and a person, so run the set in three parts:
 | 117 | 105 |
 | 118 | 100-117 |
 | 119 | 100-118 |
+| 120 | 119 |
+| 121 | 120 |
+| 122 | 120 |
+| 123 | 121, 122 |
+| 124 | 121 |
+| 125 | 124 |
+| 126 | 121 |
+| 127 | 121 |
+| 128 | 120-127 |
+| 129 | 120-128 |
 
 ## Status shorthand
 

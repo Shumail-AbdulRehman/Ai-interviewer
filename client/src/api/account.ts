@@ -6,7 +6,7 @@ import type { ShellRole } from "../lib/shellModel";
 import { teacherHomePollInterval } from "../lib/teacherHomeModel";
 import { vivaKeys } from "../lib/vivaQueryKeys";
 
-export type Account = { accountRole: ShellRole; email: string; fullName?: string | null; onboardingRequired: boolean };
+export type Account = { accountRole: ShellRole; email: string; fullName?: string | null; onboardingRequired: boolean; recordingDays?: number | null };
 export type Classroom = { id: string; name: string; courseCode?: string | null; timezone?: string };
 
 export function useAccount() {

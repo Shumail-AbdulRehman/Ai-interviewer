@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { EmptyBlock, VerdictMark } from "@/components/viva/ui";
+import { LineButton, RecordingPlayer } from "@/components/viva/RecordingPlayer";
+import { Button, EmptyBlock, Notice, VerdictMark } from "@/components/viva/ui";
+import { useRecording } from "@/hooks/useRecording";
 import { plural } from "@/lib/shellModel";
 import { transcriptParts, type TranscriptRun } from "@/lib/transcriptModel";
 import type { StudentReport } from "@/lib/vivaTypes";
@@ -13,8 +15,9 @@ function Run({ text, urdu, tone, hit }: TranscriptRun) {
 }
 
 /** Everything both speakers said. A section of its own in the report, always open. */
-export function Transcript({ report, studentName }: { report: Pick<StudentReport, "transcript" | "topics">; studentName: string }) {
+export function Transcript({ report, studentName }: { report: Pick<StudentReport, "attempt" | "transcript" | "topics">; studentName: string }) {
   const [search, setSearch] = useState("");
+  const { player, state, deletedOn, error, retrying, retry } = useRecording(report.attempt.id, report.attempt.markingStatus !== "marking");
   const parts = transcriptParts(report, search);
   const found = parts.reduce((total, { turns }) => total + turns.length, 0);
   const answers = report.transcript.filter(({ speaker }) => speaker === "student").length;
@@ -27,6 +30,8 @@ export function Transcript({ report, studentName }: { report: Pick<StudentReport
             value={search} onChange={event => setSearch(event.target.value)} />
         )}
       </div>
+      {player.totalMs > 0 && <RecordingPlayer player={player} state={state} deletedOn={deletedOn} />}
+      {error && <Notice tone="red" title="The audio could not be loaded" actions={<Button size="sm" disabled={retrying} onClick={retry}>Try again</Button>}>The transcript is complete.</Notice>}
       <p role="status" className="sr">{search.trim() && `${plural(found, "message")} found`}</p>
       {report.transcript.length === 0 ? (
         <EmptyBlock heading="h3" title="Nothing was recorded">The interview ended before anyone spoke.</EmptyBlock>
@@ -38,12 +43,18 @@ export function Transcript({ report, studentName }: { report: Pick<StudentReport
             <div key={topic?.id ?? `start-${index}`}>
               {topic && <h3 className="sdiv"><VerdictMark verdict={topic.verdict} />{topic.name}</h3>}
               <ol>
-                {turns.map(({ sequence, speaker, elapsed, createdAt, newSpeaker, runs }) => (
-                  <li key={sequence} className={speaker === "student" ? "st-turn" : undefined}>
-                    <span className={newSpeaker ? "sname" : "sr"}>{speaker === "examiner" ? "Examiner" : studentName}</span>
-                    <div><p dir="auto">{runs.map(run => <Run key={run.start} {...run} />)}</p><time dateTime={createdAt}>{elapsed}</time></div>
-                  </li>
-                ))}
+                {turns.map(({ sequence, speaker, elapsed, createdAt, newSpeaker, runs }) => {
+                  const name = speaker === "examiner" ? "Examiner" : studentName;
+                  return (
+                    <li key={sequence} className={[speaker === "student" && "st-turn", state.sequence === sequence && "now"].filter(Boolean).join(" ") || undefined}>
+                      <span className={newSpeaker ? "sname" : "sr"}>{name}</span>
+                      <div>
+                        <p dir="auto">{runs.map(run => <Run key={run.start} {...run} />)}</p><time dateTime={createdAt}>{elapsed}</time>
+                        <LineButton player={player} state={state} sequence={sequence} speaker={name} />
+                      </div>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
           ))}

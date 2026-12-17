@@ -397,6 +397,7 @@ model AssignmentInterviewAttempt {
   evaluation               InterviewEvaluation?
   outboxEvents             EvaluationOutbox[]
   socketTickets            InterviewSocketTicket[]
+  recordings               InterviewRecording[]
   selectedByParticipants   AssignmentParticipant? @relation("PrimaryAttempt")
   createdAt                DateTime               @default(now())
   updatedAt                DateTime               @updatedAt
@@ -449,6 +450,26 @@ model AssignmentInterviewMessage {
   @@index([attemptId, conceptId])
   @@index([attemptId, topicId])
   @@unique([attemptId, turnId, role])
+}
+
+/// One piece of interview sound in private storage. Deleted with its file after VIVA_RECORDING_DAYS.
+model InterviewRecording {
+  id              String                     @id @default(cuid())
+  attemptId       String
+  attempt         AssignmentInterviewAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  speaker         MessageRole
+  /// The transcript line. Null for short phrases that have no line of their own.
+  messageSequence Int?
+  startMs         Int
+  durationMs      Int
+  bytes           Int
+  mimeType        String
+  storagePublicId String                     @unique
+  /// Null until the file is stored.
+  uploadedAt      DateTime?
+  createdAt       DateTime                   @default(now())
+  @@index([attemptId, startMs])
+  @@index([createdAt])
 }
 
 model InterviewEvaluation {

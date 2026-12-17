@@ -1,7 +1,6 @@
 import type {
   TeacherAssignmentSummary, ClassView, PrepareStatus, StudentInterviews, StudentReport,
-  TopicGuideView,
-} from '../../src/lib/vivaTypes';
+  TopicGuideView, InterviewRecording } from '../../src/lib/vivaTypes';
 
 export const course = { id: 'c1', name: 'Data Structures', courseCode: 'CS-212', _count: { memberships: 4 } };
 export const assignment: TeacherAssignmentSummary = {
@@ -149,6 +148,13 @@ export const report: StudentReport = {
     sequence: index + 1, speaker: index % 2 === 0 ? 'examiner' : 'student',
     text, displayText: null, createdAt: new Date(Date.parse(slot.slotStartsAt) + index * 20_000).toISOString(),
   })),
+};
+
+/** Two questions and two answers. The second answer has the examiner's "Take your time" in the middle. */
+export const recording: InterviewRecording = {
+  pieces: ([['examiner', 1], ['student', 2], ['examiner', 3], ['student', 4], ['examiner', null], ['student', 4]] as const)
+    .map(([speaker, sequence], index) => ({ id: `piece-${index + 1}`, speaker, sequence, startMs: index * 5_000, durationMs: 4_000 })),
+  deletedOn: '2027-03-17T10:00:00.000Z',
 };
 
 export const openTime = '2030-12-16T05:00:00Z';

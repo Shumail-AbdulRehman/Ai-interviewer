@@ -97,3 +97,16 @@ the set is ever run in parallel, run 93 before 95.
 - 119 (Round 5 verification pass) after 100-118
 
 Edges: pages need the parts (104) and, for course data, the contract (103). The contract mirrors the endpoints (102). 114 reuses the model of 113. 116 is reached through 115. 117 wires the router after the sidebar.
+
+- 120 (Interview recording decisions) after 119
+- 121 (Recording table and settings) after 120
+- 122 (Interview recorder) after 120
+- 123 (Record live interviews) after 121, 122
+- 124 (Recording API and automatic deletion) after 121
+- 125 (Listen in the student report) after 124
+- 126 (Tell students they are recorded) after 121
+- 127 (Local trial database) after 121
+- 128 (Recording browser flows) after 120-127
+- 129 (Recording verification pass) after 120-128
+
+Edges: 123 and 124 need the table (121); 123 needs the recorder (122); 125 needs the endpoints (124); 126 needs the settings (121); 127 needs the migration (121).

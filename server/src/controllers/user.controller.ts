@@ -36,6 +36,8 @@ res.status(200).json({
       accountRole: user.accountRole,
       onboardingRequired: !user.roleConfirmedAt,
       capabilities: { assignmentInterviews: config.ASSIGNMENT_INTERVIEWS_ENABLED },
+      // The days a student's voice is kept. Null when interviews are not recorded.
+      recordingDays: config.VIVA_RECORD_AUDIO ? config.VIVA_RECORDING_DAYS : null,
     },
     message:"user fetched sucessfully"
    });

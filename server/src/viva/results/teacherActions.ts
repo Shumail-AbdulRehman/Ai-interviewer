@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 import type { SetScoreBody } from "../contracts/dto.js";
 import { VIVA_MARK_EVENT } from "../queues.js";
+import type { RecordingAccess } from "../recording/recordingAccess.js";
 import { createGiveRetakes } from "./retakes.js";
 import { buildStudentReport } from "./studentReport.js";
 
@@ -46,13 +47,14 @@ export class AttemptReportError extends Error {
 export type AttemptReportDeps = {
   db: Pick<PrismaClient, "assignmentInterviewAttempt" | "interviewEvaluation" | "$transaction">;
   canTeach(classroomId: string, userId: string): Promise<boolean>;
+  recordings: RecordingAccess;
   now(): Date;
 };
 
 type AttemptAction = { attemptId: string; userId: string };
 type ClassroomOwner = { id: string; ownerId: string };
 
-export function createAttemptReportService({ db, canTeach, now }: AttemptReportDeps) {
+export function createAttemptReportService({ db, canTeach, recordings, now }: AttemptReportDeps) {
   async function requireOwner(classroom: ClassroomOwner, userId: string) {
     if (classroom.ownerId !== userId || !await canTeach(classroom.id, userId)) {
       throw new AttemptReportError("FORBIDDEN", "Classroom owner access required.");
@@ -75,6 +77,18 @@ export function createAttemptReportService({ db, canTeach, now }: AttemptReportD
       const row = await db.assignmentInterviewAttempt.findUnique({ where: { id: input.attemptId }, select: reportSelect });
       if (!row) throw new AttemptReportError("NOT_FOUND", "Interview attempt not found.");
       return buildStudentReport(row);
+    },
+
+    async getRecording(input: AttemptAction) {
+      await authorizeAttempt(input);
+      return recordings.list(input.attemptId);
+    },
+
+    async getRecordingPiece(input: AttemptAction & { pieceId: string }) {
+      await authorizeAttempt(input);
+      const piece = await recordings.audio(input.attemptId, input.pieceId);
+      if (!piece) throw new AttemptReportError("NOT_FOUND", "This recording is not available.");
+      return piece;
     },
 
     async setScore(input: AttemptAction & SetScoreBody) {

@@ -133,6 +133,15 @@ export function createPrivateDownloadUrl(
   );
 }
 
+export async function downloadPrivateRawAsset(publicId: string, format?: string): Promise<Buffer> {
+  const response = await fetch(createPrivateDownloadUrl(publicId, format));
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new Error(`Private file download failed (HTTP ${response.status}).`);
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
 export async function deletePrivateRawAsset(publicId: string) {
   if (
     !process.env.CLOUDINARY_CLOUD_NAME ||

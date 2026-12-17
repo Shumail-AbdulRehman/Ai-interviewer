@@ -121,6 +121,16 @@ spec file.
 | 117 | [Sign in, joining and new course](./117-entry-pages-round5.md) | Done | 105 | Standard | — | Built by Claude 2026-12-15. |
 | 118 | [Round 5 browser flows](./118-round5-browser-flows.md) | Done | 100-117 | Heavy | — | Built by Claude 2026-12-15. |
 | 119 | [Round 5 verification pass](./119-round5-verification-pass.md) | Done | 100-118 | Heavy | — | Built by Claude 2026-12-15. |
+| 120 | [Interview recording decisions](./120-interview-recording-decisions.md) | Done | 119 | Heavy | — | Decision record, 2026-12-17. |
+| 121 | [Recording table and settings](./121-recording-data-and-settings.md) | Done | 120 | Heavy | — | Built by Claude 2026-12-17. |
+| 122 | [Interview recorder](./122-interview-recorder.md) | Done | 120 | Heavy | — | Built by Claude 2026-12-17. |
+| 123 | [Record live interviews](./123-record-live-interviews.md) | Done | 121, 122 | Heavy | — | Built by Claude 2026-12-17. |
+| 124 | [Recording API and automatic deletion](./124-recording-api-and-cleanup.md) | Done | 121 | Heavy | — | Built by Claude 2026-12-17. |
+| 125 | [Listen in the student report](./125-listen-in-the-report.md) | Done | 124 | Heavy | — | Built by Claude 2026-12-17. |
+| 126 | [Tell students they are recorded](./126-tell-students-about-recording.md) | Done | 121 | Standard | — | Built by Claude 2026-12-17. |
+| 127 | [Local trial database](./127-local-trial-database.md) | Done | 121 | Standard | — | Built by Claude 2026-12-17. |
+| 128 | [Recording browser flows](./128-recording-browser-flows.md) | Done | 120-127 | Heavy | — | Built by Claude 2026-12-17. |
+| 129 | [Recording verification pass](./129-recording-verification-pass.md) | Done | 120-128 | Heavy | — | Built by Claude 2026-12-17. |
 
 `Notes` is a one-line pointer, not a summary; the detail lives in each spec's own Log.
 
@@ -240,3 +250,6 @@ Not started · In progress · Blocked · Done
 - **2026-12-15** (planner) — Planned the round 5 redesign as specs 100–119 from the approved `design/v3`. The user asked Claude to build it, and asked for a full transcript section (spec 111).
 - **2026-12-15** (Claude, at the user's request) — Built the round 5 redesign, specs 101–119. 205 client and 637 server unit tests, 126 browser tests, both typechecks and builds pass. Report: `docs/research/round5-acceptance.md`. Not yet tried with the real database or a real interview. Specs 98 and 99 stay Blocked.
 - **2026-12-15** (Claude, at the user's request, no spec) — Loading states are outlines of the page that follows (`Skeleton.tsx`, `loadingModel.ts`), with no "Opening your account" box. The row menu on Students opens over the table (`Menu floating`), so the table gets no scroll bar. The teacher's report shows Hindi script as Roman Urdu with technical words in English (`toReadableAnswer`, `hindiEnglishWords.ts`); the stored words and the marking are unchanged, and nothing is sent to an AI service. The live captions use the same word list. 208 client and 640 server unit tests and 153 browser tests pass.
+- **2026-12-17** (Claude, planner) — Planned specs 120–129: save interview audio and let the teacher listen. The user asked for the plan and the build in one go, on the laptop only. Codex is out of usage until 2026-12-19, so Claude builds them.
+- **2026-12-17** (Claude) — Built specs 121–129. Interview audio is stored and the teacher can listen. Local only: the migration is not on the shared database, nothing is committed, pushed or deployed.
+- **2026-12-17** (Claude) — Recording went live at the user's request: migration on the shared database, new server version with `VIVA_RECORD_AUDIO=true`, then the website.

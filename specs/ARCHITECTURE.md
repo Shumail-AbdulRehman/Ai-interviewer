@@ -127,6 +127,12 @@ Changes made by spec 02 (one migration). Intent level; spec 02 picks exact Prism
   `topic_opener:<topicId>`), `text`, `textHash`, `voiceId`, `modelId`, `format` (`mp3_44100_64`), `storagePublicId`,
   `bytes`, `durationMs`, `createdAt`. Unique on (`assignmentId`, `key`, `textHash`, `voiceId`).
 
+**InterviewRecording** (spec 121)
+- One stored piece of sound: `attemptId`, `speaker`, `messageSequence` (null for a phrase or a repeat without its own
+  transcript line), `startMs` (since the interview began, also the play order), `durationMs`, `bytes`, `mimeType`,
+  `storagePublicId`, `uploadedAt` (null until the file is stored), `createdAt`. The row is written before the file and
+  deleted after it, so no file is ever without a row.
+
 **AssignmentInterviewMessage** (existing, extended)
 - `topicId` (string, nullable), `move` (the live move that produced an examiner question, nullable), `liveVerdict`
   (verdict the live judge gave this student answer, nullable), `timing` JSON (per-turn timestamps, see below).
@@ -187,6 +193,8 @@ the existing authorization helpers. DTO field lists below are the contract for `
 | `GET /viva-assignments/:id/class` | 16 | `ClassView`: header, topics[{id, name, kind, understood, partly, notUnderstood, commonMistake {text, count} or null}] weakest first, distribution[11], median, belowFive, interviewed, total, avgDurationSec, students[`StudentRow`] |
 | `GET /viva-assignments/:id/topics` | 16 | `TopicGuideView`: pdfName, topics (guide without probeIdeas) |
 | `GET /viva-attempts/:attemptId/report` | 18, 42 | `StudentReport`: student, attempt meta, aiScore, teacherScore, teacherReason, scoreStatus, summary, needsReview, reviewReasons, topics[{id, name, kind, verdict, finding, steps[], whatsWrong, correctIdea, evidenceLine}] weakest first, transcript[] |
+| `GET /viva-attempts/:attemptId/recording` | 124 | `InterviewRecording`: pieces[{id, speaker, sequence, startMs, durationMs}] in order, deletedOn. Empty when nothing was recorded |
+| `GET /viva-attempts/:attemptId/recording/:pieceId` | 124 | the sound of one piece (WAV or MP3), `private, no-store` |
 | `POST /viva-attempts/:attemptId/score` | 18 | body {score 0..10 step 0.5, reason 3..500}; stores teacher score; AI score kept |
 | `POST /viva-attempts/:attemptId/review/resolve` | 18 | marks a flagged report as checked |
 | `POST /viva-participants/:participantId/new-slot` | 18 | creates a RETAKE grant at the next free slot; returns `{slotStartsAt, opensAt, closesAt}` |
@@ -308,6 +316,8 @@ Read through each module's `deps`/defaults; spec 23 adds every one to `config/en
 | `ELEVENLABS_STT_MODEL` | `scribe_v3_live` | 89 |
 | `VIVA_SPEECH_PROVIDER` | `elevenlabs` (or `assemblyai`, with `ASSEMBLYAI_API_KEY`) | – |
 | `VIVA_WORKER_PREPARES` | `true`; `false` on a second worker that shares the database | – |
+| `VIVA_RECORD_AUDIO` | `false`; needs the `InterviewRecording` table | 121 |
+| `VIVA_RECORDING_DAYS` | `90` (1 to 365); the worker deletes older sound | 121 |
 | `ELEVENLABS_STT_LANGUAGE` | `ur` (with English), or `en`, `auto` | 89 |
 | `ELEVENLABS_TTS_MODEL` | `eleven_flash_v2_5` for `VIVA_EXAMINER_LANGUAGE=english`, `eleven_v3_conversational` for `urdu_mix` | 06 |
 | `ELEVENLABS_VOICE_ID` | none (required for TTS) | 06 |
@@ -337,6 +347,7 @@ teacher can retry them.
 - Live path: model timeout or bad output → prepared follow-up (spec 96); lost transcription → reconnect with the current
   answer, then stop with an error (no paid fallback, by the owner's choice); TTS failure → the prepared question.
 - Disconnect: the attempt stays resumable for 2 minutes; after that it ends and is marked on what was said.
+- Recording failure: three tries, then that piece is left out and logged. The interview never waits for storage.
 - Marking failure: 3 tries with backoff, then `FAILED` visible to the teacher with retry; transcript always available.
 
 ## Invariants

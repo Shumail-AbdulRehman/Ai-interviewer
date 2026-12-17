@@ -412,6 +412,12 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);display:blo
 .script li p{background:var(--shell);border-radius:4px 14px 14px;padding:10px 15px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
 .script time{flex:none;font-size:12.5px;color:var(--ink-3);padding-bottom:3px}
 .script .st-turn{align-items:flex-end}.script .st-turn>div{flex-direction:row-reverse}.script .st-turn p{background:var(--blue-soft);border-radius:14px 4px 14px 14px}
+.script .now p{box-shadow:0 0 0 2px var(--blue)}
+.hear{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-left:-6px;border:0;border-radius:var(--r);background:none;color:var(--ink-3);cursor:pointer}.hear:hover{background:var(--hover);color:var(--ink)}.hear .i{width:16px;height:16px}
+.st-turn .hear{margin:0 -6px 0 0}.now .hear{color:var(--blue)}
+/* recording: one bar for the whole interview */
+.rec{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:14px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--shell)}
+.rec input{flex:1 1 160px;min-width:0;height:24px;accent-color:var(--blue);cursor:pointer}.rec .btn.quiet{padding:0 8px}.rec .in{width:auto;min-height:40px;padding:0 8px}.rec span{font-variant-numeric:tabular-nums}
 .hit{background:var(--amber);color:var(--ink);border-radius:3px;padding:1px 2px}
 .rep .hist{height:84px;gap:3px;border-color:var(--line-strong)}.rep .hist i span{display:none}.rep .ax{gap:3px}
 @media(max-width:900px){.script{padding:0 14px 16px;max-height:none;overflow:visible}.sdiv{margin:0 -14px;padding:10px 14px;position:static}.script li>div{max-width:94%}}

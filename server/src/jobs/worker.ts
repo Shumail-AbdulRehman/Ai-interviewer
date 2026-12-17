@@ -3,6 +3,8 @@ import { config, databaseTimeouts, queueDatabaseUrl } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { EVALUATION_QUEUE, dispatchEvaluationOutbox } from "./outboxDispatcher.js";
 import { reconcileAssetDeletions } from "../services/assetOperations.service.js";
+import { deletePrivateRawAsset } from "../services/cloudinary.service.js";
+import { createRecordingCleanup } from "../viva/recording/recordingCleanup.js";
 import { prepareAssignment } from "../viva/jobs/prepareAssignment.default.js";
 import { prepareOtherVoice } from "../viva/jobs/prepareOtherVoice.default.js";
 import { prepareAssignmentRetryOptions } from "../viva/jobs/prepareAssignment.js";
@@ -17,6 +19,9 @@ const boss = new PgBoss({ connectionString: queueDatabaseUrl(), ...databaseTimeo
 const mark = markAttemptJob({ db: prisma, mark: markAttempt });
 const sweep = sweepAbandoned({ db: prisma, boss });
 const sweepPreparation = sweepStalledPreparation({ db: prisma, boss, now: () => new Date() });
+const deleteOldRecordings = createRecordingCleanup({
+  db: prisma, deleteFile: deletePrivateRawAsset, keepDays: config.VIVA_RECORDING_DAYS, now: () => new Date(),
+});
 let preparingVoice = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 let voiceTimer: ReturnType<typeof setInterval> | undefined;
@@ -40,6 +45,7 @@ function tick() {
       reconcile("assets", reconcileAssetDeletions, result => result.scanned > 0),
       reconcile("student slots", reconcileStudentSlots, result => result.scheduled > 0),
       reconcile("preparation", sweepPreparation, count => count > 0),
+      reconcile("recordings", deleteOldRecordings, result => result.deleted + result.failed > 0),
     ]);
     await reconcile("outbox", () => dispatchEvaluationOutbox(boss), count => count > 0);
   })().finally(() => { running = undefined; });

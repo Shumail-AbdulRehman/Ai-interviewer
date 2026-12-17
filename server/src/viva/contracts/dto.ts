@@ -202,6 +202,20 @@ export const studentReportSchema = z.strictObject({
   })),
 });
 
+/** The stored sound of one interview, in the order it was heard. */
+export const interviewRecordingSchema = z.strictObject({
+  pieces: z.array(z.strictObject({
+    id: z.string(),
+    speaker: z.enum(["examiner", "student"]),
+    /** The transcript line it belongs to. Null for a short phrase such as "Take your time". */
+    sequence: z.int().positive().nullable(),
+    startMs: z.int().nonnegative(),
+    durationMs: z.int().nonnegative(),
+  })),
+  deletedOn: dateTime.nullable(),
+});
+export type InterviewRecordingView = z.infer<typeof interviewRecordingSchema>;
+
 export const setScoreBodySchema = z.strictObject({
   score: z.number().min(0).max(10).multipleOf(0.5),
   reason: z.string().trim().min(3).max(500),

@@ -6,7 +6,7 @@ import { replayEvent } from "../live/replayEvent.js";
 import type { TtsError, TtsProvider, TtsStream } from "./ttsProvider.js";
 
 const MAX_FRAME_BYTES = 32 * 1024;
-const MP3_BYTES_PER_MS = 8; // mp3_44100_64
+export const MP3_BYTES_PER_MS = 8; // mp3_44100_64
 const PLAYBACK_GRACE_MS = 3_000;
 const STREAM_TIMEOUT_MS = 15_000;
 const ACK_TIMEOUT_MS = 300;

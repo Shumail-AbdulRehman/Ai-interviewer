@@ -116,6 +116,19 @@ export type TopicGuideView = {
   }[];
 };
 
+/** The stored sound of one interview, in the order it was heard. */
+export type InterviewRecording = {
+  pieces: {
+    id: string;
+    speaker: "examiner" | "student";
+    /** The transcript line it belongs to. Null for a short phrase such as "Take your time". */
+    sequence: number | null;
+    startMs: number;
+    durationMs: number;
+  }[];
+  deletedOn: string | null;
+};
+
 export type StudentReport = {
   student: { name: string; roll: string | null };
   attempt: {

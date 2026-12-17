@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiUpload } from "./platform.api";
+import { apiGet, apiGetFile, apiPost, apiUpload } from "./platform.api";
 import { buildCreateAssignmentBody, toApiError } from "../lib/vivaTypes";
 import type {
   AssignmentSummary,
@@ -6,6 +6,7 @@ import type {
   CreateAssignmentBody,
   JoinInterviewResponse,
   GiveRetakesBody,
+  InterviewRecording,
   RetakesResponse,
   PdfUploadResponse,
   PrepareStatus,
@@ -67,6 +68,14 @@ export function getTopics(assignmentId: string): Promise<TopicGuideView> {
 
 export function getReport(attemptId: string): Promise<StudentReport> {
   return request(() => apiGet<StudentReport>(`/viva-attempts/${encodeURIComponent(attemptId)}/report`));
+}
+
+export function getRecording(attemptId: string): Promise<InterviewRecording> {
+  return request(() => apiGet<InterviewRecording>(`/viva-attempts/${encodeURIComponent(attemptId)}/recording`));
+}
+
+export function getRecordingPiece(attemptId: string, pieceId: string): Promise<Blob> {
+  return request(() => apiGetFile(`/viva-attempts/${encodeURIComponent(attemptId)}/recording/${encodeURIComponent(pieceId)}`));
 }
 
 export async function setScore(attemptId: string, body: SetScoreBody): Promise<void> {

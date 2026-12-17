@@ -18,6 +18,7 @@ export const vivaKeys = {
   class: (assignmentId: string) => [...classes(), assignmentId] as const,
   topics: (assignmentId: string) => [...all, "topics", assignmentId] as const,
   report: (attemptId: string) => [...all, "report", attemptId] as const,
+  recording: (attemptId: string) => [...all, "recording", attemptId] as const,
   setScore: (attemptId: string) => [...all, "setScore", attemptId] as const,
   resolveReview: (attemptId: string) => [...all, "resolveReview", attemptId] as const,
   giveRetakes: (assignmentId: string) => [...all, "giveRetakes", assignmentId] as const,
